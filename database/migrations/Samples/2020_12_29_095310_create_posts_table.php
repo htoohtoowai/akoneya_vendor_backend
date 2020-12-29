@@ -13,7 +13,7 @@ class CreatePostsTable extends Migration
      */
     public function up()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('sample_posts', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('category_id');
             $table->text('title');
