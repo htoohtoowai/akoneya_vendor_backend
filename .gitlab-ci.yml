@@ -1,4 +1,4 @@
-image : registry.gitlab.com/tamrontechnology2020/akoneya_newsfeed:latest
+image : registry.gitlab.com/tamron/akoneya-sample-project:latest
 
 stages : 
   - build
