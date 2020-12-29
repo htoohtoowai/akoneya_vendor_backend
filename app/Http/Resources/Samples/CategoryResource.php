@@ -13,8 +13,4 @@ class CategoryResource extends JsonResource
             'name' => $this->category_name,
         ];
     }
-
-    public static function collection($resource){
-        return new CategoryResourceCollection($resource);
-    }
 }

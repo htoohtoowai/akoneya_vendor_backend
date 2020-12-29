@@ -13,6 +13,7 @@ abstract class BaseRepository
         $this->model = $model;
         $this->disableDeletedStatus = config('enums.disableDeletedStatus');
         $this->enableDeletedStatus = config('enums.enableDeletedStatus');
+        $this->nextId = 0;
     }
 
     public function create(array $data)
@@ -24,7 +25,27 @@ abstract class BaseRepository
     {
         return $this->model->orderBy('id', 'DESC')->get();
     }
+    public function getPaginatedByNextId($nextId)
+    {
+        $getAll = $this->model->where(function ($query) use ($nextId) {
+                                    if ($nextId != 0) {
+                                        $query->where('id', '<=', $nextId);
+                                    }
+                                })
+                            ->orderBy('id', 'DESC')->limit(10 + 1)->get();
 
+        $totalCount = $getAll->count();
+
+        if ($totalCount > 10) {
+            $this->nextId = $getAll[10]->id;
+            unset($getAll[$totalCount - 1]);
+        }
+        else{
+            $this->nextId = null;
+        }
+        
+        return ["result"=>$getAll,"nextId"=>$this->nextId];
+    }
     public function getById($id)
     {
         return $this->model->where('id', $id)->first();

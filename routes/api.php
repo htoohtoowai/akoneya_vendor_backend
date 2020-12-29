@@ -19,13 +19,14 @@ Route::group(['middleware' => 'localization'], function () {
     });
 });
 
-Route::get('categories','API\Samples\CategoryController@index');
-Route::post('categories','API\Samples\CategoryController@store');
+Route::get('categories','API\Samples\CategoryController@getAll');
+Route::post('categories','API\Samples\CategoryController@create');
 Route::put('categories/{id}','API\Samples\CategoryController@update');
 Route::delete('categories/{id}','API\Samples\CategoryController@destroy');
 
-Route::get('posts','API\Samples\PostController@index');
-Route::post('posts','API\Samples\PostController@store');
+Route::get('categories/{id}/posts','API\Samples\PostController@getPostByCategoryId');
+Route::get('posts','API\Samples\PostController@getAll');
+Route::post('posts','API\Samples\PostController@create');
 Route::put('posts/{id}','API\Samples\PostController@update');
 Route::delete('posts/{id}','API\Samples\PostController@destroy');
 
