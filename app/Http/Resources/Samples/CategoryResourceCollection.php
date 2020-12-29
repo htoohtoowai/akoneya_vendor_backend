@@ -2,12 +2,10 @@
 
 namespace App\Http\Resources;
 
-use Illuminate\Http\Resources\Json\ResourceCollection;
+use App\Http\Resources\BaseResourceCollection;
 
-class CategoryResourceCollection extends ResourceCollection
+class CategoryResourceCollection extends BaseResourceCollection
 {
-    use BaseResourceCollection;
-
     public function toArray($request)
     {
         return [

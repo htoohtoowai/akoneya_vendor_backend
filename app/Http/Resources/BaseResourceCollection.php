@@ -2,7 +2,9 @@
 
 namespace App\Http\Resources;
 
-trait BaseResourceCollection
+use Illuminate\Http\Resources\Json\ResourceCollection;
+
+class BaseResourceCollection extends ResourceCollection
 {
     private $pagination;
     private $nextPage;

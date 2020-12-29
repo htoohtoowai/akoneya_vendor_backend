@@ -2,22 +2,10 @@
 
 namespace App\Http\Requests\Samples;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Contracts\Validation\Validator;
+use App\Http\Requests\BaseRequest;
 
-class UpdatePostRequest extends FormRequest
+class UpdatePostRequest extends BaseRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -30,14 +18,5 @@ class UpdatePostRequest extends FormRequest
             'description' => 'required',
             'pub_date' => 'required',
         ];
-    }
-    protected function failedValidation(Validator $validator)
-    {
-        $errors = $validator->errors();
-        throw new HttpResponseException(response()->json([
-            'result' => null,
-            'statusCode' => config('http_status.badRequest'),
-            'message' => $errors->first(),
-        ],config('http_status.badRequest')));
     }
 }
