@@ -13,7 +13,7 @@ class CreateCategoriesTable extends Migration
      */
     public function up()
     {
-        Schema::create('categories', function (Blueprint $table) {
+        Schema::create('sample_categories', function (Blueprint $table) {
             $table->id();
             $table->text('category_name');
             $table->timestamps();
