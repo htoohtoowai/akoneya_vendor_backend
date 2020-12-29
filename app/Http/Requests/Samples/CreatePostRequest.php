@@ -5,6 +5,7 @@ namespace App\Http\Requests\Samples;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Contracts\Validation\Validator;
+use App\Rules\Samples\CategoryIdRule;
 
 class CreatePostRequest extends FormRequest
 {
@@ -15,7 +16,7 @@ class CreatePostRequest extends FormRequest
      */
     public function authorize()
     {
-        return false;
+        return true;
     }
 
     /**
@@ -26,6 +27,10 @@ class CreatePostRequest extends FormRequest
     public function rules()
     {
         return [
+            'category_id' => [
+                'required', 
+                new CategoryIdRule()
+            ],
             'title' => 'required',
             'description' => 'required',
             'pub_date' => 'required',
