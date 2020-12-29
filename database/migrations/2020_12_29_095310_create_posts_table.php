@@ -23,7 +23,7 @@ class CreatePostsTable extends Migration
             $table->text('link');
             $table->string('media_pub_date')->nullable();
             $table->timestamp('pub_date');
-            $table->integer('pub_status');
+            $table->integer('pub_status')->nullable();
             $table->timestamps();
         });
     }
