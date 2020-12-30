@@ -24,8 +24,8 @@ class CategoryController extends Controller
         return $this->responseRepo->successResponse(new CategoryResourceCollection($categories['result'],$categories['nextId']) , $this->responseRepo->successStatusCode, $this->responseRepo->successMsg);
     }
     public function create(CreateCategoryRequest $request)
-    {
-        $this->categoryRepository->create($request->all());
+    {        
+        $this->categoryRepository->create($request->mapper());
         return $this->responseRepo->successResponse(null, $this->responseRepo->successStatusCode, $this->responseRepo->successMsg);
     }
     public function update(UpdateCategoryRequest $request, $id)

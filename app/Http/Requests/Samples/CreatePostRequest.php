@@ -21,7 +21,7 @@ class CreatePostRequest extends BaseRequest
             ],
             'title' => 'required',
             'description' => 'required',
-            'pub_date' => 'required',
+            'pubDate' => 'required',
         ];
     }
 }

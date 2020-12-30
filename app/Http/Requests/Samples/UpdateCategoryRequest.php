@@ -14,7 +14,16 @@ class UpdateCategoryRequest extends BaseRequest
     public function rules()
     {
         return [
+            'id' => 'required|max:5',
             'categoryName' => 'required',
+        ];
+    }
+
+    public function mapper()
+    {   
+        $validatedData = $this->validated();
+        return [
+            'category_name' => $validatedData['categoryName']
         ];
     }
 }

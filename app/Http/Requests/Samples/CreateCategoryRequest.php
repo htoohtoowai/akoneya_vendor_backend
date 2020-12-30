@@ -17,4 +17,11 @@ class CreateCategoryRequest extends BaseRequest
             'categoryName' => 'required',
         ];
     }
+    public function mapper()
+    {   
+        $validatedData = $this->validated();
+        return [
+            'category_name' => $validatedData['categoryName']
+        ];
+    }
 }
