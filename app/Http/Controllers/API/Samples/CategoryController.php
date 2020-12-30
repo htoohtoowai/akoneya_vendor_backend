@@ -28,6 +28,7 @@ class CategoryController extends Controller
     public function create(CreateCategoryRequest $request)
     {        
         $this->categoryService->create($request->mapper());
+
         return $this->httpResponseUtility->createResponse();
     }
     public function update(UpdateCategoryRequest $request, $id)

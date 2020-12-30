@@ -13,10 +13,9 @@ class HttpResponseUtility
         $this->successMsg = trans('message.successMsg');
         $this->createSuccessMsg = trans('message.createSuccessMsg');
         $this->updateSuccessMsg = trans('message.updateSuccessMsg');
-        $this->deletedsuccessMsg = trans('message.deleteSuccessMsg');
+        $this->deletedSuccessMsg = trans('message.deleteSuccessMsg');
         $this->alreadyRegister = trans('message.alreadyRegister');
         $this->notFoundMsg = trans('message.notFoundMsg');
-
         $this->unauthorisedMsg = trans('message.notFoundMsg');
         $this->badRequestMsg = trans('message.badRequestMsg');
     }
@@ -30,18 +29,38 @@ class HttpResponseUtility
         ], $statusCode);
     }
 
-    public function successResponse($data, $successStatusCode, $message)
+    public function successResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $successStatusCode, $message);
+        return $this->jsonResponse($data, $this->successStatusCode, $message ?? $this->successMsg);
+    }
+
+    public function badRequestResponse($data = null, $message = null)
+    {
+        return $this->jsonResponse($data, $this->badRequestStatusCode, $message ?? $this->badRequestMsg);
+    }
+
+    public function notFoundResponse($data = null, $message = null)
+    {
+        return $this->jsonResponse($data, $this->notFoundStatusCode, $message ?? $this->notFoundMsg);
+    }
+
+    public function unauthorizedResponse($data = null, $message = null)
+    {
+        return $this->jsonResponse($data, $this->unauthorizedStatusCode, $message ?? $this->unauthorisedMsg);
     }
     
-    public function failResponse($data, $failStatusCode, $message)
+    public function createResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $failStatusCode, $message);
+        return $this->jsonResponse($data, $this->createStatusCode, $message ?? $this->createSuccessMsg);
+    }
+
+    public function updateResponse($data = null, $message = null)
+    {
+        return $this->jsonResponse($data, $this->successStatusCode, $message ?? $this->updateSuccessMsg);
     }
 
     public function createResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $this->createStatusCode, $message ?? $this->createSuccessMsg);
+        return $this->jsonResponse($data, $this->successStatusCode, $message ?? $this->deletedSuccessMsg);
     }
 }
