@@ -3,23 +3,6 @@ namespace App\Http\Utilities;
 
 class HttpResponseUtility
 {
-    public function __construct()
-    {
-        $this->createStatusCode = config('http_status.created');
-        $this->successStatusCode = config('http_status.success');
-        $this->badRequestStatusCode = config('http_status.badRequest');
-        $this->notFoundStatusCode = config('http_status.badRequest');
-        $this->unauthorizedStatusCode = config('http_status.unauthorized');
-        $this->successMsg = trans('message.successMsg');
-        $this->createSuccessMsg = trans('message.createSuccessMsg');
-        $this->updateSuccessMsg = trans('message.updateSuccessMsg');
-        $this->deletedSuccessMsg = trans('message.deleteSuccessMsg');
-        $this->alreadyRegister = trans('message.alreadyRegister');
-        $this->notFoundMsg = trans('message.notFoundMsg');
-        $this->unauthorisedMsg = trans('message.notFoundMsg');
-        $this->badRequestMsg = trans('message.badRequestMsg');
-    }
-
     public function jsonResponse($data, $statusCode, $message)
     {
         return response()->json([
@@ -31,36 +14,36 @@ class HttpResponseUtility
 
     public function successResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $this->successStatusCode, $message ?? $this->successMsg);
+        return $this->jsonResponse($data, config('http_status.success') , $message ?? trans('message.successMsg'));
     }
 
     public function badRequestResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $this->badRequestStatusCode, $message ?? $this->badRequestMsg);
+        return $this->jsonResponse($data, config('http_status.badRequest'), $message ?? trans('message.badRequestMsg'));
     }
 
     public function notFoundResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $this->notFoundStatusCode, $message ?? $this->notFoundMsg);
+        return $this->jsonResponse($data, config('http_status.badRequest'), $message ?? trans('message.notFoundMsg'));
     }
 
     public function unauthorizedResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $this->unauthorizedStatusCode, $message ?? $this->unauthorisedMsg);
+        return $this->jsonResponse($data, config('http_status.unauthorized'), $message ?? trans('message.notFoundMsg'));
     }
     
     public function createResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $this->createStatusCode, $message ?? $this->createSuccessMsg);
+        return $this->jsonResponse($data, config('http_status.created'), $message ?? trans('message.createSuccessMsg'));
     }
 
     public function updateResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $this->successStatusCode, $message ?? $this->updateSuccessMsg);
+        return $this->jsonResponse($data, config('http_status.success'), $message ?? trans('message.updateSuccessMsg'));
     }
 
-    public function createResponse($data = null, $message = null)
+    public function deleteResponse($data = null, $message = null)
     {
-        return $this->jsonResponse($data, $this->successStatusCode, $message ?? $this->deletedSuccessMsg);
+        return $this->jsonResponse($data, config('http_status.success'), $message ?? trans('message.deleteSuccessMsg'));
     }
 }
