@@ -8,15 +8,16 @@ use App\Http\Requests\Samples\CreateCategoryRequest;
 use App\Http\Requests\Samples\UpdateCategoryRequest;
 use App\Repositories\ResponseRepository;
 use App\Http\Resources\Samples\CategoryResourceCollection;
-
 use App\Services\Samples\CategoryService;
+use App\Http\Utilities\HttpResponseUtility;
 
 class CategoryController extends Controller
 {
-    public function __construct(CategoryService $categoryService, ResponseRepository $responseRepo)
+    public function __construct(CategoryService $categoryService, ResponseRepository $responseRepo,HttpResponseUtility $httpResponseUtility)
     {
         $this->categoryService = $categoryService;
         $this->responseRepo =$responseRepo;
+        $this->httpResponseUtility = $httpResponseUtility;
     }
     public function getAll(Request $request)
     {
@@ -27,8 +28,7 @@ class CategoryController extends Controller
     public function create(CreateCategoryRequest $request)
     {        
         $this->categoryService->create($request->mapper());
-
-        return $this->responseRepo->successResponse(null, $this->responseRepo->successStatusCode, $this->responseRepo->successMsg);
+        return $this->httpResponseUtility->createResponse();
     }
     public function update(UpdateCategoryRequest $request, $id)
     {   
