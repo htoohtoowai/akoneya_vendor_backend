@@ -2,14 +2,14 @@
 namespace App\Services\Samples;
 use App\Repositories\Samples\CategoryRepository;
 use App\Exceptions\NotFoundException;
-use App\Repositories\ResponseRepository;
+use App\Http\Utilities\HttpResponseUtility;
 
 class CategoryService
 {
-    public function __construct(CategoryRepository $categoryRepository, ResponseRepository $responseRepo)
+    public function __construct(CategoryRepository $categoryRepository, HttpResponseUtility $httpResponseUtility)
     {
         $this->categoryRepository = $categoryRepository;
-        $this->responseRepo = $responseRepo;
+        $this->httpResponseUtility = $httpResponseUtility;
     }
     public function getAllWithPagination($nextId)
     {
@@ -35,7 +35,7 @@ class CategoryService
         $category = $this->categoryRepository->getById($id);
 
         if (!$category) {
-            throw new NotFoundException($this->responseRepo->notFoundMsg);
+            throw new NotFoundException();
         }
     }
 }

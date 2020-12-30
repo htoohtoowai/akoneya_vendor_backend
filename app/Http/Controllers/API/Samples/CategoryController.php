@@ -21,7 +21,7 @@ class CategoryController extends Controller
     {
         $categories = $this->categoryService->getAllWithPagination($request->nextId);
 
-        return $this->httpResponseUtility->successResponse(new CategoryResourceCollection($categories['result'],$categories['nextId']) , $this->httpResponseUtility->successStatusCode, $this->httpResponseUtility->successMsg);
+        return $this->httpResponseUtility->successResponse(new CategoryResourceCollection($categories['result'],$categories['nextId']));
     }
     public function create(CreateCategoryRequest $request)
     {        
