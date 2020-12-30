@@ -16,6 +16,7 @@ class ResponseRepository
         $this->deletedsuccessMsg = trans('message.deleteSuccessMsg');
         $this->alreadyRegister = trans('message.alreadyRegister');
         $this->notFoundMsg = trans('message.notFoundMsg');
+
         $this->unauthorisedMsg = trans('message.notFoundMsg');
         $this->badRequestMsg = trans('message.badRequestMsg');
     }
