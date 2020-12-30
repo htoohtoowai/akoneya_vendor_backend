@@ -21,19 +21,21 @@ class CategoryService
     }
     public function update($data,$id)
     {
+        $this->notFoundCategoryException($id);
+        return $this->categoryRepository->update($data,$id);
+    }
+    public function destroy($id)
+    {
+        $this->notFoundCategoryException($id);
+        return $this->categoryRepository->delete($id);
+    }
+
+    public function notFoundCategoryException($id)
+    {
         $category = $this->categoryRepository->getById($id);
 
         if (!$category) {
             throw new NotFoundException($this->responseRepo->notFoundMsg);
         }
-        return $this->categoryRepository->update($data,$id);
-    }
-    public function destroy($id)
-    {
-        $category = $this->categoryRepository->getById($id);
-        if (!$category) {
-            throw new NotFoundException($this->responseRepo->notFoundMsg);
-        }
-        return $this->categoryRepository->delete($id);
     }
 }
