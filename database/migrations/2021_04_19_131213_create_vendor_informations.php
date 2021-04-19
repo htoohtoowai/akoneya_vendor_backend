@@ -16,6 +16,7 @@ class CreateVendorInformations extends Migration
         Schema::create('vendor_informations', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
+            $table->unsignedBigInteger('vendor_group_id');
             $table->unsignedBigInteger('business_id');
             $table->string('business_logo')->nullable();
             $table->string('license_photo')->nullable();
