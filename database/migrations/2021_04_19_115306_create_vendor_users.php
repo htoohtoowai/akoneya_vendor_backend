@@ -17,9 +17,13 @@ class CreateVendorUsers extends Migration
             $table->id();
             $table->unsignedBigInteger('vendor_id');
             $table->string('name');
-            $table->string('email')->nullable();
+            $table->string('login_type');
             $table->integer('point')->nullable();
-
+            $table->string('profile_image')->nullable();
+            $table->string('email')->nullable();
+            $table->string('phone')->nullable();
+            $table->string('password');
+            $table->timestamps();
         });
     }
 

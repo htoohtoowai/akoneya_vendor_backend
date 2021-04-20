@@ -8,4 +8,6 @@ class VendorGroup extends Model
 {
     protected $table = "vendor_groups";
     protected $guarded = [];
+    public $timestamps = false;
+
 }

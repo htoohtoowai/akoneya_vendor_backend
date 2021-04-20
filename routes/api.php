@@ -19,6 +19,14 @@ Route::group(['middleware' => 'localization'], function () {
         });
 });
 
+Route::post('login', 'API\Auth\LoginController@login');
+
+Route::middleware('jwt.verify')->group(function () {
+       
+});
+
+
+
 Route::get('serviceCategory', 'API\VendorService\ServiceController@getServiceCategoryList');
 Route::get('serviceCategory/{id}/serviceType', 'API\VendorService\ServiceController@getServiceTypeList');
 Route::post('prices','API\VendorService\PriceController@create');

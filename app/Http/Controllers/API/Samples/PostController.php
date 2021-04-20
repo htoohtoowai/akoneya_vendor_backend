@@ -8,6 +8,8 @@ use App\Http\Requests\Samples\CreatePostRequest;
 use App\Http\Requests\Samples\UpdatePostRequest;
 use App\Repositories\Samples\CategoryRepository;
 use App\Repositories\Samples\PostRepository;
+use App\Repositories\ResponseRepository;
+
 
 class PostController extends Controller
 {

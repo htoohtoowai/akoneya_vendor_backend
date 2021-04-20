@@ -6,11 +6,13 @@ use Tymon\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Models\Vendors\VendorInformation;
+
 
 class User extends Authenticatable implements JWTSubject
 {
     use Notifiable;
-    protected $table = "client_users";
+    protected $table = "vendor_users";
     /**
      * The attributes that are mass assignable.
      *
@@ -24,7 +26,7 @@ class User extends Authenticatable implements JWTSubject
      * @var array
      */
     protected $hidden = [
-        'password','remember_token',
+        'password',
     ];
 
     /**
@@ -50,4 +52,10 @@ class User extends Authenticatable implements JWTSubject
     {
         return [];
     }
+
+    public function vendor()
+    {
+        return $this->belongsTo(VendorInformation::class, 'vendor_id', 'id');
+    }
+
 }
