@@ -32,6 +32,8 @@ return [
     	1 =>'profile',
     	2 => 'newsfeed'
     ],
+    "serviceCategoryName" => "airCon Service",
+    "serviceTypeName" => "Installation",
    
    
 ];

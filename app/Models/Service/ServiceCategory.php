@@ -9,4 +9,6 @@ class ServiceCategory extends Model
     protected $table = "service_categories";
 
     protected $guarded = [];
+
+    public $timestamps = false;
 }

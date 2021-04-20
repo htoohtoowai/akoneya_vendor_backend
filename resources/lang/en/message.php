@@ -10,7 +10,7 @@ return [
     'otpSuccess' => 'Verified successfully.',
     'invalidOtp' => 'Invalid your otp.',
     'successMsg' => 'Success',
-    'notFoundMsg' => 'No record.',
+    'notFoundMsg' => "Not Found.",
     'createSuccessMsg' => 'Created successfully.',
     'deleteSuccessMsg' => 'Deleted successfully.',
     'updateSuccessMsg' => 'Updated successfully.',

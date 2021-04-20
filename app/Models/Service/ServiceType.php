@@ -9,4 +9,6 @@ class ServiceType extends Model
     protected $table = "service_types";
 
     protected $guarded = [];
+
+    public $timestamps = false;
 }

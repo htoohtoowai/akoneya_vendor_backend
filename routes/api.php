@@ -14,10 +14,14 @@ use Illuminate\Support\Facades\Route;
 |
 */
 Route::group(['middleware' => 'localization'], function () {
-    Route::group(['middleware' => 'authenticate.to.uaa','namespace'=>'API'], function () {
-
-    });
+        Route::group(['middleware' => 'authenticate.to.uaa','namespace'=>'API'], function () {
+           
+        });
 });
+
+Route::get('serviceCategory', 'API\VendorService\ServiceController@getServiceCategoryList');
+Route::get('serviceCategory/{id}/serviceType', 'API\VendorService\ServiceController@getServiceTypeList');
+// Route::post('prices','API\VendorService\PriceController@create');
 
 Route::get('categories','API\Samples\CategoryController@getAll');
 Route::post('categories','API\Samples\CategoryController@create');

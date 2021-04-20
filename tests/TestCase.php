@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Http;
 use App\User;
 use App\PersonalInformation;
 use JWTAuth;
+use App\Models\Service\ServiceCategory;
+use App\Models\Service\ServiceType;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -17,6 +19,12 @@ abstract class TestCase extends BaseTestCase
     public function setUp(): void
     {
         parent::setUp();
+        $this->successStatusCode = config('http_status.success');
+        $this->createStatusCode = config('http_status.created');
+        $this->badRequestStatusCode = config('http_status.badRequest');
+        $this->successMsg = trans('message.successMsg');
+        $this->notFoundMsg = trans('message.notFoundMsg');
+        $this->deletedMsg = trans('message.deleteSuccessMsg');
         $this->user = $this->createUser();
         $this->personalInfo = $this->createPersonalInfo($this->user);
         $this->token = JWTAuth::fromUser($this->user);
@@ -64,6 +72,30 @@ abstract class TestCase extends BaseTestCase
             'bio' => config('mock_data.bio'),
             'address' => config('mock_data.address'),
         ]);
+    }
+
+    public function createServiceCategory()
+    {
+        return ServiceCategory::create([
+            'name' => config('mock_data.serviceCategoryName'),   
+        ]);
+    }
+
+    public function createServiceType($categoryId)
+    {
+        return ServiceType::create([
+            'service_category_id' => $categoryId,
+            'service_name' => config('mock_data.serviceTypeName'),   
+        ]);
+    }
+
+    public function successJson($resultJson, $statusCode, $message)
+    {
+        return [
+            "result" => $resultJson,
+            "statusCode" => $statusCode,
+            "message" =>  $message
+        ];
     }
 
     public function updateJsonStructure()
