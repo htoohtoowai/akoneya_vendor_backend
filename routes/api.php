@@ -21,7 +21,9 @@ Route::group(['middleware' => 'localization'], function () {
 
 Route::get('serviceCategory', 'API\VendorService\ServiceController@getServiceCategoryList');
 Route::get('serviceCategory/{id}/serviceType', 'API\VendorService\ServiceController@getServiceTypeList');
-// Route::post('prices','API\VendorService\PriceController@create');
+Route::post('prices','API\VendorService\PriceController@create');
+Route::post('prices/{id}','API\VendorService\PriceController@update');
+Route::delete('/{id}', 'API\VendorService\PriceController@delete');
 
 Route::get('categories','API\Samples\CategoryController@getAll');
 Route::post('categories','API\Samples\CategoryController@create');

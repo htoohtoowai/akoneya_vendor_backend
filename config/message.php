@@ -33,5 +33,7 @@ return [
     'overCommentMediaUploadLimit' => "Sorry, Uploaded image count are over the limit.",
     'overNewsfeedMediaUploadLimit' => "You can only upload a maximum of 4 images.",
     'contentRequired' => 'One of content or media must be present.',
-    'followFail' => 'You can not follow yourself.'
+    'followFail' => 'You can not follow yourself.',
+    'serviceCategoryNotFound' => 'Category not found.',
+    'serviceTypeNotFound' => 'Service type not found.',
 ];

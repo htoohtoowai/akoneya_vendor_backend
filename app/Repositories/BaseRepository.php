@@ -74,4 +74,9 @@ abstract class BaseRepository
         $getData['deleted_status'] = $this->enableDeletedStatus;
         return $getData->push();
     }
+
+    public function getBypriceIdAndAuthId($priceId, $authId)
+    {
+        return $this->model::where('id', $priceId)->where('vendor_id', $authId)->first();
+    }
 }
