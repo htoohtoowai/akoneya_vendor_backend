@@ -18,6 +18,8 @@ return [
     'currentPasswordFail' => 'Invalid current password.',
     'successChangePassword' => 'Changed password successfully.',
     'otpExpired' => 'Your otp is expire.Try again.',
+    'incorrectAccess' => 'Incorrect phone,email or password.',
+
     'phoneLoginFail' => 'Incorrect phone or password.',
     'EmailLoginFail' => 'Incorrect email or password.',
     'accountExist' => 'This account does not exist.',

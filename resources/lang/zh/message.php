@@ -18,6 +18,7 @@ return [
     'currentPasswordFail' => '当前密码无效。',
     'successChangePassword' => '修改密码成功。',
     'otpExpired' => '您的otp已过期。请重试。',
+    'incorrectAccess' => '电话，电子邮件或密码不正确。',
     'phoneLoginFail' => '电话或密码错误。',
     'EmailLoginFail' => '错误的邮箱帐号或密码。',
     'accountExist' => '此帐户不存在。',

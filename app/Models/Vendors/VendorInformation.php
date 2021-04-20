@@ -8,4 +8,6 @@ class VendorInformation extends Model
 {
     protected $table = "vendor_informations";
     protected $guarded = [];
+    public $timestamps = false;
+
 }
