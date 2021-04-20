@@ -1,0 +1,35 @@
+image : registry.gitlab.com/tamron/akoneya-sample-project:latest
+
+stages : 
+  - build
+  - test
+
+composer :
+  stage : build
+  script :
+    - composer install --prefer-dist --no-ansi --no-interaction --no-progress --no-scripts --no-suggest
+    - cp .env.example .env
+    - php artisan key:generate
+    - touch database/test.sqlite
+  artifacts:
+    # (Optional) Give it an expiration date, 
+    # after that period you won't be able to download them via the UI anymore.
+    paths:
+      - vendor/
+      - .env
+    expire_in: 1 month
+    when: always
+  cache:
+    paths:
+      - vendor/
+
+phpunit:
+  stage: test
+  dependencies:
+    - composer
+  script:
+    - vendor/phpunit/phpunit/phpunit --version
+    - vendor/bin/phpunit
+
+    
+    

@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Repositories;
+
+use Illuminate\Database\Eloquent\Model;
+
+abstract class BaseRepository
+{
+    protected $model;
+
+    public function __construct(Model $model)
+    {
+        $this->model = $model;
+        $this->disableDeletedStatus = config('enums.disableDeletedStatus');
+        $this->enableDeletedStatus = config('enums.enableDeletedStatus');
+        $this->nextId = 0;
+    }
+
+    public function create(array $data)
+    {
+        return $this->model->create($data);
+    }
+
+    public function getAll()
+    {
+        return $this->model->orderBy('id', 'DESC')->get();
+    }
+    public function getPaginatedByNextId($nextId)
+    {
+        $getAll = $this->model->where(function ($query) use ($nextId) {
+                                    if ($nextId != 0) {
+                                        $query->where('id', '<=', $nextId);
+                                    }
+                                })
+                            ->orderBy('id', 'DESC')->limit(10 + 1)->get();
+
+        $totalCount = $getAll->count();
+
+        if ($totalCount > 10) {
+            $this->nextId = $getAll[10]->id;
+            unset($getAll[$totalCount - 1]);
+        }
+        else{
+            $this->nextId = null;
+        }
+        
+        return ["result"=>$getAll,"nextId"=>$this->nextId];
+    }
+    public function getById($id)
+    {
+        return $this->model->where('id', $id)->first();
+    }
+
+    public function getPaginated($page)
+    {
+        return $this->model->where('deleted_status', $this->disableDeletedStatus)->orderBy('id', 'DESC')->paginate($page);
+    }
+
+    public function update(array $data, $id)
+    {
+        $getData = $this->getById($id);
+        $getData->fill($data);
+        return $getData->push();
+    }
+    
+    public function delete($id)
+    {
+        return $this->model->destroy($id);
+    }
+
+    public function softDelete($id)
+    {
+        $getData = $this->getById($id);
+        $getData['deleted_status'] = $this->enableDeletedStatus;
+        return $getData->push();
+    }
+}
