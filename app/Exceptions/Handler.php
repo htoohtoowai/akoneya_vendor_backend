@@ -63,23 +63,23 @@ class Handler extends ExceptionHandler
             ],Response::HTTP_NOT_FOUND);
         }
 
-        // if ($exception instanceof \Illuminate\Database\QueryException) 
-        // {
-        //     return response()->json([
-        //         'result' => null,
-        //         'statusCode' => 500,
-        //         'message' => 'Internal Server Error.',
-        //     ], 500);          
-        // }
+        if ($exception instanceof \Illuminate\Database\QueryException) 
+        {
+            return response()->json([
+                'result' => null,
+                'statusCode' => 500,
+                'message' => 'Internal Server Error.',
+            ], 500);          
+        }
 
-        // if ($exception instanceof ErrorException) 
-        // {
-        //     return response()->json([
-        //         'result' => null,
-        //         'statusCode' => 500,
-        //         'message' => 'Internal Server Error.',
-        //     ], 500);          
-        // }
+        if ($exception instanceof ErrorException) 
+        {
+            return response()->json([
+                'result' => null,
+                'statusCode' => 500,
+                'message' => 'Internal Server Error.',
+            ], 500);          
+        }
         return parent::render($request, $exception);
     }
 

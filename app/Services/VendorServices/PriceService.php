@@ -13,10 +13,10 @@ class PriceService
         $this->vendorRepo = $vendorRepo;
     }
 
-    public function create($request, $vendorId)
+    public function create($request)
     {
         $this->checkValidation($request);
-        return $this->priceRepo->createPrice($request, $vendorId);
+        return $this->priceRepo->createPrice($request);
     }
 
     public function update($priceId, $request)
@@ -41,6 +41,16 @@ class PriceService
         if (!$serviceType) {
             throw new NotFoundException(trans('message.serviceTypeNotFound'));
         }
+    }
+
+    public function getAllServicePrice($categoryId, $nextId)
+    {
+        $servicePrices = [];
+        if ($nextId != "" && $nextId != 'null') {
+            $servicePrices =  $this->priceRepo->getPaginatedByCategoryId($categoryId, $nextId);
+        }
+       
+        return $servicePrices;
     }
 
 }

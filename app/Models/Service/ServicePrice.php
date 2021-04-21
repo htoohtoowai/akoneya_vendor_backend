@@ -21,4 +21,9 @@ class ServicePrice extends Model
     {
         return $this->belongsTo(ServiceType::class, 'service_type_id', 'id');
     }
+
+    public function scopeFilter($query, $filters)
+    {
+        $filters->apply($query);
+    }
 }
