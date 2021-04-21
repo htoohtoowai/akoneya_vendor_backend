@@ -14,8 +14,8 @@ class ServicePriceListResource extends JsonResource
         return [
             'id' => $this->id,
             'vendorId' => $this->vendor_id,
-            'serviceCategory' => $this->serviceCategory->name,
-            'serviceType' => $this->serviceType->service_name,
+            'serviceCategory' => new ServiceCategoryResource($this->serviceCategory),
+            'serviceType' => new ServiceTypeResource($this->serviceType),
             'price' => $this->price,
         ];
 
