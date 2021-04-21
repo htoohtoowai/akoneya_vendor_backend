@@ -23,7 +23,6 @@ class LoginController extends Controller
     
     public function login(Request $request)
     {
-        
         $data = $this->loginService->login($request);
 
         if($data == "fail"){

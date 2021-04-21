@@ -47,4 +47,6 @@ return [
     'postShareSuccess' => '!The post was successfully shared.',
     'commentDeleteSuccess' => 'The comment was successfullly deleted.',
     'commentEditSuccess' => 'The comment was successfullly edited.',
+    'serviceCategoryNotFound' => 'Category not found.',
+    'serviceTypeNotFound' => 'Service type not found.',
 ];

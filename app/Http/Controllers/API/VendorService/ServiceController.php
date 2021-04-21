@@ -4,7 +4,7 @@ namespace App\Http\Controllers\API\VendorService;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Http\Resources\VendorServices\ServiceCategoryResource;
+use App\Http\Resources\VendorServices\ServiceCategoryAvaliableResource;
 use App\Http\Resources\VendorServices\ServiceTypeResource;
 use App\Services\VendorServices\VendorService;
 use App\Http\Utilities\HttpResponseUtility;
@@ -17,10 +17,10 @@ class ServiceController extends Controller
         $this->httpResponseUtility = $httpResponseUtility;
     }
 
-    public function getServiceCategoryList()
+    public function getServiceCategoryList(Request $request)
     {
-        $vendorServices = $this->vendorService->getAllServiceCategoryList();
-        $data = ServiceCategoryResource::collection($vendorServices);
+        $vendorServices = $this->vendorService->getAllServiceCategoryList($request);
+        $data = ServiceCategoryAvaliableResource::collection($vendorServices);
         return $this->httpResponseUtility->successResponse($data);
     }
 
