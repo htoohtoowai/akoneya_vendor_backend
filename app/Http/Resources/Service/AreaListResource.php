@@ -16,8 +16,14 @@ class AreaListResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'zone' => config('zones.zoneSelections.'.$this->zone_id.'.name'),
-            'township' => $this->township->township_name,
+            'zone' => [
+                    'id'=>$this->zone_id, 
+                    'name'=>config('zones.zoneSelections.'.$this->zone_id.'.name')
+            ],
+            'township' => [
+                    'id'=>$this->township_id, 
+                    'name'=>$this->township->township_name
+            ],
         ];
     }
 }
