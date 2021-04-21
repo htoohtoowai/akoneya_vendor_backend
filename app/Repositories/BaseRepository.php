@@ -25,6 +25,7 @@ abstract class BaseRepository
     {
         return $this->model->orderBy('id', 'DESC')->get();
     }
+
     public function getPaginatedByNextId($nextId)
     {
         $getAll = $this->model->where(function ($query) use ($nextId) {
@@ -46,6 +47,7 @@ abstract class BaseRepository
         
         return ["result"=>$getAll,"nextId"=>$this->nextId];
     }
+    
     public function getById($id)
     {
         return $this->model->where('id', $id)->first();
@@ -74,4 +76,5 @@ abstract class BaseRepository
         $getData['deleted_status'] = $this->enableDeletedStatus;
         return $getData->push();
     }
+    
 }

@@ -20,9 +20,16 @@ Route::group(['middleware' => 'localization'], function () {
 });
 
 Route::post('login', 'API\Auth\LoginController@login');
+Route::get('zones/{zoneId}/townships', 'API\TownshipController@getByZoneId');
+Route::get('zones', 'API\ZoneController@getZoneList');
+
 
 Route::middleware('jwt.verify')->group(function () {
-       
+        Route::get('areas', 'API\VendorService\AreaController@areaLists');
+        Route::post('areas', 'API\VendorService\AreaController@addArea');
+        Route::put('areas/{id}', 'API\VendorService\AreaController@updateArea');
+        Route::delete('areas/{id}', 'API\VendorService\AreaController@deleteArea');
+        Route::get('services/{serviceId}/areas', 'API\VendorService\AreaController@areaListByServiceId');
 });
 
 
