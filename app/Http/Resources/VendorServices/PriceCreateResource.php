@@ -13,7 +13,7 @@ class PriceCreateResource extends JsonResource
             'vendorId' => $this->vendor_id,
             'serviceCategory' => new ServiceCategoryResource($this->serviceCategory),
             'serviceType' => new ServiceTypeResource($this->serviceType),
-            'price' => $this->price,
+            'price' => (double)$this->price,
         ];
     }
 }
