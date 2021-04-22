@@ -11,9 +11,9 @@ class OrderService
         $this->areaRepo = $areaRepo;
     }
 
-    public function getArealistByServiceIdAndAuthId($authId,$serviceId)
+    public function getOrderLists($filter, $request, $serviceCategoryId)
     {
-        return $this->areaRepo->getArealistByServiceIdAndAuthId($authId,$serviceId);
+        return $this->areaRepo->getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId);
     }
 
     
