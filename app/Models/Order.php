@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Aircon\AirconOrderDetail;
+use App\Models\Township;
+use App\Models\Customer;
 
 class Order extends Model
 {
@@ -16,11 +18,6 @@ class Order extends Model
         return $this->belongsTo(Township::class, 'township_id', 'id');
     }
 
-    public function customer()
-    {
-        return $this->belongsTo(PersonalInformation::class, 'customer_id', 'client_user_id');
-    }
-
     public function airConServiceOrderDetails()
     {
         return $this->hasMany(AirconOrderDetail::class, 'order_id');
@@ -30,4 +27,14 @@ class Order extends Model
     {
         return $this->belongsTo(VendorInformation::class, 'vendor_id', 'id');
     }
+    public function scopeFilter($query, $filters)
+    {
+        $filters->apply($query);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id', 'id');
+    }
+
 }

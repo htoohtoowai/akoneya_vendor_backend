@@ -59,9 +59,4 @@ class AreaRepository extends BaseRepository
         return $this->model::where('vendor_id',$userInfo->vendor_id)->where('service_category_id',$serviceId)->get();
     }
 
-    public function getUserInfo($id)
-    {   
-        return User::where('id', $id)->first();
-    }
-
 }

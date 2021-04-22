@@ -23,8 +23,6 @@ Route::post('login', 'API\Auth\LoginController@login');
 Route::get('zones/{zoneId}/townships', 'API\TownshipController@getByZoneId');
 Route::get('zones', 'API\ZoneController@getZoneList');
 
-
-       
 Route::group(['middleware' => 'localization'], function () {
     Route::middleware('jwt.verify')->group(function () {
        
@@ -43,6 +41,9 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::get('orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
         Route::get('orders/{id}/accept', 'API\AirCon\OrderController@orderDetailAccept');
+        Route::get('services/{serviceId}/orders', 'API\AirCon\OrderController@getOrderListsByServiceCategoryId');
+
+
     });
 });
 

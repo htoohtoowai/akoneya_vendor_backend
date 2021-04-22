@@ -3,6 +3,8 @@
 namespace App\Repositories;
 
 use Illuminate\Database\Eloquent\Model;
+use App\User;
+use App\Models\Service\ServiceCategory;
 
 abstract class BaseRepository
 {
@@ -102,5 +104,16 @@ abstract class BaseRepository
         return ["result"=>$getAll,"nextId"=>$this->nextId];
 
     }
+
+    public function getUserInfo($id)
+    {   
+        return User::where('id', $id)->first();
+    }
+
+    public function getServiceCategoryById($id)
+    {   
+        return ServiceCategory::where('id', $id)->first();
+    }
+
 
 }
