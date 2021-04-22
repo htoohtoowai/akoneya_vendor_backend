@@ -31,7 +31,5 @@ class LoginController extends Controller
 
         return $this->httpResponseUtility->successResponse($data);
 
-
-
     }
 }
