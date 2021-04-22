@@ -16,6 +16,20 @@ class OrderService
         return $this->areaRepo->getArealistByServiceIdAndAuthId($authId,$serviceId);
     }
 
+    public function orderDetail($id)
+    {
+        $data = $this->areaRepo->getByOrderStatusAndId($id);
+        if (!$data) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        return $data;
+    }    
+
+    public function orderDetailAccept($id, $request)
+    {
+        $data = $this->areaRepo->orderDetailAccept($id, $request);
     
+        return $data;
+    }
 
 }

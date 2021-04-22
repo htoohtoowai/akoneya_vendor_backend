@@ -12,4 +12,14 @@ class AirconOrderDetail extends Model
 
     public $timestamps = false;
 
+    public function airConPower()
+    {
+    	return $this->belongsTo(AirconPower::class,'aircon_power_id','id');
+    }
+
+    public function airConType()
+    {
+    	return $this->belongsTo(AirconType::class,'aircon_type_id','id');
+    }
+
 }

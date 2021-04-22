@@ -40,6 +40,9 @@ Route::group(['middleware' => 'localization'], function () {
         Route::put('areas/{id}', 'API\VendorService\AreaController@updateArea');
         Route::delete('areas/{id}', 'API\VendorService\AreaController@deleteArea');
         Route::get('services/{serviceId}/areas', 'API\VendorService\AreaController@areaListByServiceId');
+
+        Route::get('orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
+        Route::get('orders/{id}/accept', 'API\AirCon\OrderController@orderDetailAccept');
     });
 });
 
