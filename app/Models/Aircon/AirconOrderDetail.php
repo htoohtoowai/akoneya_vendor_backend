@@ -22,4 +22,9 @@ class AirconOrderDetail extends Model
     	return $this->belongsTo(AirconType::class,'aircon_type_id','id');
     }
 
+    public function serviceDetail()
+    {
+    	return $this->belongsTo(AirconType::class,'aircon_type_id','id');
+    }
+
 }

@@ -1,5 +1,5 @@
 <?php
-namespace App\Services\Aircon;
+namespace App\Services\AirCon;
 
 use App\Repositories\Aircon\OrderRepository;
 use App\Exceptions\NotFoundException;
@@ -27,9 +27,9 @@ class OrderService
 
     public function orderDetailAccept($id, $request)
     {
-        $data = $this->orderRepo->orderDetailAccept($id, $request);
+        
+        return $this->orderRepo->orderDetailAccept($id, $request);
     
-        return $data;
     }
 
 }

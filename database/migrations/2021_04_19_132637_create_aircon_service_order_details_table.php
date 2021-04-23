@@ -23,8 +23,6 @@ class CreateAirconServiceOrderDetailsTable extends Migration
             $table->unsignedBigInteger('aircon_power_id');
             $table->integer('quantity');
             $table->double('price')->nullable();
-            $table->double('total_price')->nullable();
-
         });
     }
 

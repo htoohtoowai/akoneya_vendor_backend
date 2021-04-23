@@ -61,16 +61,15 @@ class OrderRepository extends BaseRepository
 
         $nextId = $request->nextId;
 
-        $getAll = Order::select('id','service_category_id','desire_date','desire_time','zone_id','township_id','customer_id','total_price')
-            ->filter($filter)
-            ->whereIn('zone_id',$zones)
-            ->whereIn('township_id',$township)
-            ->where('order_status',$this->pendingStatus)
-            ->filter($filter)->where(function ($query) use ($nextId) {
-                if ($nextId != 0) {
-                    $query->where('id', '<=', $nextId);
-                }
-            })->orderBy('id', 'DESC')->limit(10 + 1)->get();
+        $getAll = Order::filter($filter)
+                        ->whereIn('zone_id',$zones)
+                        ->whereIn('township_id',$township)
+                        ->where('order_status',$this->pendingStatus)
+                        ->filter($filter)->where(function ($query) use ($nextId) {
+                            if ($nextId != 0) {
+                                $query->where('id', '<=', $nextId);
+                            }
+                        })->orderBy('id', 'DESC')->limit(10 + 1)->get();
 
         $totalCount = $getAll->count();
 

@@ -4,6 +4,7 @@ use App\Repositories\BaseRepository;
 use App\Exceptions\NotFoundException;
 use App\Models\Order;
 use App\Models\Vendors\VendorUser;
+use App\Models\Aircon\AirconOrderDetail;
 
 class AcceptedOrderRepository extends BaseRepository
 {
@@ -13,6 +14,12 @@ class AcceptedOrderRepository extends BaseRepository
         $this->vendorUsrModel = $vendorUsrModel;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
+        $this->pendingStatus = config('enums.orderStatus.pending');
+        $this->inProgressStatus = config('enums.orderStatus.inProgress');
+        $this->doneStatus = config('enums.orderStatus.done');
+        $this->rejectedStatus = config('enums.orderStatus.rejected');
+        $this->cancelledStatus = config('enums.orderStatus.cancelled');
+
     } 
 
     public function getAcceptedOrderListByServiceId($filter, $request, $serviceCategoryId)
@@ -28,16 +35,19 @@ class AcceptedOrderRepository extends BaseRepository
 
         $nextId = $request->nextId;
 
-        $getAll = Order::select('id','service_category_id','desire_date','desire_time','zone_id','township_id','customer_id','total_price')
-            ->filter($filter)
-            ->where('vendor_id',$userInfo->vendor_id)
-            ->where('service_category_id',$serviceCategoryId)
-            ->where('order_status','!=', 0)
-            ->filter($filter)->where(function ($query) use ($nextId) {
-                if ($nextId != 0) {
-                    $query->where('id', '<=', $nextId);
-                }
-            })->orderBy('id', 'DESC')->limit(10 + 1)->get();
+        $getOrderStatus = [$this->inProgressStatus,$this->doneStatus,$this->rejectedStatus];
+       
+        $getAll = Order::select('orders.id','orders.customer_id','orders.order_status','orders.desire_date',
+                        'orders.desire_time','orders.zone_id','orders.township_id','orders.total_price','client_users.name')
+                        ->join('client_users', 'client_users.id', '=', 'orders.customer_id')
+                        ->where('orders.vendor_id',$userInfo->vendor_id)
+                        ->where('orders.service_category_id',$serviceCategoryId)
+                        ->whereIn('orders.order_status',$getOrderStatus)
+                        ->filter($filter)->where(function ($query) use ($nextId) {
+                            if ($nextId != 0) {
+                                $query->where('orders.id', '<=', $nextId);
+                            }
+                        })->orderBy('orders.id', 'DESC')->limit(10 + 1)->get();
 
         $totalCount = $getAll->count();
 
@@ -52,5 +62,33 @@ class AcceptedOrderRepository extends BaseRepository
 
     }
   
+    public function getOrderDetailById($request, $serviceCategoryId)
+    {
 
+        $serviceCategory = $this->getServiceCategoryById($serviceCategoryId);
+
+        if (!$serviceCategory) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $userInfo = $this->getUserInfo($request->auth_user_id);
+        
+        $getOrderStatus = [$this->inProgressStatus,$this->doneStatus,$this->rejectedStatus];
+
+        $order = Order::where('vendor_id',$userInfo->vendor_id)
+                    ->where('service_category_id',$serviceCategoryId)
+                    ->whereIn('order_status',$getOrderStatus)
+                    ->where('id',$request->orderId)
+                    ->first();
+
+        if (!$order) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $serviceDetails = AirconOrderDetail::where('order_id',$order->id)->get();
+
+        return ["order"=>$order,"serviceDetail"=>$serviceDetails];
+
+
+    }
 }

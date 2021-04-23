@@ -18,7 +18,7 @@ class AccptedOrderListResourceCollection extends ResourceCollection
     public function toArray($request)
     {
         return [
-            'orders' => $this->collection,
+            'acceptedOrders' => $this->collection,
             'pagination' => $this->pagination
         ]; 
     }
