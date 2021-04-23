@@ -83,4 +83,9 @@ class PriceRepository extends BaseRepository
         return ["result"=>$getAll,"nextId"=>$this->nextId];
     }
 
+    public function checkExistingServicePrice($serviceCategoryId,$serviceTypeId,$vendorId)
+    {
+        return $this->model->where('service_category_id', $serviceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId);
+    }
+
 }

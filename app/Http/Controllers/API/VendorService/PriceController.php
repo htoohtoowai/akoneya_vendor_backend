@@ -15,7 +15,7 @@ use App\Filters\VendorServices\PriceFilter;
 
 class PriceController extends Controller
 {
-    public function __construct(PriceService $priceService,HttpResponseUtility $httpResponseUtility)
+    public function __construct(PriceService $priceService, HttpResponseUtility $httpResponseUtility)
     {
         $this->priceService = $priceService;
         $this->httpResponseUtility = $httpResponseUtility;
@@ -31,14 +31,14 @@ class PriceController extends Controller
     public function update($priceId, PriceUpdateRequest $request)
     {
         $updated = $this->priceService->update($priceId, $request);
-        return $this->httpResponseUtility->successResponse(new PriceUpdateResource($updated),null,trans('message.updateSuccessMsg'));
+        return $this->httpResponseUtility->successResponse(new PriceUpdateResource($updated), null, trans('message.updateSuccessMsg'));
     }
 
-    public function delete($priceId,Request $request)
+    public function delete($priceId, Request $request)
     {
         $this->priceService->deletePrice($priceId, $request);
 
-        return $this->httpResponseUtility->successResponse(null,null,trans('message.deleteSuccessMsg'));
+        return $this->httpResponseUtility->successResponse(null, null, trans('message.deleteSuccessMsg'));
     }
 
     public function getAllServicePrice($categoryId, Request $request)
