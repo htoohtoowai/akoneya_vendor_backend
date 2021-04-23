@@ -4,6 +4,8 @@ namespace App\Http\Controllers\API\AirCon;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Http\Requests\VendorServices\ChangeOrderStatusRequest;
+
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\AirCon\OrderService;
 use App\Http\Resources\AirCon\AirConServiceOrderResource;
@@ -40,6 +42,13 @@ class OrderController extends Controller
     public function orderDetailAccept($id, Request $request)
     {
         $this->orderService->orderDetailAccept($id, $request);
+        return $this->httpResponseUtility->successResponse();
+    } 
+
+    public function changeOrderStatus($serviceCategoryId, $orderId, ChangeOrderStatusRequest $request)
+    {
+    	$this->orderService->changeOrderStatus($serviceCategoryId, $orderId, $request->orderStatus);
+
         return $this->httpResponseUtility->successResponse();
     } 
 

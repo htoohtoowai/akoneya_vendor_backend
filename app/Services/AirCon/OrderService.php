@@ -32,4 +32,12 @@ class OrderService
     
     }
 
+    public function changeOrderStatus($serviceCategoryId, $orderId, $orderStatus)
+    {
+        
+        return $this->orderRepo->changeOrderStatus($serviceCategoryId, $orderId, $orderStatus);
+    
+    }
+
+
 }

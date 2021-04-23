@@ -83,5 +83,17 @@ class OrderRepository extends BaseRepository
         return ["result"=>$getAll,"nextId"=>$this->nextId];
 
     }
+    public function changeOrderStatus($serviceCategoryId, $orderId, $orderStatus)
+    {
+        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->first();
+
+        if (!$getOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $getOrder->update(['order_status'=> $orderStatus]);
+
+    }
+
 
 }
