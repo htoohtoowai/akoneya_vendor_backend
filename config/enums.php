@@ -30,4 +30,12 @@ return [
     	'profile' => 1,
     	'newsfeed' => 2
     ],
+    'orderStatus' => [
+        "pending" => 0,
+        "inProgress" => 1,
+        "done" => 2,
+        "rejected" => 3,
+        "cancelled" => 4,
+    ],
+    
 ];

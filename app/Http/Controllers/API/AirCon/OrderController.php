@@ -5,10 +5,10 @@ namespace App\Http\Controllers\API\AirCon;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Utilities\HttpResponseUtility;
-use App\Services\Aircon\OrderService;
+use App\Services\AirCon\OrderService;
 use App\Http\Resources\AirCon\AirConServiceOrderResource;
-use App\Http\Resources\Aircon\OrderListResourceCollection;
-use App\Filters\Aircon\DateFilter;
+use App\Http\Resources\AirCon\OrderListResourceCollection;
+use App\Filters\AirCon\DateFilter;
 
 class OrderController extends Controller
 {

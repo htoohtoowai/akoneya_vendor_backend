@@ -6,16 +6,15 @@ use App\Exceptions\NotFoundException;
 
 class AcceptedOrderService
 {
-    public function __construct(AcceptedOrderRepository $areaRepo)
+    public function __construct(AcceptedOrderRepository $acceptedOrderRepo)
     {
-        $this->areaRepo = $areaRepo;
+        $this->acceptedOrderRepo = $acceptedOrderRepo;
     }
 
-    public function getArealistByServiceIdAndAuthId($authId,$serviceId)
+    public function getAcceptedOrderLists($filter, $request, $serviceCategoryId)
     {
-        return $this->areaRepo->getArealistByServiceIdAndAuthId($authId,$serviceId);
+        return $this->acceptedOrderRepo->getAcceptedOrderListByServiceId($filter, $request, $serviceCategoryId);
     }
-
    
 
 }

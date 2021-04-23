@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\Aircon;
+namespace App\Http\Resources\AirCon;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 

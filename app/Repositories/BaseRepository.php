@@ -5,6 +5,7 @@ namespace App\Repositories;
 use Illuminate\Database\Eloquent\Model;
 use App\User;
 use App\Models\Service\ServiceCategory;
+use App\Models\Service\ServiceArea;
 
 abstract class BaseRepository
 {
@@ -113,6 +114,12 @@ abstract class BaseRepository
     public function getServiceCategoryById($id)
     {   
         return ServiceCategory::where('id', $id)->first();
+    }
+
+    public function getSerivceArealistByVendorIdAndServiceId($vendorId,$serviceId)
+    {  
+
+        return ServiceArea::where('vendor_id',$vendorId)->where('service_category_id',$serviceId)->get();
     }
 
 

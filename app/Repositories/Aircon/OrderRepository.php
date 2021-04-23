@@ -14,6 +14,8 @@ class OrderRepository extends BaseRepository
         $this->vendorUsrModel = $vendorUsrModel;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
+        $this->pendingStatus = config('enums.orderStatus.pending');
+
     } 
 
     public function getByOrderStatusAndId($id)
@@ -37,12 +39,6 @@ class OrderRepository extends BaseRepository
         ]);
 
         return $this->getById($id);
-    }
-  
-    public function getSerivceArealistByVendorIdAndServiceId($vendorId,$serviceId)
-    {  
-
-        return ServiceArea::where('vendor_id',$vendorId)->where('service_category_id',$serviceId)->get();
     }
 
     public function getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId)
@@ -69,6 +65,7 @@ class OrderRepository extends BaseRepository
             ->filter($filter)
             ->whereIn('zone_id',$zones)
             ->whereIn('township_id',$township)
+            ->where('order_status',$this->pendingStatus)
             ->filter($filter)->where(function ($query) use ($nextId) {
                 if ($nextId != 0) {
                     $query->where('id', '<=', $nextId);

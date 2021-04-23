@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Filters\Aircon;
+namespace App\Filters\AirCon;
 
 use App\Filters\BaseFilter;
 
-class DateFilter extends BaseFilter
+class AcceptedOrderFilter extends BaseFilter
 {
     protected $filters = ['fromDate','toDate'];
 

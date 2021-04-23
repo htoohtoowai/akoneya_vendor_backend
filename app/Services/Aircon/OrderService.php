@@ -6,19 +6,19 @@ use App\Exceptions\NotFoundException;
 
 class OrderService
 {
-    public function __construct(OrderRepository $areaRepo)
+    public function __construct(OrderRepository $orderRepo)
     {
-        $this->areaRepo = $areaRepo;
+        $this->orderRepo = $orderRepo;
     }
 
     public function getOrderLists($filter, $request, $serviceCategoryId)
     {
-        return $this->areaRepo->getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId);
+        return $this->orderRepo->getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId);
     }
 
     public function orderDetail($id)
     {
-        $data = $this->areaRepo->getByOrderStatusAndId($id);
+        $data = $this->orderRepo->getByOrderStatusAndId($id);
         if (!$data) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
@@ -27,7 +27,7 @@ class OrderService
 
     public function orderDetailAccept($id, $request)
     {
-        $data = $this->areaRepo->orderDetailAccept($id, $request);
+        $data = $this->orderRepo->orderDetailAccept($id, $request);
     
         return $data;
     }
