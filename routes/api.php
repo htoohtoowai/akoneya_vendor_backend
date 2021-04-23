@@ -41,6 +41,7 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::get('orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
         Route::get('orders/{id}/accept', 'API\AirCon\OrderController@orderDetailAccept');
+        Route::post('orders/confirm', 'API\AirCon\OrderController@orderConfirm');
         Route::get('services/{serviceId}/orders', 'API\AirCon\OrderController@getOrderListsByServiceCategoryId');
         Route::get('services/{serviceId}/acceptedOrders', 'API\AirCon\AcceptedOrderController@getOrderListsByServiceCategoryId');
 

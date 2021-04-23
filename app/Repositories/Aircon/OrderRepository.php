@@ -5,13 +5,15 @@ use App\Exceptions\NotFoundException;
 use App\Models\Order;
 use App\Models\Vendors\VendorUser;
 use App\Models\Service\ServiceArea;
+use App\Models\Transaction;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model,VendorUser $vendorUsrModel)
+    public function __construct(Order $model,VendorUser $vendorUsrModel, Transaction $transactionModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
+        $this->transactionModel = $transactionModel;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
@@ -27,7 +29,7 @@ class OrderRepository extends BaseRepository
     {
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
 
-        $vendorOrder = $this->getById($id);
+        $vendorOrder = $this->getByIdWhenOrderStatusInProgess($id);
 
         if (!$vendorOrder) {
             throw new NotFoundException(trans('message.notFoundMsg'));
@@ -83,6 +85,43 @@ class OrderRepository extends BaseRepository
 
         return ["result"=>$getAll,"nextId"=>$this->nextId];
 
+    }
+
+    public function getByIdWhenOrderStatusInProgess($id)
+    {
+        return $this->model->where('order_status', 0)->where('id', $id)->first();
+    }
+
+    public function orderConfirm($request)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+
+        $vendorOrder = $this->model->where('vendor_id', $vendorUser->vendor_id)->first();
+
+        if (!$vendorOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $transOrder =  $this->transactionModel->where('reference_id', $request->orderId)->first();
+        if ($transOrder) {
+            throw new NotFoundException(trans('message.orderExist'));
+        }
+
+
+        $transaction = $this->transactionModel->create([
+            'reference_id' => $request->orderId,
+            'service_id' =>  $request->serviceCategoryId,
+            'customer_id' => $request->customerId,
+            'vendor_id' => $vendorUser->vendor_id,
+            'vehicel' => $request->vehicel,
+            'man_power' => $request->manPower,
+            'eta' => $request->arrivalTime,
+            'desire_time' => $request->estDuration,
+            'price' => $vendorOrder ->total_price,
+        ]);
+
+        return $transaction;
+        
     }
 
 }
