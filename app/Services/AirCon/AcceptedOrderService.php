@@ -15,6 +15,11 @@ class AcceptedOrderService
     {
         return $this->acceptedOrderRepo->getAcceptedOrderListByServiceId($filter, $request, $serviceCategoryId);
     }
+
+    public function getOrderDetail($request, $serviceCategoryId)
+    {
+        return $this->acceptedOrderRepo->getOrderDetailById($request, $serviceCategoryId);
+    }
    
 
 }

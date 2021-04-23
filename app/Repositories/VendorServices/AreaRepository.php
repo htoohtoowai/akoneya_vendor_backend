@@ -16,29 +16,41 @@ class AreaRepository extends BaseRepository
 
     public function addArea($request)
     {
+        $userInfo = $this->getUserInfo($request->auth_user_id); 
+
         return $this->model->create([
                 'service_category_id' => $request->serviceCategoryId,
-                'vendor_id' => $request->vendorId,
+                'vendor_id' => $userInfo->vendor_id,
                 'zone_id' => $request->zoneId,
                 'township_id' => $request->townshipId,
             ]);
     }
+
+    public function checkAreaDuplication($serviceCategoryId, $vendorId, $zoneId, $townshipId)
+    {
+        return  $this->model->where('service_category_id',$serviceCategoryId)
+                            ->where('vendor_id', $vendorId)
+                            ->where('zone_id', $zoneId)
+                            ->where('township_id', $townshipId)
+                            ->first();
+    }
     public function updateArea($request,$id)
     {   
+        $userInfo = $this->getUserInfo($request->auth_user_id); 
+
         $area = $this->getById($id);
 
         if (!$area) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-         $area->update([
+        $area->update([
             'service_category_id' => $request->serviceCategoryId,
-            'vendor_id' => $request->vendorId,
+            'vendor_id' => $userInfo->vendor_id,
             'zone_id' => $request->zoneId,
             'township_id' => $request->townshipId,
         ]);
 
-        return $this->getById($id);
     }
 
     public function deleteArea($id)

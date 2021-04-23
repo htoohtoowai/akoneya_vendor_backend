@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\VendorServices;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\BaseRequest;
 
-class AreaCreateRequest extends FormRequest
+class AreaCreateRequest extends BaseRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -25,7 +25,6 @@ class AreaCreateRequest extends FormRequest
     {
         return [
             'serviceCategoryId' => 'required',
-            'vendorId' => 'required',
             'zoneId' => 'required',
             'townshipId' => 'required',
         ];
