@@ -24,7 +24,6 @@ class AreaUpdateRequest extends BaseRequest
     {
         return [
             'serviceCategoryId' => 'required',
-            'vendorId' => 'required',
             'zoneId' => 'required',
             'townshipId' => 'required',
         ];

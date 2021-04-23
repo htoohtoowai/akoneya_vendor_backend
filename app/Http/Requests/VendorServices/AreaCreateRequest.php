@@ -25,7 +25,6 @@ class AreaCreateRequest extends BaseRequest
     {
         return [
             'serviceCategoryId' => 'required',
-            'vendorId' => 'required',
             'zoneId' => 'required',
             'townshipId' => 'required',
         ];

@@ -43,6 +43,8 @@ return [
     'postShareSuccess' => '！帖子已成功分享。',
     'commentDeleteSuccess' => '该评论已成功删除。',
     'commentEditSuccess' => '该评论已成功编辑。',
-    'alreadyExistServicePrice' => '该服务价格已经存在。'
+    'alreadyExistServicePrice' => '该服务价格已经存在。',
+    'alreadyExistServiceArea' => '该服务区已经存在。'
+
 
 ];

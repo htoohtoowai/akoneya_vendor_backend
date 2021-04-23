@@ -3,12 +3,12 @@ namespace App\Repositories\Aircon;
 use App\Repositories\BaseRepository;
 use App\Exceptions\NotFoundException;
 use App\Models\Order;
-use App\Models\Vendors\VendorUser;
+use App\User;
 use App\Models\Service\ServiceArea;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model,VendorUser $vendorUsrModel)
+    public function __construct(Order $model,User $vendorUsrModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;

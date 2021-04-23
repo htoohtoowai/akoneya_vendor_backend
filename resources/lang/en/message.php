@@ -49,5 +49,7 @@ return [
     'commentEditSuccess' => 'The comment was successfullly edited.',
     'serviceCategoryNotFound' => 'Category not found.',
     'serviceTypeNotFound' => 'Service type not found.',
-    'alreadyExistServicePrice' => 'This service price has already exist.'
+    'alreadyExistServicePrice' => 'This service price has already exist.',
+    'alreadyExistServiceArea' => 'This service area has already exist.'
+
 ];
