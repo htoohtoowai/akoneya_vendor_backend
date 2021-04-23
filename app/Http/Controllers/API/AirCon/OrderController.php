@@ -7,10 +7,12 @@ use Illuminate\Http\Request;
 use App\Http\Requests\VendorServices\ChangeOrderStatusRequest;
 
 use App\Http\Utilities\HttpResponseUtility;
-use App\Services\AirCon\OrderService;
+use App\Services\Aircon\OrderService;
 use App\Http\Resources\AirCon\AirConServiceOrderResource;
+use App\Http\Resources\AirCon\OrderAcceptResource;
 use App\Http\Resources\AirCon\OrderListResourceCollection;
 use App\Filters\AirCon\DateFilter;
+use App\Http\Requests\VendorServices\OrderConfirmRequest;
 
 class OrderController extends Controller
 {
@@ -41,10 +43,16 @@ class OrderController extends Controller
 
     public function orderDetailAccept($id, Request $request)
     {
-        $this->orderService->orderDetailAccept($id, $request);
-        return $this->httpResponseUtility->successResponse();
+        $data = $this->orderService->orderDetailAccept($id, $request);
+        return $this->httpResponseUtility->successResponse(new OrderAcceptResource($data));
     } 
 
+    public function orderConfirm(OrderConfirmRequest $request)
+    {
+        $servicePrice = $this->orderService->orderConfirm($request);
+        return $this->httpResponseUtility->createResponse();
+    }
+    
     public function changeOrderStatus($serviceCategoryId, $orderId, ChangeOrderStatusRequest $request)
     {
     	$this->orderService->changeOrderStatus($serviceCategoryId, $orderId, $request->orderStatus);

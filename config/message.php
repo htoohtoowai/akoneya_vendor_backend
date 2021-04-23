@@ -38,4 +38,7 @@ return [
     'followFail' => 'You can not follow yourself.',
     'serviceCategoryNotFound' => 'Category not found.',
     'serviceTypeNotFound' => 'Service type not found.',
+    'customerNotFound' => 'Customer not found.',
+    'orderIdNotFound' => 'Order not found.',
+    'orderExist' => 'Order already exist.',
 ];

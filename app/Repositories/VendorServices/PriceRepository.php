@@ -4,11 +4,11 @@ use App\Repositories\BaseRepository;
 use App\Models\Service\ServiceCategory;
 use App\Models\Service\ServicePrice;
 use App\Exceptions\NotFoundException;
-use App\Models\Vendors\VendorUser;
+use App\User;
 
 class PriceRepository extends BaseRepository
 {
-    public function __construct(ServicePrice $model, VendorUser $vendorUsrModel)
+    public function __construct(ServicePrice $model, User $vendorUsrModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -85,7 +85,7 @@ class PriceRepository extends BaseRepository
 
     public function checkExistingServicePrice($serviceCategoryId,$serviceTypeId,$vendorId)
     {
-        return $this->model->where('service_category_id', $serviceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId);
+        return $this->model->where('service_category_id', $serviceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId)->first();
     }
 
 }

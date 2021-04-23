@@ -3,13 +3,13 @@ namespace App\Repositories\VendorServices;
 use App\Repositories\BaseRepository;
 use App\Models\Service\ServiceCategory;
 use App\Models\Service\ServiceType;
-use App\Models\Vendors\VendorUser;
+use App\User;
 use App\Models\Vendors\VendorAvaliableService;
 use App\Exceptions\NotFoundException;
 
 class VendorRepository extends BaseRepository
 {
-    public function __construct(ServiceCategory $srvCtgModel,ServiceType $srvTypModel,VendorUser $vendorUsrModel, VendorAvaliableService $vendorAvbSrvModel)
+    public function __construct(ServiceCategory $srvCtgModel,ServiceType $srvTypModel,User $vendorUsrModel, VendorAvaliableService $vendorAvbSrvModel)
     {
         $this->srvCtgModel = $srvCtgModel;
         $this->srvTypModel = $srvTypModel;

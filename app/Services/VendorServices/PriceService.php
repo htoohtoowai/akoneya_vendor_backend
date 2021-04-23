@@ -17,6 +17,10 @@ class PriceService
     public function create($request)
     {
         $this->checkValidation($request);
+        $existingPrice = $this->priceRepo->checkExistingServicePrice($request->serviceCategoryId,$request->serviceTypeId,$request->auth_user_id);
+        if($existingPrice){
+            throw new BadRequestException(trans('message.alreadyExistServicePrice'));
+        }
         return $this->priceRepo->createPrice($request);
     }
 
@@ -35,10 +39,6 @@ class PriceService
     {
         $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
         $serviceType = $this->vendorRepo->getServiceTypeId($request->serviceTypeId);
-        $existingPrice = $this->priceRepo->checkExistingServicePrice($request->serviceCategoryId,$request->serviceTypeId,$request->auth_user_id);
-        if($existingPrice){
-            throw new BadRequestException(trans('message.alreadyExistServicePrice'));
-        }
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
