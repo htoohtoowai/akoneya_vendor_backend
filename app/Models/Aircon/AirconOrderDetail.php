@@ -3,6 +3,7 @@
 namespace App\Models\Aircon;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Service\ServiceType;
 
 class AirconOrderDetail extends Model
 {
@@ -22,9 +23,11 @@ class AirconOrderDetail extends Model
     	return $this->belongsTo(AirconType::class,'aircon_type_id','id');
     }
 
-    public function serviceDetail()
+    public function serviceType()
     {
-    	return $this->belongsTo(AirconType::class,'aircon_type_id','id');
+    	return $this->belongsTo(ServiceType::class,'service_type_id','id');
     }
+
+    
 
 }

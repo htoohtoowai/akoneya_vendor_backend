@@ -16,7 +16,7 @@ class CreateAirconServiceOrderDetailsTable extends Migration
         Schema::create('aircon_service_order_details', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
-            $table->unsignedBigInteger('service_price_id');
+            $table->unsignedBigInteger('service_type_id');
             $table->integer('duration')->nullable();
             $table->text('note')->nullable();
             $table->unsignedBigInteger('aircon_type_id');

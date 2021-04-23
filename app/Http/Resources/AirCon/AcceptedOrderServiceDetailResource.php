@@ -19,8 +19,9 @@ class AcceptedOrderServiceDetailResource extends JsonResource
             'note' => $this->note,
             'quantity' => $this->quantity,
             'price' => $this->price,
-            'airConType' => new AirConTypeResource($this->airConType),
-            'airConPower' => new AirConPowerResource($this->airConPower),
+            'airConType' => $this->airConType->name,
+            'airConPower' => $this->airConPower->name,
+            'serviceType'=> $this->serviceType->service_name
         ];
     }
 }
