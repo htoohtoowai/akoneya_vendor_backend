@@ -4,6 +4,8 @@ use App\Repositories\BaseRepository;
 use App\Exceptions\NotFoundException;
 use App\Models\Service\ServiceArea;
 use App\User;
+use App\Models\Township;
+
 
 class AreaRepository extends BaseRepository
 {
@@ -69,6 +71,11 @@ class AreaRepository extends BaseRepository
         $userInfo = $this->getUserInfo($authId); 
 
         return $this->model::where('vendor_id',$userInfo->vendor_id)->where('service_category_id',$serviceId)->get();
+    }
+
+    public function TownshipByZoneId($zoneId)
+    {
+        Township::where('zone_id', $zoneId)->get();
     }
 
 }
