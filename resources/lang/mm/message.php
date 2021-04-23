@@ -43,4 +43,5 @@ return [
     'postShareSuccess' => 'ပို့စ် မျှဝေခြင်းအောင်မြင်ပါသည်။',
     'commentDeleteSuccess' => 'မှတ်ချက် အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။',
     'commentEditSuccess' => 'မှတ်ချက်အောင်မြင်စွာ ပြင်ပြီးပါပြီ။',
+    'alreadyExistServicePrice' => 'ဒီဝန်ဆောင်မှုစျေးနှုန်းရှိပြီးသားဖြစ်ပါတယ်။'
 ];
