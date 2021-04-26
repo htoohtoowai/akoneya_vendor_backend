@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Aircon\AirconOrderDetail;
 use App\Models\Township;
 use App\Models\Customer;
+use App\Models\Transaction;
 
 class Order extends Model
 {
@@ -35,6 +36,11 @@ class Order extends Model
     public function customer()
     {
         return $this->belongsTo(Customer::class, 'customer_id', 'id');
+    }
+
+    public function orderConfirmationInfo()
+    {
+        return $this->belongsTo(Transaction::class, 'id', 'reference_id');
     }
 
 
