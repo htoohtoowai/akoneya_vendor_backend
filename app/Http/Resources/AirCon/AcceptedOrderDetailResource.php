@@ -36,10 +36,10 @@ class AcceptedOrderDetailResource extends JsonResource
             'totalPrice' => $this->total_price,
             'orderStatus'=> $this->order_status,
             'orderConfirmationInfo'=> [
-                'arrivalTime'=> $this->orderConfirmationInfo->eta,
-                'manPower'=> $this->orderConfirmationInfo->man_power,
-                'vehicle'=> $this->orderConfirmationInfo->vehicle,
-                'estDuration'=> $this->orderConfirmationInfo->desire_time
+                'arrivalTime'=> $this->orderConfirmationInfo->eta ?? null,
+                'manPower'=> $this->orderConfirmationInfo->man_power ?? null,
+                'vehicle'=> $this->orderConfirmationInfo->vehicle ?? null,
+                'estDuration'=> $this->orderConfirmationInfo->desire_time ?? null
             ],
 
         ];
