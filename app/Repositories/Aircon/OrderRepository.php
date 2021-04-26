@@ -5,15 +5,19 @@ use App\Exceptions\NotFoundException;
 use App\Models\Order;
 use App\User;
 use App\Models\Service\ServiceArea;
+use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
+use App\Models\Aircon\AirconOrderDetail;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel)
+    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,AirconOrderDetail $airconOrdDetailModel,ServicePrice $srvPriceModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
         $this->transactionModel = $transactionModel;
+        $this->airconOrdDetailModel = $airconOrdDetailModel;
+        $this->srvPriceModel = $srvPriceModel;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
@@ -106,7 +110,7 @@ class OrderRepository extends BaseRepository
 
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
 
-
+        $confirmPrice = $this->confirmPrice($request->orderId,$vendorUser->vendor_id);
         $transaction = $this->transactionModel->create([
             'reference_id' => $request->orderId,
             'service_id' =>  $request->serviceCategoryId,
@@ -145,6 +149,36 @@ class OrderRepository extends BaseRepository
         }
 
         $getOrder->update(['order_status'=> $this->cancelStatus]); 
+    }
+
+    public function confirmPrice($orderId, $vendorId)
+    {
+        $finalPrice =0;
+        $airconDetails = $this->airconOrdDetailModel->where('order_id',$orderId)->get();
+
+        foreach ($airconDetails as $airconDetail) {
+            $realPrice = $this->airconOrderPrice($airconDetail->service_type_id,$airconDetail->quantity, $vendorId);
+            $airconDetail->update([
+                'price' => $realPrice,
+                'total_price' => $airconDetail->quantity * $realPrice
+            ]);
+
+            $finalPrice += $realPrice;
+        }
+
+        $order =$this->model->where('id',$orderId)->first();
+
+        $order->update([
+            'total_price' => $finalPrice
+        ]);
+    
+    }
+
+    public function airconOrderPrice($serviceTypeId,$quantity,$vendorId)
+    {   
+        $servicePrice = $this->srvPriceModel->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId)->first();
+
+        return $servicePrice->price*$quantity;        
     }
 
 }
