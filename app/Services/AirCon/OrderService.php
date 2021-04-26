@@ -29,13 +29,6 @@ class OrderService
         return $data;
     }    
 
-    public function orderDetailAccept($id, $request)
-    {
-        
-        return $this->orderRepo->orderDetailAccept($id, $request);
-    
-    }
-
     public function changeOrderStatus($serviceCategoryId, $orderId, $orderStatus)
     {
         
