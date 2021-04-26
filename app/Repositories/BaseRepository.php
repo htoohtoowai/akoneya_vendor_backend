@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\User;
 use App\Models\Service\ServiceCategory;
 use App\Models\Service\ServiceArea;
+use App\Models\Township;
 
 abstract class BaseRepository
 {
@@ -118,7 +119,6 @@ abstract class BaseRepository
 
     public function getSerivceArealistByVendorIdAndServiceId($vendorId,$serviceId)
     {  
-
         return ServiceArea::where('vendor_id',$vendorId)->where('service_category_id',$serviceId)->get();
     }
 

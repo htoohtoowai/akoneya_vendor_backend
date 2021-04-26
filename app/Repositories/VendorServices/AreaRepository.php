@@ -14,11 +14,15 @@ class AreaRepository extends BaseRepository
         $this->model = $model;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
+        $this->disableDeletedStatus = config('enums.disableDeletedStatus');
+
     } 
 
     public function addArea($request)
     {
         $userInfo = $this->getUserInfo($request->auth_user_id); 
+
+        $this->checkZoneAndTsp($request->zoneId, $request->townshipId);
 
         return $this->model->create([
                 'service_category_id' => $request->serviceCategoryId,
@@ -39,12 +43,15 @@ class AreaRepository extends BaseRepository
     public function updateArea($request,$id)
     {   
         $userInfo = $this->getUserInfo($request->auth_user_id); 
+        
+        $this->checkZoneAndTsp($request->zoneId, $request->townshipId);
 
         $area = $this->getById($id);
 
         if (!$area) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
+        
 
         $area->update([
             'service_category_id' => $request->serviceCategoryId,
@@ -73,9 +80,20 @@ class AreaRepository extends BaseRepository
         return $this->model::where('vendor_id',$userInfo->vendor_id)->where('service_category_id',$serviceId)->get();
     }
 
-    public function TownshipByZoneId($zoneId)
+    public function checkZoneAndTsp($zoneId,$tspId)
     {
-        Township::where('zone_id', $zoneId)->get();
+
+        $zone = config('zones.zoneSelections.'.$zoneId.'.id');
+
+        if (!$zone) {
+            throw new NotFoundException(trans('message.notFoundZone'));
+        }
+
+        $tsp = Township::where('zone_id',$zoneId)->where('deleted_status', $this->disableDeletedStatus)->where('id', $tspId)->first();
+
+        if (!$tsp) {
+            throw new NotFoundException(trans('message.notFoundTsp'));
+        }
     }
 
 }

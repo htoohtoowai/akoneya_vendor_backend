@@ -11,6 +11,9 @@ return [
     'invalidOtp' => 'Invalid your otp.',
     'successMsg' => 'Success',
     'notFoundMsg' => "Not Found.",
+    'notFoundZone' => "This zone was not found.",
+    'notFoundTsp' => "This township was not found.",
+
     'createSuccessMsg' => 'Created successfully.',
     'deleteSuccessMsg' => 'Deleted successfully.',
     'updateSuccessMsg' => 'Updated successfully.',
