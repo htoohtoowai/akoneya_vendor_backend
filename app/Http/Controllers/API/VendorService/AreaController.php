@@ -8,14 +8,12 @@ use App\Services\VendorServices\AreaService;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Http\Requests\VendorServices\AreaCreateRequest;
 use App\Http\Requests\VendorServices\AreaUpdateRequest;
-use App\Http\Resources\Service\AreaCreateResource;
 use App\Http\Resources\Service\AreaListResource;
-use Tymon\JWTAuth\JWTAuth;
 
 class AreaController extends Controller
 {
 
-    public function __construct(AreaService $areaService,HttpResponseUtility $httpResponseUtility)
+    public function __construct(AreaService $areaService, HttpResponseUtility $httpResponseUtility)
     {
         $this->areaService = $areaService;
         $this->httpResponseUtility = $httpResponseUtility;
@@ -30,21 +28,18 @@ class AreaController extends Controller
     public function addArea(AreaCreateRequest $request)
     {
         $this->areaService->addArea($request);
-
         return $this->httpResponseUtility->createResponse();
     }
 
     public function updateArea(AreaUpdateRequest $request, $id)
     {
         $this->areaService->updateArea($request, $id);
-
         return $this->httpResponseUtility->updateResponse();
     }
 
     public function deleteArea($id)
     {
         $this->areaService->deleteArea($id); 
-
         return $this->httpResponseUtility->deleteResponse();
     }
 }

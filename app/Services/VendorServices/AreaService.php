@@ -68,4 +68,9 @@ class AreaService
         
     }
 
+    public function checkTownshipByZoneId($request)
+    {
+        
+    }
+
 }
