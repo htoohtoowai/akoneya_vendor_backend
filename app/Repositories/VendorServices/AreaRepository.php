@@ -77,5 +77,10 @@ class AreaRepository extends BaseRepository
     {
         Township::where('zone_id', $zoneId)->get();
     }
+    
+    public function checkAreaByServiceIdAndAuthId($vendorId, $serviceCategoryId)
+    {
+        return $this->model::where('vendor_id',$vendorId)->where('service_category_id',$serviceCategoryId)->first();
+    }
 
 }

@@ -87,5 +87,17 @@ class PriceRepository extends BaseRepository
     {
         return $this->model->where('service_category_id', $serviceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId)->first();
     }
+    public function getPriceByServiceIdAndAuthId($authId,$serviceId)
+    {  
+        $userInfo = $this->getUserInfo($authId); 
+
+        return $this->model::where('vendor_id',$userInfo->vendor_id)->where('service_category_id',$serviceId)->get();
+    }
+
+    public function checkPriceByServiceIdAndAuthId($vendorId, $serviceCategoryId)
+    {
+        return $this->model::where('vendor_id',$vendorId)->where('service_category_id',$serviceCategoryId)->first();
+    }
+
 
 }
