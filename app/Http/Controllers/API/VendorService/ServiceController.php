@@ -30,4 +30,15 @@ class ServiceController extends Controller
         $data = ServiceTypeResource::collection($vendorServiceType);
         return $this->httpResponseUtility->successResponse($data);
     }
+    public function checkSetup($serviceCategoryId,Request $request)
+    {
+       $serviceAreaAndPrice = $this->vendorService->checkSetup($serviceCategoryId,$request->auth_user_id);
+     
+       if($serviceAreaAndPrice['serviceArea'] && $serviceAreaAndPrice['servicePrice'] ){
+            return $this->httpResponseUtility->successResponse(["hasSetup" => true]);
+
+       }
+       return $this->httpResponseUtility->successResponse(["hasSetup" => false]);
+
+    }
 }
