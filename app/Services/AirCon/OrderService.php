@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\AirCon;
 
-use App\Repositories\AirCon\OrderRepository;
+use App\Repositories\Aircon\OrderRepository;
 use App\Exceptions\NotFoundException;
 use App\Repositories\VendorServices\VendorRepository;
 use App\Models\Customer;
