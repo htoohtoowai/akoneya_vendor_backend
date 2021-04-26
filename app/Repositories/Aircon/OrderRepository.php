@@ -17,6 +17,8 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
+        $this->doneStatus = config('enums.orderStatus.done');
+        $this->cancelStatus = config('enums.orderStatus.cancelled');
 
     } 
 
@@ -84,18 +86,6 @@ class OrderRepository extends BaseRepository
         return ["result"=>$getAll,"nextId"=>$this->nextId];
 
     }
-    public function changeOrderStatus($serviceCategoryId, $orderId, $orderStatus)
-    {
-        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->first();
-
-        if (!$getOrder) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-
-        $getOrder->update(['order_status'=> $orderStatus]);
-
-    }
-
 
     public function getByIdWhenOrderStatusInProgess($id)
     {
@@ -122,7 +112,7 @@ class OrderRepository extends BaseRepository
             'service_id' =>  $request->serviceCategoryId,
             'customer_id' => $vendorOrder->customer_id,
             'vendor_id' => $vendorUser->vendor_id,
-            'vehicel' => $request->vehicel,
+            'vehicle' => $request->vehicle,
             'man_power' => $request->manPower,
             'eta' => $request->arrivalTime,
             'desire_time' => $request->estDuration,
@@ -131,6 +121,30 @@ class OrderRepository extends BaseRepository
 
         return $transaction;
         
+    }
+
+    public function doneOrder($serviceCategoryId, $orderId, $request)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->where('vendor_id',$vendorUser->vendor_id)->first();
+
+        if (!$getOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $getOrder->update(['order_status'=> $this->doneStatus]); 
+    }
+
+    public function cancelOrder($serviceCategoryId, $orderId, $request)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->where('vendor_id',$vendorUser->vendor_id)->first();
+
+        if (!$getOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $getOrder->update(['order_status'=> $this->cancelStatus]); 
     }
 
 }

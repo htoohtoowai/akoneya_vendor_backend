@@ -46,12 +46,19 @@ class OrderController extends Controller
         $servicePrice = $this->orderService->orderConfirm($request);
         return $this->httpResponseUtility->createResponse();
     }
-    
-    public function changeOrderStatus($serviceCategoryId, $orderId, ChangeOrderStatusRequest $request)
+
+    public function doneOrder($serviceCategoryId, $orderId, Request $request)
     {
-    	$this->orderService->changeOrderStatus($serviceCategoryId, $orderId, $request->orderStatus);
+        $this->orderService->doneOrder($serviceCategoryId, $orderId, $request);
 
         return $this->httpResponseUtility->successResponse();
-    } 
+    }
+
+    public function cancelOrder($serviceCategoryId, $orderId, Request $request)
+    {
+        $this->orderService->cancelOrder($serviceCategoryId, $orderId, $request);
+
+        return $this->httpResponseUtility->successResponse();
+    }
 
 }

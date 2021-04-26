@@ -27,13 +27,6 @@ class OrderService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         return $data;
-    }    
-
-    public function changeOrderStatus($serviceCategoryId, $orderId, $orderStatus)
-    {
-        
-        return $this->orderRepo->changeOrderStatus($serviceCategoryId, $orderId, $orderStatus);
-    
     }
 
     public function orderConfirm($request)
@@ -53,6 +46,16 @@ class OrderService
         if (!$orderId) {
             throw new NotFoundException(trans('message.orderIdNotFound'));
         }
+    }
+
+    public function doneOrder($serviceCategoryId, $orderId, $request)
+    {
+        return $this->orderRepo->doneOrder($serviceCategoryId, $orderId, $request);
+    }
+
+    public function cancelOrder($serviceCategoryId, $orderId, $request)
+    {
+        return $this->orderRepo->cancelOrder($serviceCategoryId, $orderId, $request);
     }
 
 }
