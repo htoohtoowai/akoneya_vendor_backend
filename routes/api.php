@@ -13,11 +13,6 @@ use Illuminate\Support\Facades\Route;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-// Route::group(['middleware' => 'localization'], function () {
-//         Route::group(['middleware' => 'authenticate.to.uaa','namespace'=>'API'], function () {
-           
-//         });
-// });
 
 Route::post('login', 'API\Auth\LoginController@login');
 Route::get('zones/{zoneId}/townships', 'API\TownshipController@getByZoneId');
@@ -42,13 +37,13 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('services/{serviceId}/areas', 'API\VendorService\AreaController@areaListByServiceId');
 
         Route::get('orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
-        Route::get('orders/{id}/accept', 'API\AirCon\OrderController@orderDetailAccept');
         Route::post('orders/confirm', 'API\AirCon\OrderController@orderConfirm');
         
         Route::get('services/{serviceId}/orders', 'API\AirCon\OrderController@getOrderListsByServiceCategoryId');
         Route::get('services/{serviceId}/orders/{orderId}/changeOrderStatus', 'API\AirCon\OrderController@changeOrderStatus');
         Route::get('services/{serviceId}/acceptedOrders', 'API\AirCon\AcceptedOrderController@getOrderListsByServiceCategoryId');
         Route::get('services/{serviceId}/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@orderDetail');
+        Route::get('services/{serviceId}/checkSetup', 'API\VendorService\ServiceController@checkSetup');
 
     });
 });

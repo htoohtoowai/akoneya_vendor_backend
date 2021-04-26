@@ -1,7 +1,7 @@
 <?php
 namespace App\Services\AirCon;
 
-use App\Repositories\AirCon\OrderRepository;
+use App\Repositories\Aircon\OrderRepository;
 use App\Exceptions\NotFoundException;
 use App\Repositories\VendorServices\VendorRepository;
 use App\Models\Customer;
@@ -28,13 +28,6 @@ class OrderService
         }
         return $data;
     }    
-
-    public function orderDetailAccept($id, $request)
-    {
-        
-        return $this->orderRepo->orderDetailAccept($id, $request);
-    
-    }
 
     public function changeOrderStatus($serviceCategoryId, $orderId, $orderStatus)
     {

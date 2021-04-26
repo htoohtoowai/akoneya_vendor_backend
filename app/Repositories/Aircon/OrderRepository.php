@@ -25,9 +25,8 @@ class OrderRepository extends BaseRepository
         return $this->model->where('order_status', 0)->where('id', $id)->first();
     }
 
-    public function orderDetailAccept($id , $request)
+    public function orderDetailAccept($id , $vendorId)
     {
-        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
 
         $vendorOrder = $this->getByIdWhenOrderStatusInProgess($id);
 
@@ -37,7 +36,7 @@ class OrderRepository extends BaseRepository
         
         $vendorOrder->update([
             'order_status' => 1,
-            'vendor_id' =>  $vendorUser->vendor_id,
+            'vendor_id' =>  $vendorId,
         ]);
 
         return $this->getById($id);
@@ -118,6 +117,7 @@ class OrderRepository extends BaseRepository
             throw new NotFoundException(trans('message.orderExist'));
         }
 
+        $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
 
         $transaction = $this->transactionModel->create([
             'reference_id' => $request->orderId,

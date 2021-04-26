@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests\VendorServices\ChangeOrderStatusRequest;
 
 use App\Http\Utilities\HttpResponseUtility;
-use App\Services\Aircon\OrderService;
+use App\Services\AirCon\OrderService;
 use App\Http\Resources\AirCon\AirConServiceOrderResource;
 use App\Http\Resources\AirCon\OrderAcceptResource;
 use App\Http\Resources\AirCon\OrderListResourceCollection;
@@ -40,12 +40,6 @@ class OrderController extends Controller
         $data = $this->orderService->orderDetail($id);
         return $this->httpResponseUtility->successResponse(new AirConServiceOrderResource($data));
     }
-
-    public function orderDetailAccept($id, Request $request)
-    {
-        $data = $this->orderService->orderDetailAccept($id, $request);
-        return $this->httpResponseUtility->successResponse(new OrderAcceptResource($data));
-    } 
 
     public function orderConfirm(OrderConfirmRequest $request)
     {

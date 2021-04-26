@@ -95,5 +95,10 @@ class AreaRepository extends BaseRepository
             throw new NotFoundException(trans('message.notFoundTsp'));
         }
     }
+    
+    public function checkAreaByServiceIdAndAuthId($vendorId, $serviceCategoryId)
+    {
+        return $this->model::where('vendor_id',$vendorId)->where('service_category_id',$serviceCategoryId)->first();
+    }
 
 }
