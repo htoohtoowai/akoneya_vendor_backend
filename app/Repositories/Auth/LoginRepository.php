@@ -3,6 +3,8 @@ namespace App\Repositories\Auth;
 use App\Repositories\BaseRepository;
 use JWTAuth;
 use App\User;
+use App\Models\VendorDeviceToken;
+
 use App\Http\Resources\UserResource;
 use App\Exceptions\NotFoundException;
 use App\Http\Utilities\HttpResponseUtility;
@@ -32,7 +34,14 @@ class LoginRepository extends BaseRepository
         if (! $token = auth('api')->attempt($login)) {
             return "fail";
         }  
-        return  ['user'=> $this->getUserInfo($request), 'accessToken' =>  $accessToken = toEncryptToken($token)];
+
+        $vendorUser = $this->getUserInfo($request);
+
+        $this->updateOrInsertDeviceToken($vendorUser->id,$request->deviceId,$request->deviceToken,$request->deviceOsType);
+        return  ['user'=> $vendorUser, 'accessToken' => $token];
+
+
+        // return  ['user'=> $vendorUser, 'accessToken' => toEncryptToken($token)];
       
     }
 
@@ -48,6 +57,33 @@ class LoginRepository extends BaseRepository
 
         return  new UserResource($userInfo);
 
+    }
+
+    public function updateOrInsertDeviceToken($vendorUserId,$deviceId,$deviceToken,$deviceOsType)
+    {
+        if($deviceId != null && $vendorUserId != null) {
+
+            $vendorUserDeviceToken = VendorDeviceToken::where('device_id',$deviceId)->first();
+
+            $data = [
+                'vendor_user_id' => $vendorUserId,
+                'device_id' => $deviceId,
+                'device_token' => $deviceToken,
+                'device_os_type' => config("enums.osTypes.$deviceOsType"),
+                'last_actived_at' => now()
+            ];
+
+            if($vendorUserDeviceToken)
+            {
+                $vendorUserDeviceToken->update($data);
+            }
+            else{
+                $vendorUserDeviceToken = VendorDeviceToken::create($data);
+            }
+
+            return $vendorUserDeviceToken->only('id');
+        }
+        
     }
 
 }
