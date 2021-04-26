@@ -27,7 +27,6 @@ class OrderConfirmRequest extends BaseRequest
         return [
             'orderId' => 'required',
             'serviceCategoryId' => 'required',
-            'customerId' => 'required',
             'arrivalTime' => 'required',
             'manPower' => 'required',
             'estDuration' => 'required',

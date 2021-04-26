@@ -46,16 +46,12 @@ class OrderService
     {
         $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
         $orderId = $this->orderRepo->getById($request->orderId);
-        $customerId = $this->customerModel->where('id',$request->customerId)->first();
 
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
         if (!$orderId) {
             throw new NotFoundException(trans('message.orderIdNotFound'));
-        }
-        if (!$customerId) {
-            throw new NotFoundException(trans('message.customerNotFound'));
         }
     }
 

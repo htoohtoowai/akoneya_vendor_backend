@@ -104,13 +104,10 @@ class OrderRepository extends BaseRepository
 
     public function orderConfirm($request)
     {
+
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
 
-        $vendorOrder = $this->model->where('vendor_id', $vendorUser->vendor_id)->first();
-
-        if (!$vendorOrder) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
+        $vendorOrder = $this->model->where('id', $request->orderId)->first();
 
         $transOrder =  $this->transactionModel->where('reference_id', $request->orderId)->first();
         if ($transOrder) {
@@ -119,10 +116,11 @@ class OrderRepository extends BaseRepository
 
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
 
+
         $transaction = $this->transactionModel->create([
             'reference_id' => $request->orderId,
             'service_id' =>  $request->serviceCategoryId,
-            'customer_id' => $request->customerId,
+            'customer_id' => $vendorOrder->customer_id,
             'vendor_id' => $vendorUser->vendor_id,
             'vehicel' => $request->vehicel,
             'man_power' => $request->manPower,
