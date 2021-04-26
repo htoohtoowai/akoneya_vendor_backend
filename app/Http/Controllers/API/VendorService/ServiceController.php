@@ -24,9 +24,9 @@ class ServiceController extends Controller
         return $this->httpResponseUtility->successResponse($data);
     }
 
-    public function getServiceTypeList($id)
+    public function getServiceTypeList($id,Request $request)
     {
-        $vendorServiceType = $this->vendorService->getServiceTypeList($id);
+        $vendorServiceType = $this->vendorService->getServiceTypeList($id,$request);
         $data = ServiceTypeResource::collection($vendorServiceType);
         return $this->httpResponseUtility->successResponse($data);
     }

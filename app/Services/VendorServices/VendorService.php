@@ -21,9 +21,9 @@ class VendorService
         return $this->vendorRepo->getServiceCategoryList($request);
     }
 
-    public function getServiceTypeList($id)
+    public function getServiceTypeList($id,$request)
     {
-        return $this->vendorRepo->getServiceTypeList($id);
+        return $this->vendorRepo->getServiceTypeList($id,$request);
     }
     public function checkSetup($serviceCategoryId,$vendorId)
     {

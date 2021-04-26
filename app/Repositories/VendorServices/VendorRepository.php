@@ -25,12 +25,20 @@ class VendorRepository extends BaseRepository
         
     }
 
-    public function getServiceTypeList($id)
+    public function getServiceTypeList($id,$request)
     {
         $serviceCategory = $this->srvCtgModel->where('id', $id)->first();
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
+
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+    
+        $vendorAvaliable=$this->vendorAvbSrvModel->where('vendor_id',$vendorUser->vendor_id)->where('service_category_id', $id)->first();
+        if (!$vendorAvaliable) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
         return $this->srvTypModel->where('service_category_id', $id)->orderBy('id', 'DESC')->get();
     }
 
