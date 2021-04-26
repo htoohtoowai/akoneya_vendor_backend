@@ -21,7 +21,7 @@ class AirConServiceOrderResource extends JsonResource
         return [
             'id' => $this->id,
             'orderCode' => $this->order_code,
-            // 'customerName' =>
+            'customerName' => $this->customer->name,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'totalPrice' => $this->total_price,
