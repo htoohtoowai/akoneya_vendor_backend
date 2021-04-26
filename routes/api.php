@@ -25,7 +25,9 @@ Route::get('zones', 'API\ZoneController@getZoneList');
 
 Route::group(['middleware' => 'localization'], function () {
     Route::middleware('jwt.verify')->group(function () {
-       
+
+        Route::post('deviceToken', 'API\Auth\LoginController@updateOrInsertDeviceToken');
+
         Route::get('serviceCategory', 'API\VendorService\ServiceController@getServiceCategoryList');
         Route::get('serviceCategory/{id}/serviceType', 'API\VendorService\ServiceController@getServiceTypeList');
         Route::get('serviceCategory/{id}/prices', 'API\VendorService\PriceController@getAllServicePrice');
@@ -50,19 +52,5 @@ Route::group(['middleware' => 'localization'], function () {
 
     });
 });
-
-
-
-
-Route::get('categories','API\Samples\CategoryController@getAll');
-Route::post('categories','API\Samples\CategoryController@create');
-Route::put('categories/{id}','API\Samples\CategoryController@update');
-Route::delete('categories/{id}','API\Samples\CategoryController@destroy');
-
-Route::get('categories/{id}/posts','API\Samples\PostController@getPostByCategoryId');
-Route::get('posts','API\Samples\PostController@getAll');
-Route::post('posts','API\Samples\PostController@create');
-Route::put('posts/{id}','API\Samples\PostController@update');
-Route::delete('posts/{id}','API\Samples\PostController@destroy');
 
 

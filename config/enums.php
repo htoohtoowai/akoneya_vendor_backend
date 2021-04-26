@@ -20,6 +20,10 @@ return [
         1 => 'image',
         2 => 'video'
     ],
+    'osTypes' => [
+        'android' => 1,
+        'ios' => 2
+    ],
     'likeStatus' => true,
     'unLikeStatus' => false,
     'followedStatus' => true,

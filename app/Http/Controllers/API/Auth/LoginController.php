@@ -4,6 +4,9 @@ namespace App\Http\Controllers\API\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Http\Requests\VendorServices\LoginRequest;
+use App\Http\Requests\VendorServices\UpdateOrInsertDeviceTokenRequest;
+
 use App\Services\Auth\LoginService;
 use App\Repositories\ResponseRepository;
 use App\Http\Utilities\HttpResponseUtility;
@@ -21,7 +24,7 @@ class LoginController extends Controller
 
     }
     
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
         $data = $this->loginService->login($request);
 
@@ -30,6 +33,14 @@ class LoginController extends Controller
         }
 
         return $this->httpResponseUtility->successResponse($data);
+
+    }
+
+    public function updateOrInsertDeviceToken(UpdateOrInsertDeviceTokenRequest $request)
+    {
+        $this->loginService->updateOrInsertDeviceToken($request);
+
+        return $this->httpResponseUtility->successResponse();
 
     }
 }
