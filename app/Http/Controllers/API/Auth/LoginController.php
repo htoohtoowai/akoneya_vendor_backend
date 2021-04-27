@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Requests\VendorServices\LoginRequest;
 use App\Http\Requests\VendorServices\UpdateOrInsertDeviceTokenRequest;
+use App\Http\Requests\VendorServices\ChangePasswordRequest;
 
 use App\Services\Auth\LoginService;
 use App\Repositories\ResponseRepository;
@@ -27,6 +28,18 @@ class LoginController extends Controller
     public function login(LoginRequest $request)
     {
         $data = $this->loginService->login($request);
+
+        if($data == "fail"){
+            return $this->httpResponseUtility->successResponse(null,trans('message.incorrectAccess'));
+        }
+
+        return $this->httpResponseUtility->successResponse($data);
+
+    }
+
+    public function changePassword(ChangePasswordRequest $request)
+    {
+        $data = $this->loginService->changePassword($request);
 
         if($data == "fail"){
             return $this->httpResponseUtility->successResponse(null,trans('message.incorrectAccess'));
