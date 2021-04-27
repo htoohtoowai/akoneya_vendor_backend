@@ -120,7 +120,7 @@ class OrderRepository extends BaseRepository
             'man_power' => $request->manPower,
             'eta' => $request->arrivalTime,
             'desire_time' => $request->estDuration,
-            'price' => $vendorOrder ->total_price,
+            'price' => $confirmPrice,
         ]);
 
         return $transaction;
@@ -157,13 +157,14 @@ class OrderRepository extends BaseRepository
         $airconDetails = $this->airconOrdDetailModel->where('order_id',$orderId)->get();
 
         foreach ($airconDetails as $airconDetail) {
-            $realPrice = $this->airconOrderPrice($airconDetail->service_type_id,$airconDetail->quantity, $vendorId);
+            
+            $servicePrice = $this->srvPriceModel->where('service_type_id', $airconDetail->service_type_id)->where('vendor_id', $vendorId)->first();
             $airconDetail->update([
-                'price' => $realPrice,
-                'total_price' => $airconDetail->quantity * $realPrice
+                'price' => $servicePrice->price,
+                'total_price' => $airconDetail->quantity * $servicePrice->price
             ]);
 
-            $finalPrice += $realPrice;
+            $finalPrice += $airconDetail->quantity * $servicePrice->price;
         }
 
         $order =$this->model->where('id',$orderId)->first();
@@ -171,14 +172,9 @@ class OrderRepository extends BaseRepository
         $order->update([
             'total_price' => $finalPrice
         ]);
+
+        return $finalPrice;
     
-    }
-
-    public function airconOrderPrice($serviceTypeId,$quantity,$vendorId)
-    {   
-        $servicePrice = $this->srvPriceModel->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId)->first();
-
-        return $servicePrice->price*$quantity;        
     }
 
 }
