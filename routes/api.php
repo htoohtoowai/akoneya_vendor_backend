@@ -20,7 +20,7 @@ Route::get('zones', 'API\ZoneController@getZoneList');
 
 Route::group(['middleware' => 'localization'], function () {
     Route::middleware('jwt.verify')->group(function () {
-
+        Route::post('changePassword', 'API\Auth\LoginController@changePassword');
         Route::post('deviceToken', 'API\Auth\LoginController@updateOrInsertDeviceToken');
 
         Route::get('serviceCategory', 'API\VendorService\ServiceController@getServiceCategoryList');

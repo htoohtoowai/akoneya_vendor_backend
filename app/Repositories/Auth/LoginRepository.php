@@ -38,11 +38,14 @@ class LoginRepository extends BaseRepository
         $vendorUser = $this->getUserInfo($request);
 
         $this->updateOrInsertDeviceToken($vendorUser->id,$request->deviceId,$request->deviceToken,$request->deviceOsType);
-        // return  ['user'=> $vendorUser, 'accessToken' => $token];
-
 
         return  ['user'=> $vendorUser, 'accessToken' => toEncryptToken($token)];
       
+    }
+
+    public function changePassword($request)
+    {
+        User::where('id',$request->auth_user_id)->update(['password'=> bcrypt($request->newPassword)]);
     }
 
     public function getUserInfo($data)

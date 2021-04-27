@@ -34,6 +34,7 @@ class AcceptedOrderDetailResource extends JsonResource
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'totalPrice' => $this->total_price,
+            'orderCode' => $this->order_code,
             'orderStatus'=> $this->order_status,
             'orderConfirmationInfo'=> [
                 'arrivalTime'=> $this->orderConfirmationInfo->eta ?? null,
