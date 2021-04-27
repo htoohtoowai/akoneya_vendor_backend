@@ -22,7 +22,7 @@ class OrderRepository extends BaseRepository
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
         $this->doneStatus = config('enums.orderStatus.done');
-        $this->cancelStatus = config('enums.orderStatus.cancelled');
+        $this->cancelStatus = config('enums.orderStatus.rejected');
 
     } 
 
@@ -110,7 +110,6 @@ class OrderRepository extends BaseRepository
 
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
 
-        $confirmPrice = $this->confirmPrice($request->orderId,$vendorUser->vendor_id);
         $transaction = $this->transactionModel->create([
             'reference_id' => $request->orderId,
             'service_id' =>  $request->serviceCategoryId,
@@ -120,7 +119,7 @@ class OrderRepository extends BaseRepository
             'man_power' => $request->manPower,
             'eta' => $request->arrivalTime,
             'desire_time' => $request->estDuration,
-            'price' => $confirmPrice,
+            'price' => $vendorOrder->total_price,
         ]);
 
         return $transaction;
@@ -136,7 +135,20 @@ class OrderRepository extends BaseRepository
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
+        $getTransaction = $this->transactionModel->where('reference_id',$orderId)->where('service_id', $serviceCategoryId)->where('vendor_id',$vendorUser->vendor_id)->first();
+
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $confirmPrice =$this->confirmPrice($orderId,$vendorUser->vendor_id);
+        
         $getOrder->update(['order_status'=> $this->doneStatus]); 
+        $getTransaction->update([
+            'status'=> $this->doneStatus,
+            'price'=> $confirmPrice
+        ]);
+       
     }
 
     public function cancelOrder($serviceCategoryId, $orderId, $request)
@@ -148,7 +160,14 @@ class OrderRepository extends BaseRepository
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
+        $getTransaction = $this->transactionModel->where('reference_id',$orderId)->where('service_id', $serviceCategoryId)->where('vendor_id',$vendorUser->vendor_id)->first();
+
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
         $getOrder->update(['order_status'=> $this->cancelStatus]); 
+        $getTransaction->update(['status'=> $this->cancelStatus]);
     }
 
     public function confirmPrice($orderId, $vendorId)
@@ -157,7 +176,7 @@ class OrderRepository extends BaseRepository
         $airconDetails = $this->airconOrdDetailModel->where('order_id',$orderId)->get();
 
         foreach ($airconDetails as $airconDetail) {
-            
+
             $servicePrice = $this->srvPriceModel->where('service_type_id', $airconDetail->service_type_id)->where('vendor_id', $vendorId)->first();
             $airconDetail->update([
                 'price' => $servicePrice->price,
