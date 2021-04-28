@@ -13,6 +13,7 @@ use App\Http\Resources\AirCon\OrderAcceptResource;
 use App\Http\Resources\AirCon\OrderListResourceCollection;
 use App\Filters\AirCon\DateFilter;
 use App\Http\Requests\VendorServices\OrderConfirmRequest;
+use App\Http\Requests\VendorServices\UpdateTransactionRequest;
 
 class OrderController extends Controller
 {
@@ -59,6 +60,12 @@ class OrderController extends Controller
         $this->orderService->cancelOrder($serviceCategoryId, $orderId, $request);
 
         return $this->httpResponseUtility->successResponse();
+    }
+
+    public function updateTransaction(UpdateTransactionRequest $request)
+    {
+        $transaction = $this->orderService->updateTransaction($request);
+        return $this->httpResponseUtility->updateResponse();
     }
 
 }

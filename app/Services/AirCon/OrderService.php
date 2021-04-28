@@ -58,4 +58,10 @@ class OrderService
         return $this->orderRepo->cancelOrder($serviceCategoryId, $orderId, $request);
     }
 
+    public function updateTransaction($request)
+    {
+        $this->checkValidation($request);
+        return $this->orderRepo->updateTransaction($request);
+    }
+
 }

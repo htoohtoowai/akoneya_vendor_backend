@@ -41,4 +41,6 @@ return [
     'customerNotFound' => 'Customer not found.',
     'orderIdNotFound' => 'Order not found.',
     'orderExist' => 'Order already exist.',
+    'servicePricenotFoundMsg' => 'Service price not found.',
+    'orderIdNotFound' => 'Order id not found',
 ];

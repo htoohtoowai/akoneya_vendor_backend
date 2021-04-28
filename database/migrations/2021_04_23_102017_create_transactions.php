@@ -19,6 +19,7 @@ class CreateTransactions extends Migration
             $table->unsignedBigInteger('service_id');
             $table->unsignedBigInteger('customer_id');
             $table->unsignedBigInteger('vendor_id');
+            $table->unsignedBigInteger('vendor_user_id');
             $table->string('vehicle')->nullable();
             $table->integer('man_power')->nullable();
             $table->time('eta')->nullable();

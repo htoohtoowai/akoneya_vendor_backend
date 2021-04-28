@@ -56,6 +56,8 @@ return [
     'orderIdNotFound' => 'Order not found.',
     'orderExist' => 'Order already exist.',
     'alreadyExistServicePrice' => 'This service price has already exist.',
-    'alreadyExistServiceArea' => 'This service area has already exist.'
+    'alreadyExistServiceArea' => 'This service area has already exist.',
+    'servicePricenotFoundMsg' => 'Service price not found.',
+    'orderIdNotFound' => 'Order id not found',
 
 ];

@@ -115,6 +115,7 @@ class OrderRepository extends BaseRepository
             'service_id' =>  $request->serviceCategoryId,
             'customer_id' => $vendorOrder->customer_id,
             'vendor_id' => $vendorUser->vendor_id,
+            'vendor_user_id' => $request->auth_user_id,
             'vehicle' => $request->vehicle,
             'man_power' => $request->manPower,
             'eta' => $request->arrivalTime,
@@ -145,6 +146,7 @@ class OrderRepository extends BaseRepository
         
         $getOrder->update(['order_status'=> $this->doneStatus]); 
         $getTransaction->update([
+            'vendor_user_id' => $request->auth_user_id,
             'status'=> $this->doneStatus,
             'price'=> $confirmPrice
         ]);
@@ -167,7 +169,10 @@ class OrderRepository extends BaseRepository
         }
 
         $getOrder->update(['order_status'=> $this->cancelStatus]); 
-        $getTransaction->update(['status'=> $this->cancelStatus]);
+        $getTransaction->update([
+            'vendor_user_id' => $request->auth_user_id,
+            'status'=> $this->cancelStatus,
+        ]);
     }
 
     public function confirmPrice($orderId, $vendorId)
@@ -178,6 +183,11 @@ class OrderRepository extends BaseRepository
         foreach ($airconDetails as $airconDetail) {
 
             $servicePrice = $this->srvPriceModel->where('service_type_id', $airconDetail->service_type_id)->where('vendor_id', $vendorId)->first();
+
+            if (!$servicePrice) {
+                throw new NotFoundException(trans('message.servicePricenotFoundMsg'));
+            }
+
             $airconDetail->update([
                 'price' => $servicePrice->price,
                 'total_price' => $airconDetail->quantity * $servicePrice->price
@@ -194,6 +204,32 @@ class OrderRepository extends BaseRepository
 
         return $finalPrice;
     
+    }
+
+    public function updateTransaction($request)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+
+        $vendorOrder = $this->model->where('id', $request->orderId)->first();
+
+        $transOrder =  $this->transactionModel->where('reference_id', $request->orderId)->first();
+        if (!$transOrder) {
+            throw new NotFoundException(trans('message.orderIdNotFound'));
+        }
+
+        $transaction = $this->transactionModel->update([
+            'reference_id' => $request->orderId,
+            'service_id' =>  $request->serviceCategoryId,
+            'customer_id' => $vendorOrder->customer_id,
+            'vendor_id' => $vendorUser->vendor_id,
+            'vendor_user_id' => $request->auth_user_id,
+            'vehicle' => $request->vehicle,
+            'man_power' => $request->manPower,
+            'eta' => $request->arrivalTime,
+            'desire_time' => $request->estDuration,
+        ]);
+
+        return $transaction;
     }
 
 }
