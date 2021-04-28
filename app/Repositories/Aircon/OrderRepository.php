@@ -21,6 +21,7 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
+        $this->inProgessStatus = config('enums.orderStatus.inProgress');
         $this->doneStatus = config('enums.orderStatus.done');
         $this->cancelStatus = config('enums.orderStatus.rejected');
 
@@ -130,7 +131,8 @@ class OrderRepository extends BaseRepository
     public function doneOrder($serviceCategoryId, $orderId, $request)
     {
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
-        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->where('vendor_id',$vendorUser->vendor_id)->first();
+        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->where('vendor_id',$vendorUser->vendor_id)->
+                    where('order_status', $this->inProgessStatus)->first();
 
         if (!$getOrder) {
             throw new NotFoundException(trans('message.notFoundMsg'));
@@ -156,7 +158,8 @@ class OrderRepository extends BaseRepository
     public function cancelOrder($serviceCategoryId, $orderId, $request)
     {
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
-        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->where('vendor_id',$vendorUser->vendor_id)->first();
+        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->where('vendor_id',$vendorUser->vendor_id)->
+                    where('order_status', $this->inProgessStatus)->first();
 
         if (!$getOrder) {
             throw new NotFoundException(trans('message.notFoundMsg'));
