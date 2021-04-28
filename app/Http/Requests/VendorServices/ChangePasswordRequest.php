@@ -24,7 +24,9 @@ class ChangePasswordRequest extends BaseRequest
     public function rules()
     {
         return [
-            'newPassword' => 'required'
+            'currentPassword' => 'required',
+            'newPassword' => 'required',
+            'confirmNewPassword' => 'required'
         ];
     }
 }

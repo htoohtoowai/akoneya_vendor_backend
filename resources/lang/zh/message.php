@@ -13,8 +13,7 @@ return [
     'notFoundMsg' => '我不记得了',
     'notFoundZone' => "找不到区域。",
     'notFoundTsp' => "找不到乡镇。",
-    'notFoundZone' => "This zone was not found.",
-    'notFoundTsp' => "This township was not found.",
+  
     'createSuccessMsg' => '创建成功。',
     'deleteSuccessMsg' => '删除成功。',
     'updateSuccessMsg' => '更新成功。',
@@ -48,7 +47,9 @@ return [
     'commentDeleteSuccess' => '该评论已成功删除。',
     'commentEditSuccess' => '该评论已成功编辑。',
     'alreadyExistServicePrice' => '该服务价格已经存在。',
-    'alreadyExistServiceArea' => '该服务区已经存在。'
+    'alreadyExistServiceArea' => '该服务区已经存在。',
+    'passwordNotMatch'=>'！您输入的密码不匹配。',
+
 
 
 ];

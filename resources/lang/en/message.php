@@ -59,5 +59,7 @@ return [
     'alreadyExistServiceArea' => 'This service area has already exist.',
     'servicePricenotFoundMsg' => 'Service price not found.',
     'orderIdNotFound' => 'Order id not found',
+    'passwordNotMatch'=>'!The passwords you entered do not match.',
+
 
 ];
