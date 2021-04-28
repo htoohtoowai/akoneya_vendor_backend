@@ -44,8 +44,13 @@ class LoginRepository extends BaseRepository
     }
 
     public function changePassword($request)
-    {
+    {   
         User::where('id',$request->auth_user_id)->update(['password'=> bcrypt($request->newPassword)]);
+    }
+
+    public function getUserWithAuthId($authId)
+    {   
+        return User::where('id', $authId)->first();
     }
 
     public function getUserInfo($data)

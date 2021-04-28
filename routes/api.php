@@ -22,6 +22,7 @@ Route::group(['middleware' => 'localization'], function () {
     Route::middleware('jwt.verify')->group(function () {
         Route::post('changePassword', 'API\Auth\LoginController@changePassword');
         Route::post('deviceToken', 'API\Auth\LoginController@updateOrInsertDeviceToken');
+        Route::get('profile', 'API\Auth\LoginController@getProfile');
 
         Route::get('serviceCategory', 'API\VendorService\ServiceController@getServiceCategoryList');
         Route::get('serviceCategory/{id}/serviceType', 'API\VendorService\ServiceController@getServiceTypeList');

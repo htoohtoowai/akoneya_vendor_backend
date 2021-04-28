@@ -11,6 +11,7 @@ use App\Http\Requests\VendorServices\ChangePasswordRequest;
 use App\Services\Auth\LoginService;
 use App\Repositories\ResponseRepository;
 use App\Http\Utilities\HttpResponseUtility;
+use App\Http\Resources\VendorProfileResource;
 
 class LoginController extends Controller
 {
@@ -39,13 +40,17 @@ class LoginController extends Controller
 
     public function changePassword(ChangePasswordRequest $request)
     {
-        $data = $this->loginService->changePassword($request);
+        $this->loginService->changePassword($request);
 
-        if($data == "fail"){
-            return $this->httpResponseUtility->successResponse(null,trans('message.incorrectAccess'));
-        }
+        return $this->httpResponseUtility->successResponse(null,trans('message.successChangePassword'));
 
-        return $this->httpResponseUtility->successResponse($data);
+    }
+
+    public function getProfile(Request $request)
+    {
+        $profile = $this->loginService->profile($request);
+
+        return $this->httpResponseUtility->successResponse(new VendorProfileResource($profile),trans('message.successMsg'));
 
     }
 

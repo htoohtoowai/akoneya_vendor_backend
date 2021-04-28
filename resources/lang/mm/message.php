@@ -46,6 +46,8 @@ return [
     'commentDeleteSuccess' => 'မှတ်ချက် အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။',
     'commentEditSuccess' => 'မှတ်ချက်အောင်မြင်စွာ ပြင်ပြီးပါပြီ။',
     'alreadyExistServicePrice' => 'ဒီဝန်ဆောင်မှုစျေးနှုန်းရှိပြီးသားဖြစ်ပါတယ်။',
-    'alreadyExistServiceArea' => 'ဒီဝန်ဆောင်မှု ရိယာရှိပြီးသားဖြစ်ပါတယ်။'
+    'alreadyExistServiceArea' => 'ဒီဝန်ဆောင်မှု ရိယာရှိပြီးသားဖြစ်ပါတယ်။',
+    'passwordNotMatch'=>'သင်ရိုက်ထည့်သော လျှို့ဝှက်နံပါတ်နှင့် မကိုက်ညီပါ။',
+
 
 ];
