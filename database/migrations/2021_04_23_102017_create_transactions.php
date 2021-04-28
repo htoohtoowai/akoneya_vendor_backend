@@ -25,7 +25,7 @@ class CreateTransactions extends Migration
             $table->time('eta')->nullable();
             $table->double('price')->nullable();
             $table->double('point')->default(0);
-            $table->time('desire_time')->nullable();
+            $table->string('desire_time')->nullable();
             $table->integer('status')->default(0);
             $table->timestamps();
         });

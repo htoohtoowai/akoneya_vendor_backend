@@ -220,7 +220,7 @@ class OrderRepository extends BaseRepository
             throw new NotFoundException(trans('message.orderIdNotFound'));
         }
 
-        $transaction = $this->transactionModel->update([
+        $transaction = $transOrder->update([
             'reference_id' => $request->orderId,
             'service_id' =>  $request->serviceCategoryId,
             'customer_id' => $vendorOrder->customer_id,
