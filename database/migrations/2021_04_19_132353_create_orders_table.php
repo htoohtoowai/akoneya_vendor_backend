@@ -27,6 +27,7 @@ class CreateOrdersTable extends Migration
             $table->unsignedBigInteger('zone_id');
             $table->unsignedBigInteger('township_id');
             $table->double('point')->default(0);
+            $table->double('reward_point')->default(0);
             $table->double('total_price')->nullable();
             $table->timestamps();
         });

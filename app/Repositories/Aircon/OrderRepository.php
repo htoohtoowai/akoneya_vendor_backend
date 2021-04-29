@@ -8,22 +8,25 @@ use App\Models\Service\ServiceArea;
 use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
 use App\Models\Aircon\AirconOrderDetail;
+use App\Models\PointHistory;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,AirconOrderDetail $airconOrdDetailModel,ServicePrice $srvPriceModel)
+    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,AirconOrderDetail $airconOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
         $this->transactionModel = $transactionModel;
         $this->airconOrdDetailModel = $airconOrdDetailModel;
         $this->srvPriceModel = $srvPriceModel;
+        $this->pointHistoryModel = $pointHistoryModel;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
         $this->inProgessStatus = config('enums.orderStatus.inProgress');
         $this->doneStatus = config('enums.orderStatus.done');
         $this->cancelStatus = config('enums.orderStatus.rejected');
+        $this->pricePerPoint = config('point.airconservice.price_per_point');
 
     } 
 
@@ -110,6 +113,7 @@ class OrderRepository extends BaseRepository
         }
 
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
+        $this->orderPointConfirm($request->orderId, $vendorUser->vendor_id);
 
         $transaction = $this->transactionModel->create([
             'reference_id' => $request->orderId,
@@ -180,7 +184,7 @@ class OrderRepository extends BaseRepository
 
     public function confirmPrice($orderId, $vendorId)
     {
-        $finalPrice =0;
+        $realPrice =0;
         $airconDetails = $this->airconOrdDetailModel->where('order_id',$orderId)->get();
 
         foreach ($airconDetails as $airconDetail) {
@@ -196,8 +200,10 @@ class OrderRepository extends BaseRepository
                 'total_price' => $airconDetail->quantity * $servicePrice->price
             ]);
 
-            $finalPrice += $airconDetail->quantity * $servicePrice->price;
+            $realPrice += $airconDetail->quantity * $servicePrice->price;
         }
+
+        $finalPrice = $this->calculateDiscountPrice($realPrice, $orderId, $vendorId);    
 
         $order =$this->model->where('id',$orderId)->first();
 
@@ -236,6 +242,38 @@ class OrderRepository extends BaseRepository
         ]);
 
         return $transaction;
+    }
+
+    public function calculateDiscountPrice($realPrice, $orderId, $vendorId)
+    {
+        $finalPrice = 0;
+        $getPoint = $this->pointHistoryModel->where('order_id', $orderId)->where('vendor_id',$vendorId)->
+                    where('order_status', $this->inProgessStatus)->first();
+
+        if (!$getPoint) {
+            return $realPrice;
+        }else{
+            $finalPrice = $realPrice - ($getPoint->point * $this->pricePerPoint);
+            $getPoint->update([
+                'order_status' => $this->doneStatus,
+                'vendor_id' => $vendorId,
+                'date' => now(),
+            ]);
+            return $finalPrice;
+        }
+    }
+
+    public function orderPointConfirm($id , $vendorId)
+    {
+        $pointHistory = $this->pointHistoryModel->where('order_status', $this->pendingStatus)->where('order_id', $id)->first();
+
+        if ($pointHistory) {
+            $pointHistory->update([
+                'order_status' => 1,
+                'vendor_id' => $vendorId,
+                'date' => now(),
+            ]);
+        }
     }
 
 }
