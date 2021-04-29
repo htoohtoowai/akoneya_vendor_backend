@@ -10,7 +10,7 @@ return [
     'otpSuccess' => 'Verified successfully.',
     'invalidOtp' => 'Invalid your otp.',
     'successMsg' => 'Success',
-    'notFoundMsg' => 'No record.',
+    'notFoundMsg' => "Not Found.",
     'createSuccessMsg' => 'Created successfully.',
     'deleteSuccessMsg' => 'Deleted successfully.',
     'updateSuccessMsg' => 'Updated successfully.',
@@ -18,6 +18,8 @@ return [
     'currentPasswordFail' => 'Invalid current password.',
     'successChangePassword' => 'Changed password successfully.',
     'otpExpired' => 'Your otp is expire.Try again.',
+    'incorrectAccess' => 'Incorrect phone,email or password.',
+
     'phoneLoginFail' => 'Incorrect phone or password.',
     'EmailLoginFail' => 'Incorrect email or password.',
     'accountExist' => 'This account does not exist.',
@@ -33,5 +35,12 @@ return [
     'overCommentMediaUploadLimit' => "Sorry, Uploaded image count are over the limit.",
     'overNewsfeedMediaUploadLimit' => "You can only upload a maximum of 4 images.",
     'contentRequired' => 'One of content or media must be present.',
-    'followFail' => 'You can not follow yourself.'
+    'followFail' => 'You can not follow yourself.',
+    'serviceCategoryNotFound' => 'Category not found.',
+    'serviceTypeNotFound' => 'Service type not found.',
+    'customerNotFound' => 'Customer not found.',
+    'orderIdNotFound' => 'Order not found.',
+    'orderExist' => 'Order already exist.',
+    'servicePricenotFoundMsg' => 'Service price not found.',
+    'orderIdNotFound' => 'Order id not found',
 ];

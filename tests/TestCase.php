@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Http;
 use App\User;
 use App\PersonalInformation;
 use JWTAuth;
+use App\Models\Service\ServiceCategory;
+use App\Models\Service\ServiceType;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -17,6 +19,12 @@ abstract class TestCase extends BaseTestCase
     public function setUp(): void
     {
         parent::setUp();
+        $this->successStatusCode = config('http_status.success');
+        $this->createStatusCode = config('http_status.created');
+        $this->badRequestStatusCode = config('http_status.badRequest');
+        $this->successMsg = trans('message.successMsg');
+        $this->notFoundMsg = trans('message.notFoundMsg');
+        $this->deletedMsg = trans('message.deleteSuccessMsg');
         $this->user = $this->createUser();
         $this->personalInfo = $this->createPersonalInfo($this->user);
         $this->token = JWTAuth::fromUser($this->user);
@@ -66,28 +74,5 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
 
-    public function updateJsonStructure()
-    {
-        return [
-            "statusCode" => config('http_status.success'),
-            "message" =>  config('message.updateSuccessMsg')
-        ];
-    }
-
-    public function badRequestMessageJsonStructure()
-    {
-        return [
-            "statusCode" => config('http_status.badRequest'),
-            "message" => config('message.notFoundMsg')
-        ];
-    }
-
-    public function badRequestJsonStructure()
-    {
-        return [
-            "result" => null,
-            "statusCode" => config('http_status.badRequest'),
-        ];
-        $this->setUaaAuthHttpFake();
-    }
+    
 }

@@ -11,6 +11,9 @@ return [
     'invalidOtp' => '无效的otp。',
     'successMsg' => '成功',
     'notFoundMsg' => '我不记得了',
+    'notFoundZone' => "找不到区域。",
+    'notFoundTsp' => "找不到乡镇。",
+  
     'createSuccessMsg' => '创建成功。',
     'deleteSuccessMsg' => '删除成功。',
     'updateSuccessMsg' => '更新成功。',
@@ -18,6 +21,7 @@ return [
     'currentPasswordFail' => '当前密码无效。',
     'successChangePassword' => '修改密码成功。',
     'otpExpired' => '您的otp已过期。请重试。',
+    'incorrectAccess' => '电话，电子邮件或密码不正确。',
     'phoneLoginFail' => '电话或密码错误。',
     'EmailLoginFail' => '错误的邮箱帐号或密码。',
     'accountExist' => '此帐户不存在。',
@@ -42,5 +46,10 @@ return [
     'postShareSuccess' => '！帖子已成功分享。',
     'commentDeleteSuccess' => '该评论已成功删除。',
     'commentEditSuccess' => '该评论已成功编辑。',
+    'alreadyExistServicePrice' => '该服务价格已经存在。',
+    'alreadyExistServiceArea' => '该服务区已经存在。',
+    'passwordNotMatch'=>'！您输入的密码不匹配。',
+
+
 
 ];

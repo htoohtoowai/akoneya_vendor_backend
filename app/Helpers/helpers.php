@@ -58,3 +58,22 @@ if (!function_exists("strTo24hrFormat")) {
         return date("Y-m-d H:i:s", strtotime($value));
     }
 }
+
+
+function toEncryptToken($token)
+{
+    if (!defined('AES_256_CBC')) {
+        define('AES_256_CBC', 'aes-256-cbc');
+    }
+
+    $encryption_key = Config::get('services.tokensecurity.encryptionKey');
+
+    $iv = Config::get('services.tokensecurity.ivKey');
+
+    $encrypted = openssl_encrypt($token, AES_256_CBC, $encryption_key, 0, $iv);
+
+    $decryptedToken = openssl_decrypt($encrypted, AES_256_CBC, $encryption_key, 0, $iv);
+
+    // return $decryptedToken;
+    return $encrypted;
+}

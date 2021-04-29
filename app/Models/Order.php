@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Aircon\AirconOrderDetail;
+use App\Models\Township;
+use App\Models\Customer;
+use App\Models\Transaction;
+
+class Order extends Model
+{
+    protected $table = "orders";
+
+    protected $guarded = [];
+
+    public function township()
+    {
+        return $this->belongsTo(Township::class, 'township_id', 'id');
+    }
+
+    public function airConServiceOrderDetails()
+    {
+        return $this->hasMany(AirconOrderDetail::class, 'order_id');
+    }
+
+    public function vendorInfomation()
+    {
+        return $this->belongsTo(VendorInformation::class, 'vendor_id', 'id');
+    }
+    public function scopeFilter($query, $filters)
+    {
+        $filters->apply($query);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id', 'id');
+    }
+
+    public function orderConfirmationInfo()
+    {
+        return $this->belongsTo(Transaction::class, 'id', 'reference_id');
+    }
+
+
+}
