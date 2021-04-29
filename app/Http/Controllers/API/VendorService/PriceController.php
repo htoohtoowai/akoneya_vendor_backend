@@ -43,7 +43,7 @@ class PriceController extends Controller
 
     public function getAllServicePrice($categoryId, Request $request)
     {
-        $data = $this->priceService->getAllServicePrice($categoryId, $request->nextId);
+        $data = $this->priceService->getAllServicePrice($request, $categoryId, $request->nextId);
         if (empty($data)) {
             $servicePrice = new ServicePriceListResourceCollection($data, $this->nextId);
         } else {

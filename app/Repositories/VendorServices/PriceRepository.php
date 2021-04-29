@@ -60,13 +60,16 @@ class PriceRepository extends BaseRepository
         $servicePrice->delete();
     }
 
-    public function getPaginatedByCategoryId($categoryId, $nextId)
+    public function getPaginatedByCategoryId($request, $categoryId, $nextId)
     {
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first(); 
+
         $getAll = $this->model->where(function ($query) use ($nextId) {
                     if ($nextId != 0) {
                         $query->where('id', '<=', $nextId);
                     }
                 })
+            ->where('vendor_id', $vendorUser->vendor_id)
             ->where('service_category_id', $categoryId)
             ->orderBy('id', 'DESC')->limit(10 + 1)->get();
 

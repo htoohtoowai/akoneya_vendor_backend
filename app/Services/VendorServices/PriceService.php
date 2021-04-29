@@ -47,11 +47,11 @@ class PriceService
         }
     }
 
-    public function getAllServicePrice($categoryId, $nextId)
+    public function getAllServicePrice($request, $categoryId, $nextId)
     {
         $servicePrices = [];
         if ($nextId != "" && $nextId != 'null') {
-            $servicePrices =  $this->priceRepo->getPaginatedByCategoryId($categoryId, $nextId);
+            $servicePrices =  $this->priceRepo->getPaginatedByCategoryId($request, $categoryId, $nextId);
         }
        
         return $servicePrices;
