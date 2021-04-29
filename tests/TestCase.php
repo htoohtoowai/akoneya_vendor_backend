@@ -74,52 +74,5 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
 
-    public function createServiceCategory()
-    {
-        return ServiceCategory::create([
-            'name' => config('mock_data.serviceCategoryName'),   
-        ]);
-    }
-
-    public function createServiceType($categoryId)
-    {
-        return ServiceType::create([
-            'service_category_id' => $categoryId,
-            'service_name' => config('mock_data.serviceTypeName'),   
-        ]);
-    }
-
-    public function successJson($resultJson, $statusCode, $message)
-    {
-        return [
-            "result" => $resultJson,
-            "statusCode" => $statusCode,
-            "message" =>  $message
-        ];
-    }
-
-    public function updateJsonStructure()
-    {
-        return [
-            "statusCode" => config('http_status.success'),
-            "message" =>  config('message.updateSuccessMsg')
-        ];
-    }
-
-    public function badRequestMessageJsonStructure()
-    {
-        return [
-            "statusCode" => config('http_status.badRequest'),
-            "message" => config('message.notFoundMsg')
-        ];
-    }
-
-    public function badRequestJsonStructure()
-    {
-        return [
-            "result" => null,
-            "statusCode" => config('http_status.badRequest'),
-        ];
-        $this->setUaaAuthHttpFake();
-    }
+    
 }
