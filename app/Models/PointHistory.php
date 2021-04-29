@@ -9,5 +9,7 @@ class PointHistory extends Model
     protected $table = 'point_histories';
 
     protected $guarded = [];
+
     public $timestamps = false;
+
 }

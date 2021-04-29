@@ -24,6 +24,7 @@ class AirConServiceOrderResource extends JsonResource
             'customerName' => $this->customer->name,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
+            'priceDiscount' => $this->point * config('point.airconservice.price_per_point'),
             'totalPrice' => $this->total_price,
             'zone' => config('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
