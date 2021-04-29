@@ -16,8 +16,8 @@ class CreatePointHistoriesTable extends Migration
         Schema::create('point_histories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
-            $table->unsignedBigInteger('customer_id');
-            $table->unsignedBigInteger('vendor_id');
+            $table->unsignedBigInteger('customer_id')->nulllable();
+            $table->unsignedBigInteger('vendor_id')->nulllable();
             $table->double('point')->default(0);
             $table->integer('order_status')->default(0);
             $table->timestamp('date');
