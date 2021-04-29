@@ -213,7 +213,10 @@ class OrderRepository extends BaseRepository
     {
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
 
-        $vendorOrder = $this->model->where('id', $request->orderId)->first();
+        $vendorOrder = $this->model->where('id', $request->orderId)->where('order_status', $this->inProgessStatus)->first();
+        if (!$vendorOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
 
         $transOrder =  $this->transactionModel->where('reference_id', $request->orderId)->first();
         if (!$transOrder) {
