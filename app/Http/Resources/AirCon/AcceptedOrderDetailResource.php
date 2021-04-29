@@ -33,6 +33,7 @@ class AcceptedOrderDetailResource extends JsonResource
             'details' => AcceptedOrderServiceDetailResource::collection($this->airConServiceOrderDetails),
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
+            'priceDiscount' => $this->point * config('point.airconservice.price_per_point'),
             'totalPrice' => $this->total_price,
             'orderCode' => $this->order_code,
             'orderStatus'=> $this->order_status,

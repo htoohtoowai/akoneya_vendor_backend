@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\User;
 use App\Models\Service\ServiceCategory;
 use App\Models\Service\ServiceArea;
-use App\Models\Township;
+use App\Models\Customer;
 
 abstract class BaseRepository
 {
@@ -110,6 +110,11 @@ abstract class BaseRepository
     public function getUserInfo($id)
     {   
         return User::where('id', $id)->first();
+    }
+
+    public function customerInfo($id)
+    {   
+        return Customer::where('id', $id)->first();
     }
 
     public function getServiceCategoryById($id)

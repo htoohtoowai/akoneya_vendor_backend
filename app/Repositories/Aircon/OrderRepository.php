@@ -8,6 +8,8 @@ use App\Models\Service\ServiceArea;
 use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
 use App\Models\Aircon\AirconOrderDetail;
+use App\Models\PointHistory;
+
 
 class OrderRepository extends BaseRepository
 {
@@ -157,9 +159,14 @@ class OrderRepository extends BaseRepository
 
     public function cancelOrder($serviceCategoryId, $orderId, $request)
     {
-        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
-        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->where('vendor_id',$vendorUser->vendor_id)->
-                    where('order_status', $this->inProgessStatus)->first();
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)
+                                            ->first();
+
+        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)
+                                ->where('id', $orderId)
+                                ->where('vendor_id',$vendorUser->vendor_id)
+                                ->where('order_status', $this->inProgessStatus)
+                                ->first();
 
         if (!$getOrder) {
             throw new NotFoundException(trans('message.notFoundMsg'));
@@ -176,6 +183,13 @@ class OrderRepository extends BaseRepository
             'vendor_user_id' => $request->auth_user_id,
             'status'=> $this->cancelStatus,
         ]);
+
+        PointHistory::create(['order_id'=>$orderId,'vendor_id'=>$vendorUser->vendor_id,'point'=> $getOrder->point,'order_status'=>$this->cancelStatus,"date"=>date('Y-m-d')]);
+
+        $getCustomer = $this->customerInfo($getTransaction->customer_id);
+
+        $getCustomer->update(['point'=> $getCustomer->point + $getOrder->point]);
+
     }
 
     public function confirmPrice($orderId, $vendorId)

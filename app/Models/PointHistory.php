@@ -6,7 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class PointHistory extends Model
 {
-    protected $table = 'transactions';
+    protected $table = 'point_histories';
 
     protected $guarded = [];
+
+    public $timestamps = false;
+
 }
