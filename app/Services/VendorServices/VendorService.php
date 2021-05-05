@@ -34,4 +34,8 @@ class VendorService
             'servicePrice' => $price
         ];
     }
+    public function getHKServiceTypeList($id,$request)
+    {
+        return $this->vendorRepo->getHKServiceTypeList($id,$request);
+    }
 }

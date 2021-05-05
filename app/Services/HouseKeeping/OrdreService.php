@@ -1,0 +1,24 @@
+<?php
+namespace App\Services\AirCon;
+
+use App\Repositories\HouseKeeping\OrderRepository;
+use App\Exceptions\NotFoundException;
+use App\Models\Customer;
+
+class OrderService
+{
+    public function __construct(OrderRepository $orderRepo)
+    {
+        $this->orderRepo = $orderRepo;
+    }
+
+    public function houseKeepingorderDetail($id)
+    {
+        $data = $this->orderRepo->getHouseKeepingOrderStatusAndId($id);
+        if (!$data) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        return $data;
+    }
+
+}
