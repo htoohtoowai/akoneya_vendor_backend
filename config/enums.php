@@ -41,5 +41,13 @@ return [
         "rejected" => 3,
         "cancelled" => 4,
     ],
+    'serviceCategory' => [
+        'aircon' => 1,
+        'housekeeping' => 2
+    ],
+    'housekeepingVendorType' => [
+        'freelancer' => 1,
+        'company' => 2,
+    ],
     
 ];

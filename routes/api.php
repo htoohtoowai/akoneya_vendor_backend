@@ -45,7 +45,8 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('services/{serviceId}/orders/{orderId}/doneOrder', 'API\AirCon\OrderController@doneOrder');
         Route::get('services/{serviceId}/orders/{orderId}/cancelOrder', 'API\AirCon\OrderController@cancelOrder');
         Route::get('services/{serviceId}/acceptedOrders', 'API\AirCon\AcceptedOrderController@getOrderListsByServiceCategoryId');
-        Route::get('services/{serviceId}/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@orderDetail');
+        Route::get('airConServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@airConServiceOrderDetail');
+        Route::get('/housekeepingServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@housekeepingServiceOrderDetail');
         Route::get('services/{serviceId}/checkSetup', 'API\VendorService\ServiceController@checkSetup');
 
         Route::get('serviceCategory/{id}/houseKeepingServiceType', 'API\VendorService\ServiceController@getHKServiceTypeList');

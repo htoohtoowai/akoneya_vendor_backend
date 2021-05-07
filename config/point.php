@@ -3,5 +3,8 @@
 return [
 	'airconservice' => [
 		'price_per_point' => 10
+	],
+	'houseKeepingService' => [
+		'price_per_point' => 10
 	]
 ];

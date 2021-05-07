@@ -43,5 +43,14 @@ class Order extends Model
         return $this->belongsTo(Transaction::class, 'id', 'reference_id');
     }
 
+    public function houseKeepingServiceOrderDetails()
+    {
+        return $this->hasOne(HousekeepingServiceOrderDetail::class, 'order_id');
+    }
+
+    public function transaction()
+    {
+        return $this->hasOne(Transaction::class, 'reference_id', 'id');
+    }
 
 }

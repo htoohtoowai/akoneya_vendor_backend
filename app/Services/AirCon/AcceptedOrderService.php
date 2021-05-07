@@ -16,10 +16,18 @@ class AcceptedOrderService
         return $this->acceptedOrderRepo->getAcceptedOrderListByServiceId($filter, $request, $serviceCategoryId);
     }
 
-    public function getOrderDetail($request, $serviceCategoryId)
+    public function airConServiceOrderDetail($request, $serviceCategoryId)
     {
-        return $this->acceptedOrderRepo->getOrderDetailById($request, $serviceCategoryId);
+        return $this->acceptedOrderRepo->getAirConServiceOrderDetailById($request, $serviceCategoryId);
     }
-   
+    
+    public function houseKeepingServiceOrderDetail($request, $serviceCategoryId)
+    {
+        $serviceCategory = $this->acceptedOrderRepo->getServiceCategoryById($serviceCategoryId);
+        if (!$serviceCategory) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
 
+        return $this->acceptedOrderRepo->getHouseKeepingServiceOrderDetailById($request, $serviceCategoryId);
+    }
 }
