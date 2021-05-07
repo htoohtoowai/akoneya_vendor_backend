@@ -77,7 +77,7 @@ class VendorRepository extends BaseRepository
         $vendorInformation = $this->vendorInformaitonModel->where('id',$vendorUser->vendor_id)->first();
         if($vendorInformation->is_individual == 1)
         {
-            return $this->srvTypModel->where('service_category_id', $id)->where('is_package',0)->orderBy('id', 'DESC')->get();
+            return $this->srvTypModel->where('service_category_id', $id)->where('is_package','<>',1)->orderBy('id', 'DESC')->get();
         }else{
             return $this->srvTypModel->where('service_category_id', $id)->where('is_package',1)->orderBy('id', 'DESC')->get();
         }
