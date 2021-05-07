@@ -7,6 +7,7 @@ use App\Models\Aircon\AirconOrderDetail;
 use App\Models\Township;
 use App\Models\Customer;
 use App\Models\Transaction;
+use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 
 class Order extends Model
 {
