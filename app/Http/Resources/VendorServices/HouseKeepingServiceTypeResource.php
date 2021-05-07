@@ -11,6 +11,8 @@ class HouseKeepingServiceTypeResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->service_name,
+            'serviceDetailsDescription' => $this->service_details_description,
+            'image'=> $this->image ? getFileUrlFromAkoneyaMedia($this->image) : null,
         ];
     }
 }
