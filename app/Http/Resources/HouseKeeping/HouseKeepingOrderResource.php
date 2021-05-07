@@ -7,7 +7,7 @@ use App\Http\Resources\TownshipListResource;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\HouseKeeping\HouseKeepingDetailsResource;
 
-class AirConServiceOrderResource extends JsonResource
+class HouseKeepingOrderResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -24,11 +24,13 @@ class AirConServiceOrderResource extends JsonResource
             'customerName' => $this->customer->name,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
-            'priceDiscount' => $this->point * config('point.airconservice.price_per_point'),
+            'desireTimeTo' => $this->desire_time_to,
+            'serviceName' => $this->houseKeepingServiceOrderDetails->serviceType->service_name,
+            'duration' => $this->houseKeepingServiceOrderDetails->duration,
+            'orderStatus' => $this->order_status,
             'totalPrice' => $this->total_price,
             'zone' => config('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
-            'details' => HouseKeepingDetailsResource::collection($this->airConServiceOrderDetails)
         ];
     }
 }

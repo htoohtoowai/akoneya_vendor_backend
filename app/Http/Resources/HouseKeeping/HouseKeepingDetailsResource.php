@@ -4,7 +4,7 @@ namespace App\Http\Resources\HouseKeeping;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class AirConServiceOrderDetailsResource extends JsonResource
+class HouseKeepingDetailsResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -16,12 +16,10 @@ class AirConServiceOrderDetailsResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'serviceTypeName' => optional($this->serviceType)->service_name,
+            'duration' => $this->duration,
             'note' => $this->note,
-            'quantity' => $this->quantity,
-            'price' => $this->price,
-            'airConType' => $this->airConType->name,
-            'airConPower' => $this->airConPower->name,
-            'serviceType'=> $this->serviceType->service_name
+            'totalPrice' => $this->total_price,
         ];
     }
 }

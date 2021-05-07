@@ -7,6 +7,7 @@ use App\Models\Aircon\AirconOrderDetail;
 use App\Models\Township;
 use App\Models\Customer;
 use App\Models\Transaction;
+use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 
 class Order extends Model
 {
@@ -41,6 +42,11 @@ class Order extends Model
     public function orderConfirmationInfo()
     {
         return $this->belongsTo(Transaction::class, 'id', 'reference_id');
+    }
+
+    public function houseKeepingServiceOrderDetails()
+    {
+        return $this->hasOne(HousekeepingServiceOrderDetail::class, 'order_id');
     }
 
 
