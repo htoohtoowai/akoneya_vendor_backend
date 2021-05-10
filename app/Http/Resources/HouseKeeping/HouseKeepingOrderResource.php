@@ -27,6 +27,8 @@ class HouseKeepingOrderResource extends JsonResource
             'desireTimeTo' => $this->desire_time_to,
             'serviceName' => $this->houseKeepingServiceOrderDetails->serviceType->service_name,
             'duration' => $this->houseKeepingServiceOrderDetails->duration,
+            'point' => $this->point,
+            'pricePerPoint' => config('point.houseKeepingService.price_per_point'),
             'orderStatus' => $this->order_status,
             'totalPrice' => $this->total_price,
             'zone' => config('zones.zoneSelections.'.$this->zone_id),
