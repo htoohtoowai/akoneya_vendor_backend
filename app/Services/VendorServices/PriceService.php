@@ -14,31 +14,32 @@ class PriceService
         $this->vendorRepo = $vendorRepo;
     }
 
-    public function create($request)
+    public function create($request,$serviceId)
     {
-        $this->checkValidation($request);
-        $existingPrice = $this->priceRepo->checkExistingServicePrice($request->serviceCategoryId,$request->serviceTypeId,$request->auth_user_id);
-        if($existingPrice){
-            throw new BadRequestException(trans('message.alreadyExistServicePrice'));
-        }
-        return $this->priceRepo->createPrice($request);
+
+        $this->checkCategoryAndServiceId($serviceId,$request->serviceTypeId);
+
+        return $this->priceRepo->createPrice($serviceId,$request);
     }
 
-    public function update($priceId, $request)
+    public function update($serviceId, $priceId, $request)
     {
-        $this->checkValidation($request);
-        return $this->priceRepo->updatePrice($priceId, $request);
+        $this->checkCategoryAndServiceId($serviceId,$request->serviceTypeId);
+        
+        return $this->priceRepo->updatePrice($serviceId,$priceId, $request);
     }
 
-    public function deletePrice($priceId, $request)
+    public function deletePrice($request,$serviceId,$priceId)
     {
-        return $this->priceRepo->deletePrice($priceId, $request);
+        return $this->priceRepo->deletePrice($request,$serviceId,$priceId);
     }
 
-    public function checkValidation($request)
+    public function checkCategoryAndServiceId($serviceCategoryId,$serviceTypeId)
     {
-        $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
-        $serviceType = $this->vendorRepo->getServiceTypeId($request->serviceTypeId);
+        $serviceCategory = $this->vendorRepo->getServiceCategoryID($serviceCategoryId);
+
+        $serviceType = $this->vendorRepo->getServiceTypeByServiceCategoryId($serviceCategoryId,$serviceTypeId);
+
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }

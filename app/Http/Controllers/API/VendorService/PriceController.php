@@ -22,21 +22,21 @@ class PriceController extends Controller
         $this->nextId = null;
     }
 
-    public function create(PriceCreateRequest $request)
+    public function create(PriceCreateRequest $request, $serviceId)
     {
-        $servicePrice = $this->priceService->create($request);
+        $servicePrice = $this->priceService->create($request, $serviceId);
         return $this->httpResponseUtility->createResponse(new PriceCreateResource($servicePrice));
     }
 
-    public function update($priceId, PriceUpdateRequest $request)
+    public function update(PriceUpdateRequest $request,$serviceId,$priceId)
     {
-        $updated = $this->priceService->update($priceId, $request);
+        $updated = $this->priceService->update($serviceId, $priceId, $request);
         return $this->httpResponseUtility->successResponse(new PriceUpdateResource($updated), null, trans('message.updateSuccessMsg'));
     }
 
-    public function delete($priceId, Request $request)
+    public function delete(Request $request,$serviceId,$priceId)
     {
-        $this->priceService->deletePrice($priceId, $request);
+        $this->priceService->deletePrice($request,$serviceId,$priceId);
 
         return $this->httpResponseUtility->successResponse(null, null, trans('message.deleteSuccessMsg'));
     }

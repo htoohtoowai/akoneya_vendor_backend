@@ -13,6 +13,8 @@ return [
     'notFoundMsg' => 'အချက်အလက်ရှာမတွေ့ပါ။',
     'notFoundZone' => "ဇုန် အချက်အလက်ရှာမတွေ့ပါ။",
     'notFoundTsp' => "မြို့နယ် အချက်အလက်ရှာမတွေ့ပါ။",
+    'notFoundArea' => "Area အချက်အလက်ရှာမတွေ့ပါ။",
+
     'createSuccessMsg' => 'အောင်မြင်စွာဖန်တီးလိုက်ပြီ။',
     'deleteSuccessMsg' => 'အောင်မြင်စွာဖျက်ပြီးပါပြီ။',
     'updateSuccessMsg' => 'အောင်မြင်စွာအဆင့်မြှင့်တင်ပြီး။',
@@ -47,6 +49,8 @@ return [
     'commentEditSuccess' => 'မှတ်ချက်အောင်မြင်စွာ ပြင်ပြီးပါပြီ။',
     'alreadyExistServicePrice' => 'ဒီဝန်ဆောင်မှုစျေးနှုန်းရှိပြီးသားဖြစ်ပါတယ်။',
     'alreadyExistServiceArea' => 'ဒီဝန်ဆောင်မှု ရိယာရှိပြီးသားဖြစ်ပါတယ်။',
+    'alreadyExistServiceType' => 'ဒီဝန်ဆောင်မှု အမျိုးအစားရှိပြီးသားဖြစ်ပါတယ်',
+
     'passwordNotMatch'=>'သင်ရိုက်ထည့်သော လျှို့ဝှက်နံပါတ်နှင့် မကိုက်ညီပါ။',
 
 

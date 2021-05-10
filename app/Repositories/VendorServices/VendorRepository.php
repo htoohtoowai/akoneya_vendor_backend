@@ -81,5 +81,11 @@ class VendorRepository extends BaseRepository
         }else{
             return $this->srvTypModel->where('service_category_id', $id)->where('is_package',1)->orderBy('id', 'DESC')->get();
         }
+   
+    }
+
+    public function getServiceTypeByServiceCategoryId($serviceCategoryId,$serviceTypeId)
+    {
+        return $this->srvTypModel->where('id', $serviceTypeId)->where('service_category_id', $serviceCategoryId)->first();
     }
 }

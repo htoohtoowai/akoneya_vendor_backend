@@ -23,7 +23,6 @@ class AreaUpdateRequest extends BaseRequest
     public function rules()
     {
         return [
-            'serviceCategoryId' => 'required',
             'zoneId' => 'required',
             'townshipId' => 'required',
         ];
