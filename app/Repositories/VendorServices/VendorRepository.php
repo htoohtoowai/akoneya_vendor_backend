@@ -51,4 +51,9 @@ class VendorRepository extends BaseRepository
     {
         return $this->srvTypModel->where('id', $id)->first();
     }
+
+    public function getServiceTypeByServiceCategoryId($serviceCategoryId,$serviceTypeId)
+    {
+        return $this->srvTypModel->where('id', $serviceTypeId)->where('service_category_id', $serviceCategoryId)->first();
+    }
 }

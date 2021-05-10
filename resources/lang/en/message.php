@@ -13,6 +13,7 @@ return [
     'notFoundMsg' => "Not Found.",
     'notFoundZone' => "This zone was not found.",
     'notFoundTsp' => "This township was not found.",
+    'notFoundArea' => "This area was not found.",
 
     'createSuccessMsg' => 'Created successfully.',
     'deleteSuccessMsg' => 'Deleted successfully.',
@@ -57,6 +58,8 @@ return [
     'orderExist' => 'Order already exist.',
     'alreadyExistServicePrice' => 'This service price has already exist.',
     'alreadyExistServiceArea' => 'This service area has already exist.',
+    'alreadyExistServiceType' => 'This service type has already exist.',
+
     'servicePricenotFoundMsg' => 'Service price not found.',
     'orderIdNotFound' => 'Order id not found',
     'passwordNotMatch'=>'!The passwords you entered do not match.',

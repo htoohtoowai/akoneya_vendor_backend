@@ -20,12 +20,13 @@ class AreaRepository extends BaseRepository
 
     public function addArea($request)
     {
+
         $userInfo = $this->getUserInfo($request->auth_user_id); 
 
         $this->checkZoneAndTsp($request->zoneId, $request->townshipId);
 
         return $this->model->create([
-                'service_category_id' => $request->serviceCategoryId,
+                'service_category_id' => $request->serviceId,
                 'vendor_id' => $userInfo->vendor_id,
                 'zone_id' => $request->zoneId,
                 'township_id' => $request->townshipId,
@@ -40,8 +41,10 @@ class AreaRepository extends BaseRepository
                             ->where('township_id', $townshipId)
                             ->first();
     }
-    public function updateArea($request,$id)
+
+    public function updateArea($request,$serviceId, $id)
     {   
+
         $userInfo = $this->getUserInfo($request->auth_user_id); 
         
         $this->checkZoneAndTsp($request->zoneId, $request->townshipId);
@@ -49,12 +52,11 @@ class AreaRepository extends BaseRepository
         $area = $this->getById($id);
 
         if (!$area) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
+            throw new NotFoundException(trans('message.notFoundArea'));
         }
         
-
         $area->update([
-            'service_category_id' => $request->serviceCategoryId,
+            'service_category_id' => $serviceId,
             'vendor_id' => $userInfo->vendor_id,
             'zone_id' => $request->zoneId,
             'township_id' => $request->townshipId,
@@ -62,9 +64,9 @@ class AreaRepository extends BaseRepository
 
     }
 
-    public function deleteArea($id)
+    public function deleteArea($serviceId,$id)
     {   
-        $area = $this->getById($id);
+        $area =  $this->model->where('id',$id)->where('service_category_id',$serviceId)->first();
 
         if (!$area) {
             throw new NotFoundException(trans('message.notFoundMsg'));
@@ -89,7 +91,7 @@ class AreaRepository extends BaseRepository
             throw new NotFoundException(trans('message.notFoundZone'));
         }
 
-        $tsp = Township::where('zone_id',$zoneId)->where('deleted_status', $this->disableDeletedStatus)->where('id', $tspId)->first();
+        $tsp = Township::where('zone_id',$zoneId)->where('id', $tspId)->first();
 
         if (!$tsp) {
             throw new NotFoundException(trans('message.notFoundTsp'));

@@ -31,15 +31,15 @@ class AreaController extends Controller
         return $this->httpResponseUtility->createResponse();
     }
 
-    public function updateArea(AreaUpdateRequest $request, $id)
+    public function updateArea(AreaUpdateRequest $request,$serviceId,$id)
     {
-        $this->areaService->updateArea($request, $id);
+        $this->areaService->updateArea($request,$serviceId,$id);
         return $this->httpResponseUtility->updateResponse();
     }
 
-    public function deleteArea($id)
+    public function deleteArea($serviceId,$id)
     {
-        $this->areaService->deleteArea($id); 
+        $this->areaService->deleteArea($serviceId,$id); 
         return $this->httpResponseUtility->deleteResponse();
     }
 }

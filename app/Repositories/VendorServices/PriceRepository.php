@@ -3,6 +3,9 @@ namespace App\Repositories\VendorServices;
 use App\Repositories\BaseRepository;
 use App\Models\Service\ServiceCategory;
 use App\Models\Service\ServicePrice;
+use App\Models\Service\ServiceType;
+use App\Exceptions\BadRequestException;
+
 use App\Exceptions\NotFoundException;
 use App\User;
 
@@ -14,21 +17,26 @@ class PriceRepository extends BaseRepository
         $this->vendorUsrModel = $vendorUsrModel;
     }
 
-    public function createPrice($request)
+    public function createPrice($serviceCategoryId,$request)
     {
+
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
 
-        $price = $this->model->create([
-            'service_category_id' => $request->serviceCategoryId,
+        $existingPrice = $this->checkExistingServicePrice($serviceCategoryId,$request->serviceTypeId, $vendorUser->vendor_id);
+
+        if($existingPrice){
+            throw new BadRequestException(trans('message.alreadyExistServicePrice'));
+        }
+
+        return $this->model->create([
+            'service_category_id' => $serviceCategoryId,
             'service_type_id' =>  $request->serviceTypeId,
             'vendor_id' => $vendorUser->vendor_id,
             'price' => $request->price,
         ]);
-        
-        return $price;
     }
 
-    public function updatePrice($priceId, $request)
+    public function updatePrice($serviceCategoryId,$priceId, $request)
     {
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
 
@@ -37,9 +45,18 @@ class PriceRepository extends BaseRepository
         if (!$servicePrice) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        
+
+        if($servicePrice->service_type_id != $request->serviceTypeId){
+
+            $existingServicePrice = $this->checkExistingServicePrice($serviceCategoryId,$request->serviceTypeId,$vendorUser->vendor_id);
+
+            if($existingServicePrice) {
+                throw new BadRequestException(trans('message.alreadyExistServiceType'));
+            }
+        }
+
         $servicePrice->update([
-            'service_category_id' => $request->serviceCategoryId,
+            'service_category_id' => $serviceCategoryId,
             'service_type_id' =>  $request->serviceTypeId,
             'price' => $request->price,
         ]);
@@ -48,11 +65,11 @@ class PriceRepository extends BaseRepository
  
     }
 
-    public function deletePrice($priceId, $request)
+    public function deletePrice($request,$serviceId,$priceId)
     {
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
 
-        $servicePrice = $this->getBypriceIdAndAuthId($priceId, $vendorUser->vendor_id);
+        $servicePrice = $this->model->where('id',$priceId)->where('service_category_id',$serviceId)->where('vendor_id', $vendorUser->vendor_id)->first();
 
         if (!$servicePrice) {
             throw new NotFoundException(trans('message.notFoundMsg'));
@@ -101,6 +118,5 @@ class PriceRepository extends BaseRepository
     {
         return $this->model::where('vendor_id',$vendorId)->where('service_category_id',$serviceCategoryId)->first();
     }
-
 
 }
