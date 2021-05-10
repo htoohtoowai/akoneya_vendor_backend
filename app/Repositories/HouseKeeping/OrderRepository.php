@@ -51,23 +51,11 @@ class OrderRepository extends BaseRepository
         if (!$getTransaction) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-
-
-        $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$orderId)->first();
-
-        $getHourlyPrice = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->first();
-
-        $realPrice = $getHourlyPrice->price * $getOrderDetail->duration;
-
-
-        $finalPrice = $this->calculateDiscountPrice($realPrice, $orderId, $vendorUser->vendor_id);    
-        
     
-        $getOrder->update(['order_status'=> $this->doneStatus,'total_price' => $finalPrice]); 
+        $getOrder->update(['order_status'=> $this->doneStatus]); 
         $getTransaction->update([
             'vendor_user_id' => $request->auth_user_id,
             'status'=> $this->doneStatus,
-            'price'=>  $finalPrice
         ]);
        
     }
