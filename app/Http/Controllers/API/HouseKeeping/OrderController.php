@@ -28,4 +28,13 @@ class OrderController extends Controller
         return $this->httpResponseUtility->successResponse(new HouseKeepingOrderResource($data));
     }
 
+    public function doneOrder($serviceCategoryId, $orderId, Request $request)
+    {
+
+        $this->orderService->doneOrder($serviceCategoryId, $orderId, $request);
+
+        return $this->httpResponseUtility->successResponse();
+    }
+
+
 }

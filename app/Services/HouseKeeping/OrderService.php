@@ -21,4 +21,10 @@ class OrderService
         return $data;
     }
 
+
+    public function doneOrder($serviceCategoryId, $orderId, $request)
+    {
+        return $this->orderRepo->doneOrder($serviceCategoryId, $orderId, $request);
+    }
+
 }

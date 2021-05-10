@@ -7,18 +7,18 @@ use App\User;
 use App\Models\Service\ServiceArea;
 use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
-use App\Models\Aircon\AirconOrderDetail;
+use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\PointHistory;
 
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,AirconOrderDetail $airconOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel)
+    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
         $this->transactionModel = $transactionModel;
-        $this->airconOrdDetailModel = $airconOrdDetailModel;
+        $this->houseKeepingOrdDetailModel = $houseKeepingOrdDetailModel;
         $this->srvPriceModel = $srvPriceModel;
         $this->pointHistoryModel = $pointHistoryModel;
         $this->perPage = config('enums.perPage');
@@ -35,5 +35,62 @@ class OrderRepository extends BaseRepository
     {
         return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
     }
+
+    public function doneOrder($serviceCategoryId, $orderId, $request)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+        $getOrder = $this->model->where('service_category_id',$serviceCategoryId)->where('id', $orderId)->where('vendor_id',$vendorUser->vendor_id)->
+                    where('order_status', $this->inProgessStatus)->first();
+
+        if (!$getOrder) {
+            throw new NotFoundException(trans('message.orderIdNotFound'));
+        }
+
+        $getTransaction = $this->transactionModel->where('reference_id',$orderId)->where('service_id', $serviceCategoryId)->where('vendor_id',$vendorUser->vendor_id)->first();
+
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+
+        $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$orderId)->first();
+
+        $getHourlyPrice = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->first();
+
+        $realPrice = $getHourlyPrice->price * $getOrderDetail->duration;
+
+
+        $finalPrice = $this->calculateDiscountPrice($realPrice, $orderId, $vendorUser->vendor_id);    
+        
+    
+        $getOrder->update(['order_status'=> $this->doneStatus,'total_price' => $finalPrice]); 
+        $getTransaction->update([
+            'vendor_user_id' => $request->auth_user_id,
+            'status'=> $this->doneStatus,
+            'price'=>  $finalPrice
+        ]);
+       
+    }
+
+    public function calculateDiscountPrice($realPrice, $orderId, $vendorId)
+    {
+        $finalPrice = 0;
+        $getPoint = $this->pointHistoryModel->where('order_id', $orderId)->where('vendor_id',$vendorId)->
+                    where('order_status', $this->inProgessStatus)->first();
+
+        if (!$getPoint) {
+            return $realPrice;
+        }else{
+            $finalPrice = $realPrice - ($getPoint->point * $this->pricePerPoint);
+            $getPoint->update([
+                'order_status' => $this->doneStatus,
+                'vendor_id' => $vendorId,
+                'date' => now(),
+            ]);
+            return $finalPrice;
+        }
+    }
+
+   
 
 }
