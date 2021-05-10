@@ -32,7 +32,8 @@ class OrderService
     public function orderConfirm($request)
     {
         $this->checkValidation($request);
-        return $this->orderRepo->orderConfirm($request);
+        $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
+        return $this->orderRepo->orderConfirm($request,$serviceCategory->id);
     }
 
     public function checkValidation($request)

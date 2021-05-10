@@ -101,7 +101,7 @@ class OrderRepository extends BaseRepository
         return $this->model->where('order_status', 0)->where('id', $id)->first();
     }
 
-    public function orderConfirm($request)
+    public function orderConfirm($request,$serviceCategoryID)
     {
 
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
@@ -116,22 +116,38 @@ class OrderRepository extends BaseRepository
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
         $this->orderPointConfirm($request->orderId, $vendorUser->vendor_id);
 
-        $transaction = $this->transactionModel->create([
-            'reference_id' => $request->orderId,
-            'service_id' =>  $request->serviceCategoryId,
-            'customer_id' => $vendorOrder->customer_id,
-            'vendor_id' => $vendorUser->vendor_id,
-            'vendor_user_id' => $request->auth_user_id,
-            'vehicle' => $request->vehicle,
-            'man_power' => $request->manPower,
-            'eta' => $request->arrivalTime,
-            'desire_time' => $request->estDuration,
-            'price' => $vendorOrder->total_price,
-        ]);
+        if($serviceCategoryID ==1){
+                $transaction = $this->transactionModel->create([
+                'reference_id' => $request->orderId,
+                'service_id' =>  $request->serviceCategoryId,
+                'customer_id' => $vendorOrder->customer_id,
+                'vendor_id' => $vendorUser->vendor_id,
+                'vendor_user_id' => $request->auth_user_id,
+                'vehicle' => $request->vehicle,
+                'man_power' => $request->manPower,
+                'eta' => $request->arrivalTime,
+                'desire_time' => $request->estDuration,
+                'price' => $vendorOrder->total_price,
+            ]);                                             
+        }
+
+        if($serviceCategoryID ==2){
+            $transaction = $this->transactionModel->create([
+                'reference_id' => $request->orderId,
+                'service_id' =>  $request->serviceCategoryId,
+                'customer_id' => $vendorOrder->customer_id,
+                'vendor_id' => $vendorUser->vendor_id,
+                'vendor_user_id' => $request->auth_user_id,
+                'desire_time' => $request->estDuration,
+                'price' => $vendorOrder->total_price,
+            ]); 
+        }
 
         return $transaction;
         
     }
+
+
 
     public function doneOrder($serviceCategoryId, $orderId, $request)
     {
