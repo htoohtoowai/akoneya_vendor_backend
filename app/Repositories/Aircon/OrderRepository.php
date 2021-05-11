@@ -9,11 +9,12 @@ use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
 use App\Models\Aircon\AirconOrderDetail;
 use App\Models\PointHistory;
-
+use Illuminate\Http\Request;
+use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,AirconOrderDetail $airconOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel)
+    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,AirconOrderDetail $airconOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel,HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -21,6 +22,7 @@ class OrderRepository extends BaseRepository
         $this->airconOrdDetailModel = $airconOrdDetailModel;
         $this->srvPriceModel = $srvPriceModel;
         $this->pointHistoryModel = $pointHistoryModel;
+        $this->houseKeepingOrdDetailModel = $houseKeepingOrdDetailModel;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
@@ -28,6 +30,7 @@ class OrderRepository extends BaseRepository
         $this->doneStatus = config('enums.orderStatus.done');
         $this->cancelStatus = config('enums.orderStatus.rejected');
         $this->pricePerPoint = config('point.airconservice.price_per_point');
+        $this->houseKeepingId = config('enums.houseKeepingId');
 
     } 
 
@@ -77,14 +80,19 @@ class OrderRepository extends BaseRepository
                         ->whereIn('zone_id',$zones)
                         ->whereIn('township_id',$township)
                         ->where('order_status',$this->pendingStatus)
+                        ->where('service_category_id',$serviceCategoryId)
                         ->filter($filter)->where(function ($query) use ($nextId) {
                             if ($nextId != 0) {
                                 $query->where('id', '<=', $nextId);
                             }
                         })->orderBy('id', 'DESC')->limit(10 + 1)->get();
 
-        $totalCount = $getAll->count();
+        
+        if($serviceCategoryId == $this->houseKeepingId){
+            $this->estimatePrice($getAll,$userInfo->vendor_id); 
+        }
 
+        $totalCount = $getAll->count();
         if ($totalCount > 10) {
             $this->nextId = $getAll[10]->id;
             unset($getAll[$totalCount - 1]);
@@ -94,6 +102,25 @@ class OrderRepository extends BaseRepository
 
         return ["result"=>$getAll,"nextId"=>$this->nextId];
 
+    }
+
+    public  function estimatePrice($orders,$vendorId)
+    {
+        foreach($orders as $order){
+            $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$order->id)->first();
+            if (!$getOrderDetail) {
+                throw new NotFoundException(trans('message.notFoundMsg'));
+            }
+
+            $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->where('vendor_id', $vendorId)->first();
+            if (!$servicePriceDetail) {
+                throw new NotFoundException(trans('message.notFoundMsg'));
+            }
+
+            $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
+            $order->total_price = $qtyPrice - ($order->point * $this->pricePerPoint);           
+        }
+       
     }
 
     public function getByIdWhenOrderStatusInProgess($id)
@@ -117,7 +144,12 @@ class OrderRepository extends BaseRepository
         $this->orderPointConfirm($request->orderId, $vendorUser->vendor_id);
 
         if($serviceCategoryID ==1){
-                $transaction = $this->transactionModel->create([
+            $validated = $request->validate([
+                'manPower' => 'required',
+                'arrivalTime' => 'required',
+            ]);
+        
+            $transaction = $this->transactionModel->create([
                 'reference_id' => $request->orderId,
                 'service_id' =>  $request->serviceCategoryId,
                 'customer_id' => $vendorOrder->customer_id,

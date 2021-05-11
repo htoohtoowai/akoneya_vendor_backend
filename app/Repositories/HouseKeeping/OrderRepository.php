@@ -89,8 +89,6 @@ class OrderRepository extends BaseRepository
             ]);
             return $finalPrice;
         }
-    }
-
-   
+    }   
 
 }
