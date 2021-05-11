@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Resources\VendorServices\ServiceCategoryAvaliableResource;
 use App\Http\Resources\VendorServices\HouseKeepingServiceTypeResource;
 use App\Http\Resources\VendorServices\ServiceTypeResource;
+use App\Http\Resources\VendorServices\SubServiceCategoryListResource;
+
 use App\Services\VendorServices\VendorService;
 use App\Http\Utilities\HttpResponseUtility;
 
@@ -22,6 +24,15 @@ class ServiceController extends Controller
     {
         $vendorServices = $this->vendorService->getAllServiceCategoryList($request);
         $data = ServiceCategoryAvaliableResource::collection($vendorServices);
+        return $this->httpResponseUtility->successResponse($data);
+    }
+
+    public function getSubCategoryListByCategoryId($id)
+    {
+        $getSubServices = $this->vendorService->getSubCategoryListByCategoryId($id);
+
+        $data = SubServiceCategoryListResource::collection($getSubServices);
+
         return $this->httpResponseUtility->successResponse($data);
     }
 

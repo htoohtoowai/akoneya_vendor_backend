@@ -2,6 +2,8 @@
 namespace App\Repositories\VendorServices;
 use App\Repositories\BaseRepository;
 use App\Models\Service\ServiceCategory;
+use App\Models\Service\SubServiceCategory;
+
 use App\Models\Service\ServiceType;
 use App\User;
 use App\Models\Vendors\VendorAvaliableService;
@@ -24,6 +26,17 @@ class VendorRepository extends BaseRepository
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
     
         return $this->vendorAvbSrvModel->where('vendor_id',$vendorUser->vendor_id)->get();
+        
+    }
+
+    public function getSubCategoryListByCategoryId($id)
+    {
+        $serviceCategory = $this->srvCtgModel->where('id', $id)->first();
+        if (!$serviceCategory) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        return SubServiceCategory::where('service_category_id',$id)->orderBy('id', 'DESC')->get();
         
     }
 

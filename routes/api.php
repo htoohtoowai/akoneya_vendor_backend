@@ -25,6 +25,9 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('profile', 'API\Auth\LoginController@getProfile');
 
         Route::get('serviceCategory', 'API\VendorService\ServiceController@getServiceCategoryList');
+
+        Route::get('serviceCategory/{id}/subCategory', 'API\VendorService\ServiceController@getSubCategoryListByCategoryId');
+
         Route::get('serviceCategory/{id}/serviceType', 'API\VendorService\ServiceController@getServiceTypeList');
 
         Route::get('services/{serviceId}/prices', 'API\VendorService\PriceController@getAllServicePrice');

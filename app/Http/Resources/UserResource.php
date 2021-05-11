@@ -23,6 +23,7 @@ class UserResource extends JsonResource
             'phone' => $this->phone ?? "",
             'vendorId'=>$this->vendor->id,
             'vendorName'=>$this->vendor->name,
+            'isIndividual'=>($this->vendor->is_individual==1) ? true:false
         ];
     }
 }
