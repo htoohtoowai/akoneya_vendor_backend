@@ -163,7 +163,22 @@ class OrderRepository extends BaseRepository
             ]);                                             
         }
 
-        if($serviceCategoryID ==2){
+        if($serviceCategoryID ==$this->houseKeepingId){
+
+            $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$request->orderId)->first();
+            if (!$getOrderDetail) {
+                throw new NotFoundException(trans('message.notFoundMsg'));
+            }
+
+            $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->where('vendor_id', $vendorUser->vendor_id)->first();
+            if (!$servicePriceDetail) {
+                throw new NotFoundException(trans('message.notFoundMsg'));
+            }
+
+            $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
+            $final_price = $qtyPrice - ($vendorOrder->point * $this->pricePerPoint);
+
+            $vendorOrder->update(['total_price'=> $final_price]);
             $transaction = $this->transactionModel->create([
                 'reference_id' => $request->orderId,
                 'service_id' =>  $request->serviceCategoryId,
@@ -171,7 +186,8 @@ class OrderRepository extends BaseRepository
                 'vendor_id' => $vendorUser->vendor_id,
                 'vendor_user_id' => $request->auth_user_id,
                 'desire_time' => $request->estDuration,
-                'price' => $vendorOrder->total_price,
+                'status' => 1,
+                'price' => $final_price,
             ]); 
         }
 
