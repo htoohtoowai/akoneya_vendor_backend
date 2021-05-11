@@ -86,11 +86,11 @@ class OrderRepository extends BaseRepository
                                 $query->where('id', '<=', $nextId);
                             }
                         })->orderBy('id', 'DESC')->limit(10 + 1)->get();
-
-        
+        // dd($userInfo->vendor_id);
         if($serviceCategoryId == $this->houseKeepingId){
             $this->estimatePrice($getAll,$userInfo->vendor_id); 
         }
+        // dd($userInfo->vendor_id);
 
         $totalCount = $getAll->count();
         if ($totalCount > 10) {
@@ -108,15 +108,7 @@ class OrderRepository extends BaseRepository
     {
         foreach($orders as $order){
             $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$order->id)->first();
-            if (!$getOrderDetail) {
-                throw new NotFoundException(trans('message.notFoundMsg'));
-            }
-
             $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->where('vendor_id', $vendorId)->first();
-            if (!$servicePriceDetail) {
-                throw new NotFoundException(trans('message.notFoundMsg'));
-            }
-
             $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
             $order->total_price = $qtyPrice - ($order->point * $this->pricePerPoint);           
         }

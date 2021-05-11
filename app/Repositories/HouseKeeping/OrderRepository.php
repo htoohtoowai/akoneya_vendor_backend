@@ -42,11 +42,11 @@ class OrderRepository extends BaseRepository
         if (!$servicePriceDetail) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        $orderDetail = $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
+        $orderDetail = $this->model->where('id', $id)->first();
         $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
         $finalPrice = $qtyPrice - ($orderDetail->point * $this->pricePerPoint);
         $orderDetail->total_price = $finalPrice;
-        // dd($total_price);
+       
         return ["result"=>$orderDetail];
 
     }
