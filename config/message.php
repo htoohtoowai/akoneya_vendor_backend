@@ -43,4 +43,6 @@ return [
     'orderExist' => 'Order already exist.',
     'servicePricenotFoundMsg' => 'Service price not found.',
     'orderIdNotFound' => 'Order id not found',
+    'arrivalTimeRequired' => 'The arrival time field is required.',
+    'estDurationRequired' => 'The est duration field is required.'
 ];
