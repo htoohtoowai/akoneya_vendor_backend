@@ -11,4 +11,10 @@ class ServiceType extends Model
     protected $guarded = [];
 
     public $timestamps = false;
+
+
+    public function subServiceCategory()
+    {
+        return $this->belongsTo(SubServiceCategory::class, 'sub_service_category_id','id');
+    }
 }

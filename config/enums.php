@@ -49,5 +49,6 @@ return [
         'freelancer' => 1,
         'company' => 2,
     ],
+    'isPackage'=>1,
     
 ];

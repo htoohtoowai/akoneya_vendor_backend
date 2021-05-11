@@ -59,10 +59,12 @@ return [
     'alreadyExistServicePrice' => 'This service price has already exist.',
     'alreadyExistServiceArea' => 'This service area has already exist.',
     'alreadyExistServiceType' => 'This service type has already exist.',
-
     'servicePricenotFoundMsg' => 'Service price not found.',
     'orderIdNotFound' => 'Order id not found',
     'passwordNotMatch'=>'!The passwords you entered do not match.',
+    'avaServiceNotFound' => 'Available service was not found.',
+    'subServiceNotFound' => 'Sub-service category was not found.',
+
 
 
 ];

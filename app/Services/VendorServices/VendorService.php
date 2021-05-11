@@ -43,4 +43,19 @@ class VendorService
     {
         return $this->vendorRepo->getHKServiceTypeList($id,$request);
     }
+
+    public function createHKCompanyServiceType($serviceCategoryId,$request)
+    {
+        return $this->vendorRepo->createHKCompanyServiceType($serviceCategoryId,$request);
+    }
+
+    public function updateHKCompanyServiceType($serviceCategoryId,$id,$request)
+    {
+        return $this->vendorRepo->updateHKCompanyServiceType($serviceCategoryId,$id,$request);
+    }
+
+    public function deleteHKCompanyServiceType($serviceCategoryId,$id,$request)
+    {
+        return $this->vendorRepo->deleteHKCompanyServiceType($serviceCategoryId,$id,$request);
+    }
 }

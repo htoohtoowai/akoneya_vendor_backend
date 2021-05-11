@@ -19,6 +19,9 @@ class VendorRepository extends BaseRepository
         $this->vendorUsrModel = $vendorUsrModel;
         $this->vendorAvbSrvModel = $vendorAvbSrvModel;
         $this->vendorInformaitonModel = $vendorInformaitonModel;
+        $this->vendorMediaDirectory =  config('media.service.serviceTypes');
+        $this->isPackage =  config('enums.isPackage');
+
     }
 
     public function getServiceCategoryList($request)
@@ -78,11 +81,10 @@ class VendorRepository extends BaseRepository
     
         $vendorAvaliable=$this->vendorAvbSrvModel->where('vendor_id',$vendorUser->vendor_id)->where('service_category_id', $id)->first();
         if (!$vendorAvaliable) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
+            throw new NotFoundException(trans('message.avaServiceNotFound'));
         }
 
-        $serviceType = $this->serviceTypeByVendorId($id,$vendorUser);
-        return $serviceType;
+        return  $this->serviceTypeByVendorId($id,$vendorUser);
     }
 
     public function serviceTypeByVendorId($id,$vendorUser)
@@ -101,4 +103,78 @@ class VendorRepository extends BaseRepository
     {
         return $this->srvTypModel->where('id', $serviceTypeId)->where('service_category_id', $serviceCategoryId)->first();
     }
+
+    public function createHKCompanyServiceType($serviceCategoryId,$request)
+    {
+        
+        $this->getSubServiceCategoryId($request->subServiceCategoryId);
+
+        $mediaPath = fileUploadToAkoneyaMedia($request->image, $this->vendorMediaDirectory);
+
+        return $this->srvTypModel->create(['service_category_id'=>$serviceCategoryId,
+                                            'service_name'=>$request->serviceName,
+                                            'service_description'=>$request->description,
+                                            'image'=>$mediaPath,
+                                            'sub_service_category_id'=>$request->subServiceCategoryId,
+                                            'service_details_description'=>$request->detailDescription,
+                                            'is_package'=> $this->isPackage
+                                            ]);
+    }
+
+    public function updateHKCompanyServiceType($serviceCategoryId,$id,$request)
+    {
+        $this->getSubServiceCategoryId($request->subServiceCategoryId);
+
+        $serviceType = $this->srvTypModel->where('id',$id)->where('service_category_id',$serviceCategoryId)->first();
+
+        if(!$serviceType){
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        if($request->image == null){
+            $mediaPath = $serviceType->image;
+        }
+        else{
+            deleteFileFromAkoneyaMedia($serviceType->image);
+            $mediaPath = fileUploadToAkoneyaMedia($request->image, $this->vendorMediaDirectory);
+        }
+
+        $serviceType->update(['service_category_id'=>$serviceCategoryId,
+                            'service_name'=>$request->serviceName,
+                            'service_description'=>$request->description,
+                            'image'=>$mediaPath,
+                            'sub_service_category_id'=>$request->subServiceCategoryId,
+                            'service_details_description'=>$request->detailDescription,
+                            ]);
+    }
+
+    public function deleteHKCompanyServiceType($serviceCategoryId,$id,$request)
+    {
+
+        $serviceType = $this->srvTypModel->where('id',$id)->where('service_category_id',$serviceCategoryId)->where('is_package',$this->isPackage)->first();
+
+        if(!$serviceType){
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $serviceType->delete();
+
+    }
+
+    public function getSubServiceCategoryId($id)
+    {
+
+        $subService = SubServiceCategory::where('id',$id)->first();
+
+        if(!$subService){
+            throw new NotFoundException(trans('message.subServiceNotFound'));
+        }
+
+    }
+
+
+
+    
+
+    
 }

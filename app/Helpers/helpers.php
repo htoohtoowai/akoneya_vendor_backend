@@ -4,7 +4,7 @@ use Illuminate\Support\Str;
 use Illuminate\Http\File;
 
 /**
- * Upload File To Akoneya Media
+ * Upload File(base64)To Akoneya Media
  */
 
 if (!function_exists('base64ImageUploadToAkoneyaMedia')) {
@@ -20,23 +20,24 @@ if (!function_exists('base64ImageUploadToAkoneyaMedia')) {
         return null;
     }
 }
+
 /**
  * Delete File From Akoneya Media
  */
 if (!function_exists('deleteFileFromAkoneyaMedia')) {
     function deleteFileFromAkoneyaMedia($filePath)
     {
-        Storage::disk('akoneya')->delete($filePath);
+        Storage::delete($filePath);
     }
 }
 
 /*
- * Get Fiel URL from Akoneya Medai
+ * Get File URL from Akoneya Medai
  */
 if (!function_exists('getFileUrlFromAkoneyaMedia')) {
     function getFileUrlFromAkoneyaMedia($filePath)
     {
-        $fileUrl = Storage::disk("akoneya")->url($filePath);
+        $fileUrl = Storage::url($filePath);
         return $fileUrl;
     }
 }
@@ -56,6 +57,26 @@ if (!function_exists("strTo24hrFormat")) {
     function strTo24hrFormat($value)
     {
         return date("Y-m-d H:i:s", strtotime($value));
+    }
+}
+
+
+/**
+ * Upload File To Akoneya Media
+ */
+if (!function_exists('fileUploadToAkoneyaMedia')) {
+    function fileUploadToAkoneyaMedia($file, $directoryName)
+    {
+        $fileExtension = $file->getClientOriginalExtension();
+     
+        $fileName = time().Str::random(6) . "." . $fileExtension;
+     
+        $filePath = $directoryName."/".$fileName;
+
+        if (Storage::put($filePath, file_get_contents($file->getRealPath()))) {
+            return $filePath;
+        }
+        return null;
     }
 }
 
