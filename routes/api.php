@@ -25,6 +25,9 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('profile', 'API\Auth\LoginController@getProfile');
 
         Route::get('serviceCategory', 'API\VendorService\ServiceController@getServiceCategoryList');
+
+        Route::get('serviceCategory/{id}/subCategory', 'API\VendorService\ServiceController@getSubCategoryListByCategoryId');
+
         Route::get('serviceCategory/{id}/serviceType', 'API\VendorService\ServiceController@getServiceTypeList');
 
         Route::get('services/{serviceId}/prices', 'API\VendorService\PriceController@getAllServicePrice');
@@ -51,8 +54,15 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('services/{serviceId}/checkSetup', 'API\VendorService\ServiceController@checkSetup');
 
         Route::get('serviceCategory/{id}/houseKeepingServiceType', 'API\VendorService\ServiceController@getHKServiceTypeList');
-        Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
 
+
+        Route::get('services/{serviceId}/houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@getHKCompanyServiceTypeList');
+        
+        Route::post('services/{serviceId}/houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@createHKCompanyServiceType');
+        Route::post('services/{serviceId}/houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
+        Route::delete('services/{serviceId}/houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@deleteHKCompanyServiceType');
+
+        Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
         Route::get('services/{serviceId}/orders/{orderId}/doneHousekeepingOrder', 'API\HouseKeeping\OrderController@doneOrder');
 
     });

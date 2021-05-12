@@ -51,6 +51,9 @@ return [
     'alreadyExistServiceArea' => '该服务区已经存在。',
     'alreadyExistServiceType' => '此服务类型已经存在。',
     'passwordNotMatch'=>'！您输入的密码不匹配。',
+    'avaServiceNotFound' => '找不到可用的服务。',
+    'subServiceNotFound' => '找不到子服务类别。',
+
 
 
 
