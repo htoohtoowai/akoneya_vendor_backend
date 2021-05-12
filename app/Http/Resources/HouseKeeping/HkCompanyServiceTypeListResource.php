@@ -18,7 +18,9 @@ class HkCompanyServiceTypeListResource extends JsonResource
             'id' => $this->id,
             'name' => $this->service_name,
             'serviceDescription' => $this->service_description,
-            'subServiceCategory'=>(['id'=> $this->sub_service_category_id ,'name'=> $this->subServiceCategory->name ]) ?? null,
+            // 'subServiceCategory'=>(['id'=> $this->sub_service_category_id ,'name'=> $this->subServiceCategory->name ]) ?? null,
+            'subServiceCategory'=>$this->sub_service_category_id ?? null,
+
             'serviceDetailsDescription' => $this->service_details_description,
             'image' =>  getFileUrlFromAkoneyaMedia($this->image),
         ];
