@@ -49,6 +49,7 @@ return [
         'freelancer' => 1,
         'company' => 2,
     ],
+    'houseKeepingId' => 2,
     'isPackage'=>1,
     
 ];

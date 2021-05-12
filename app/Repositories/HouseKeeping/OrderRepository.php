@@ -33,7 +33,22 @@ class OrderRepository extends BaseRepository
 
     public function getHouseKeepingOrderStatusAndId($id)
     {
-        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
+        $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$id)->first();
+        if (!$getOrderDetail) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->first();
+        if (!$servicePriceDetail) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        $orderDetail = $this->model->where('id', $id)->first();
+        $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
+        $finalPrice = $qtyPrice - ($orderDetail->point * $this->pricePerPoint);
+        $orderDetail->total_price = $finalPrice;
+       
+        return ["result"=>$orderDetail];
+
     }
 
     public function doneOrder($serviceCategoryId, $orderId, $request)
@@ -77,8 +92,6 @@ class OrderRepository extends BaseRepository
             ]);
             return $finalPrice;
         }
-    }
-
-   
+    }   
 
 }

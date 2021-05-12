@@ -25,7 +25,7 @@ class OrderController extends Controller
     public function houseKeepingOrderDetail($id)
     {
         $data = $this->orderService->houseKeepingOrderDetail($id);
-        return $this->httpResponseUtility->successResponse(new HouseKeepingOrderResource($data));
+        return $this->httpResponseUtility->successResponse(new HouseKeepingOrderResource($data['result']));
     }
 
     public function doneOrder($serviceCategoryId, $orderId, Request $request)
