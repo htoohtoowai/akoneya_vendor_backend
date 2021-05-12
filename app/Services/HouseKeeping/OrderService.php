@@ -27,4 +27,9 @@ class OrderService
         return $this->orderRepo->doneOrder($serviceCategoryId, $orderId, $request);
     }
 
+    public function getHouseKeepingOrderList($filter, $request)
+    {
+        return $this->orderRepo->getHouseKeepingOrderListByServiceIdAndAuthId($filter, $request);
+    }
+
 }

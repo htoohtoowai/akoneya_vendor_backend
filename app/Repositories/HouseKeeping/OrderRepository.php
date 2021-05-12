@@ -9,11 +9,13 @@ use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\PointHistory;
+use App\Models\Vendors\VendorInformation;
+
 
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel)
+    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel,VendorInformation $vendorInformationModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -21,6 +23,7 @@ class OrderRepository extends BaseRepository
         $this->houseKeepingOrdDetailModel = $houseKeepingOrdDetailModel;
         $this->srvPriceModel = $srvPriceModel;
         $this->pointHistoryModel = $pointHistoryModel;
+        $this->vendorInformationModel = $vendorInformationModel;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
@@ -28,6 +31,8 @@ class OrderRepository extends BaseRepository
         $this->doneStatus = config('enums.orderStatus.done');
         $this->cancelStatus = config('enums.orderStatus.rejected');
         $this->pricePerPoint = config('point.airconservice.price_per_point');
+        $this->houseKeepingId = config('enums.houseKeepingId');
+        $this->isIndividual = config('enums.isIndividual');
 
     } 
 
@@ -94,4 +99,69 @@ class OrderRepository extends BaseRepository
         }
     }   
 
+    public function getHouseKeepingOrderListByServiceIdAndAuthId($filter, $request)
+    {
+        $userInfo = $this->getUserInfo($request->auth_user_id); 
+
+        $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->houseKeepingId);
+
+        foreach($areas as $area){
+            $zones[]  = $area->zone_id;
+            $township[] = $area->township_id;
+        }
+        
+        $vendorInformation = $this->vendorInformationModel->where('id',$userInfo->vendor_id)->first();
+        $nextId = $request->nextId;
+        if($vendorInformation->is_individual!=$this->isIndividual){
+            $getAll = Order::filter($filter)
+                        ->whereIn('zone_id',$zones)
+                        ->whereIn('township_id',$township)
+                        ->where('order_status',$this->pendingStatus)
+                        ->where('service_category_id',$this->houseKeepingId)
+                        ->where('vendor_id',$userInfo->vendor_id)
+                        ->filter($filter)->where(function ($query) use ($nextId) {
+                            if ($nextId != 0) {
+                                $query->where('id', '<=', $nextId);
+                            }
+                        })->orderBy('id', 'DESC')->limit(10 + 1)->get();
+        }else
+        {
+            $getAll = Order::filter($filter)
+                            ->join('order_vendors', 'orders.id', '=', 'order_vendors.order_id')
+                            ->whereIn('zone_id',$zones)
+                            ->whereIn('township_id',$township)
+                            ->where('order_status',$this->pendingStatus)
+                            ->where('orders.service_category_id',$this->houseKeepingId)
+                            ->where('order_vendors.vendor_id', $userInfo->vendor_id)
+                            ->filter($filter)->where(function ($query) use ($nextId) {
+                                if ($nextId != 0) {
+                                    $query->where('id', '<=', $nextId);
+                                }
+                            })->orderBy('orders.id', 'DESC')->limit(10 + 1)->get();
+            
+                $this->estimatePrice($getAll,$userInfo->vendor_id); 
+        }
+
+        $totalCount = $getAll->count();
+        if ($totalCount > 10) {
+            $this->nextId = $getAll[10]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ["result"=>$getAll,"nextId"=>$this->nextId];
+
+    }
+
+    public  function estimatePrice($orders,$vendorId)
+    {
+        foreach($orders as $order){
+            $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$order->order_id)->first();
+            $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->where('vendor_id', $vendorId)->first();
+            $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
+            $order->total_price = $qtyPrice - ($order->point * $this->pricePerPoint);           
+        }
+       
+    }
 }
