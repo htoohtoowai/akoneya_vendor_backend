@@ -19,22 +19,18 @@ class OrderController extends Controller
         $this->badRequestStatusCode = config('http_status.badRequest');
         $this->successMsg = config('message.successMsg');
         $this->httpResponseUtility = $httpResponseUtility;
-
     }
 
-    public function houseKeepingOrderDetail($id,Request $request)
+    public function houseKeepingOrderDetail($id, Request $request)
     {
-        $data = $this->orderService->houseKeepingorderDetail($id,$request->auth_user_id);
+        $data = $this->orderService->houseKeepingorderDetail($id, $request->auth_user_id);
         return $this->httpResponseUtility->successResponse(new HouseKeepingOrderResource($data['result']));
     }
 
     public function doneOrder($serviceCategoryId, $orderId, Request $request)
     {
-
         $this->orderService->doneOrder($serviceCategoryId, $orderId, $request);
 
         return $this->httpResponseUtility->successResponse();
     }
-
-
 }

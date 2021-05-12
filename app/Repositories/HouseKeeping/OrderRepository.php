@@ -45,7 +45,7 @@ class OrderRepository extends BaseRepository
 
         if ((boolean)$order->is_individual) {
             $servicePrice = $order->getServicePrice($order->service_category_id, $order->houseKeepingServiceOrderDetails->service_type_id, $authUserId);
-            $order->total_price = ($servicePrice*$order->houseKeepingServiceOrderDetails->duration)- ($order->houseKeepingServiceOrderDetails->point* $this->pricePerPoint);
+            $order->total_price = ($servicePrice*$order->houseKeepingServiceOrderDetails->duration)- ($order->point* $this->pricePerPoint);
         }
         
         return ["result"=>$order];
