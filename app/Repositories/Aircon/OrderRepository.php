@@ -86,11 +86,10 @@ class OrderRepository extends BaseRepository
                                 $query->where('id', '<=', $nextId);
                             }
                         })->orderBy('id', 'DESC')->limit(10 + 1)->get();
-        // dd($userInfo->vendor_id);
-        if($serviceCategoryId == $this->houseKeepingId){
+        
+        if($serviceCategoryId == $this->houseKeepingId ){
             $this->estimatePrice($getAll,$userInfo->vendor_id); 
         }
-        // dd($userInfo->vendor_id);
 
         $totalCount = $getAll->count();
         if ($totalCount > 10) {
