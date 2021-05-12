@@ -24,15 +24,14 @@ class OrderController extends Controller
         $this->dateFilter = $dateFilter;
     }
 
-    public function houseKeepingOrderDetail($id)
+    public function houseKeepingOrderDetail($id, Request $request)
     {
-        $data = $this->orderService->houseKeepingOrderDetail($id);
+        $data = $this->orderService->houseKeepingorderDetail($id, $request->auth_user_id);
         return $this->httpResponseUtility->successResponse(new HouseKeepingOrderResource($data['result']));
     }
 
     public function doneOrder($serviceCategoryId, $orderId, Request $request)
     {
-
         $this->orderService->doneOrder($serviceCategoryId, $orderId, $request);
 
         return $this->httpResponseUtility->successResponse();

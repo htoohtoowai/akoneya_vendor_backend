@@ -9,5 +9,4 @@ class OrderVendor extends Model
     protected $table = "order_vendors";
     protected $guarded = [];
     public $timestamps = false;
-
 }
