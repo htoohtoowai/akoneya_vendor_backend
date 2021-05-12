@@ -22,9 +22,9 @@ class OrderController extends Controller
 
     }
 
-    public function houseKeepingOrderDetail($id)
+    public function houseKeepingOrderDetail($id,Request $request)
     {
-        $data = $this->orderService->houseKeepingOrderDetail($id);
+        $data = $this->orderService->houseKeepingorderDetail($id,$request->auth_user_id);
         return $this->httpResponseUtility->successResponse(new HouseKeepingOrderResource($data['result']));
     }
 
