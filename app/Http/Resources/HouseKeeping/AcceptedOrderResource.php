@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Resources\HouseKeeping;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\TownshipListResource;
+
+
+class AcceptedOrderResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return array
+     */
+    public function toArray($request)
+    {
+        return [
+            'id' => $this->id,
+            'orderCode' => $this->order_code,
+            'customerName' => $this->customer->name,
+            'desireDate' => $this->desire_date,
+            'desireTime' => $this->desire_time,
+            'desireTimeTo' => $this->desire_time_to,
+            'phone' => $this->phone,
+            'address' => $this->address,
+            'serviceName' => $this->houseKeepingServiceOrderDetails->serviceType->service_name,
+            'duration' => $this->houseKeepingServiceOrderDetails->duration,
+            'eta' => optional($this->transaction)->eta,
+            'point' => $this->point,
+            'pricePerPoint' => config('point.houseKeepingService.price_per_point'),
+            'orderStatus' => $this->order_status,
+            'totalPrice' => $this->total_price,
+            'zone' => config('zones.zoneSelections.'.$this->zone_id),
+            'township' => new TownshipListResource($this->township),
+            
+            
+        ];
+    }
+}

@@ -25,7 +25,6 @@ class PriceUpdateRequest extends BaseRequest
     public function rules()
     {
         return [
-            'serviceCategoryId' => 'required',
             'serviceTypeId' => 'required',
             'price' => 'required',
         ];

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\VendorService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Resources\VendorServices\ServiceCategoryAvaliableResource;
+use App\Http\Resources\VendorServices\HouseKeepingServiceTypeResource;
 use App\Http\Resources\VendorServices\ServiceTypeResource;
 use App\Services\VendorServices\VendorService;
 use App\Http\Utilities\HttpResponseUtility;
@@ -40,5 +41,11 @@ class ServiceController extends Controller
        }
        return $this->httpResponseUtility->successResponse(["hasSetup" => false]);
 
+    }
+    public function getHKServiceTypeList($id,Request $request)
+    {
+        $vendorServiceType = $this->vendorService->getHKServiceTypeList($id,$request);
+        $data = HouseKeepingServiceTypeResource::collection($vendorServiceType);
+        return $this->httpResponseUtility->successResponse($data);
     }
 }

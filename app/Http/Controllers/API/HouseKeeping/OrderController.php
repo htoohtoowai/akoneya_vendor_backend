@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Http\Controllers\API\HouseKeeping;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Http\Requests\VendorServices\ChangeOrderStatusRequest;
+
+use App\Http\Utilities\HttpResponseUtility;
+use App\Services\HouseKeeping\OrderService;
+use App\Http\Resources\HouseKeeping\HouseKeepingOrderResource;
+
+class OrderController extends Controller
+{
+    public function __construct(OrderService $orderService, HttpResponseUtility $httpResponseUtility)
+    {
+        $this->orderService = $orderService;
+        $this->successStatusCode = config('http_status.success');
+        $this->badRequestStatusCode = config('http_status.badRequest');
+        $this->successMsg = config('message.successMsg');
+        $this->httpResponseUtility = $httpResponseUtility;
+
+    }
+
+    public function houseKeepingOrderDetail($id)
+    {
+        $data = $this->orderService->houseKeepingOrderDetail($id);
+        return $this->httpResponseUtility->successResponse(new HouseKeepingOrderResource($data['result']));
+    }
+
+    public function doneOrder($serviceCategoryId, $orderId, Request $request)
+    {
+
+        $this->orderService->doneOrder($serviceCategoryId, $orderId, $request);
+
+        return $this->httpResponseUtility->successResponse();
+    }
+
+
+}

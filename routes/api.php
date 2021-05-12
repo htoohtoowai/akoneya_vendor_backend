@@ -26,15 +26,16 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::get('serviceCategory', 'API\VendorService\ServiceController@getServiceCategoryList');
         Route::get('serviceCategory/{id}/serviceType', 'API\VendorService\ServiceController@getServiceTypeList');
-        Route::get('serviceCategory/{id}/prices', 'API\VendorService\PriceController@getAllServicePrice');
-        Route::post('prices','API\VendorService\PriceController@create');
-        Route::post('prices/{id}','API\VendorService\PriceController@update');
-        Route::delete('prices/{id}', 'API\VendorService\PriceController@delete');
+
+        Route::get('services/{serviceId}/prices', 'API\VendorService\PriceController@getAllServicePrice');
+        Route::post('services/{serviceId}/prices','API\VendorService\PriceController@create');
+        Route::put('services/{serviceId}/prices/{id}','API\VendorService\PriceController@update');
+        Route::delete('services/{serviceId}/prices/{id}', 'API\VendorService\PriceController@delete');
         
-        Route::get('areas', 'API\VendorService\AreaController@areaLists');
-        Route::post('areas', 'API\VendorService\AreaController@addArea');
-        Route::put('areas/{id}', 'API\VendorService\AreaController@updateArea');
-        Route::delete('areas/{id}', 'API\VendorService\AreaController@deleteArea');
+        Route::get('services/{serviceId}/areas', 'API\VendorService\AreaController@areaLists');
+        Route::post('services/{serviceId}/areas', 'API\VendorService\AreaController@addArea');
+        Route::put('services/{serviceId}/areas/{id}', 'API\VendorService\AreaController@updateArea');
+        Route::delete('services/{serviceId}/areas/{id}', 'API\VendorService\AreaController@deleteArea');
         Route::get('services/{serviceId}/areas', 'API\VendorService\AreaController@areaListByServiceId');
 
         Route::get('orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
@@ -45,8 +46,14 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('services/{serviceId}/orders/{orderId}/doneOrder', 'API\AirCon\OrderController@doneOrder');
         Route::get('services/{serviceId}/orders/{orderId}/cancelOrder', 'API\AirCon\OrderController@cancelOrder');
         Route::get('services/{serviceId}/acceptedOrders', 'API\AirCon\AcceptedOrderController@getOrderListsByServiceCategoryId');
-        Route::get('services/{serviceId}/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@orderDetail');
+        Route::get('airConServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@airConServiceOrderDetail');
+        Route::get('/housekeepingServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@housekeepingServiceOrderDetail');
         Route::get('services/{serviceId}/checkSetup', 'API\VendorService\ServiceController@checkSetup');
+
+        Route::get('serviceCategory/{id}/houseKeepingServiceType', 'API\VendorService\ServiceController@getHKServiceTypeList');
+        Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
+
+        Route::get('services/{serviceId}/orders/{orderId}/doneHousekeepingOrder', 'API\HouseKeeping\OrderController@doneOrder');
 
     });
 });

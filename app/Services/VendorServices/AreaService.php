@@ -23,25 +23,38 @@ class AreaService
         return  $this->areaRepo->addArea($request);
     }
 
-    public function updateArea($request, $id)
+    public function updateArea($request,$serviceId,$id)
     {   
-        $this->checkUpdateValidation($request);
 
-        return  $this->areaRepo->updateArea($request, $id);
+        $serviceCategory = $this->areaRepo->getServiceCategoryById($serviceId);
+    
+        if (!$serviceCategory) {
+            throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+        }
+
+        $userInfo = $this->areaRepo->getUserInfo($request->auth_user_id); 
+
+        $area = $this->areaRepo->checkAreaDuplication($serviceId,$userInfo->vendor_id,$request->zoneId, $request->townshipId);
+        
+        if($area){
+            throw new BadRequestException(trans('message.alreadyExistServiceArea'));
+        }
+        return  $this->areaRepo->updateArea($request,$serviceId,$id);
     }
 
-    public function deleteArea($id)
-    {
-        return  $this->areaRepo->deleteArea($id);
-
+    public function deleteArea($serviceId,$id)
+    {   
+        $this->checkServiceCategory($serviceId);
+        return  $this->areaRepo->deleteArea($serviceId,$id);
     }
 
     public function checkCreateValidation($request)
     {
-        $serviceCategory = $this->areaRepo->getServiceCategoryById($request->serviceCategoryId);
+        $serviceCategory = $this->areaRepo->getServiceCategoryById($request->serviceId);
+
         $userInfo = $this->areaRepo->getUserInfo($request->auth_user_id); 
 
-        $area = $this->areaRepo->checkAreaDuplication($request->serviceCategoryId,$userInfo->vendor_id,$request->zoneId, $request->townshipId);
+        $area = $this->areaRepo->checkAreaDuplication($request->serviceId,$userInfo->vendor_id,$request->zoneId, $request->townshipId);
         
         if($area){
             throw new BadRequestException(trans('message.alreadyExistServiceArea'));
@@ -52,25 +65,16 @@ class AreaService
         
     }
 
-    public function checkUpdateValidation($request)
+    public function checkServiceCategory($serviceId)
     {
-        $serviceCategory = $this->areaRepo->getServiceCategoryById($request->serviceCategoryId);
-        $userInfo = $this->areaRepo->getUserInfo($request->auth_user_id); 
+        $serviceCategory = $this->areaRepo->getServiceCategoryById($serviceId);
 
-        $area = $this->areaRepo->checkAreaDuplication($request->serviceCategoryId,$userInfo->vendor_id,$request->zoneId, $request->townshipId);
-        
-        if(!$area){
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
         
     }
 
-    public function checkTownshipByZoneId($request)
-    {
-        
-    }
+  
 
 }

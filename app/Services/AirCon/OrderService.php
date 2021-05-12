@@ -13,6 +13,7 @@ class OrderService
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
         $this->customerModel = $customerModel;
+        $this->houseKeepingId = config('enums.houseKeepingId');
     }
 
     public function getOrderLists($filter, $request, $serviceCategoryId)
@@ -32,19 +33,38 @@ class OrderService
     public function orderConfirm($request)
     {
         $this->checkValidation($request);
-        return $this->orderRepo->orderConfirm($request);
+        $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
+        return $this->orderRepo->orderConfirm($request,$serviceCategory->id);
     }
 
     public function checkValidation($request)
     {
         $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
-        $orderId = $this->orderRepo->getById($request->orderId);
+        $order = $this->orderRepo->getById($request->orderId);
 
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
-        if (!$orderId) {
+        if (!$order) {
             throw new NotFoundException(trans('message.orderIdNotFound'));
+        }
+
+        if ($request->serviceCategoryId == $this->houseKeepingId && !$order->is_individual) {
+            $validator = validator(request()->all(), [
+                'arrivalTime' => 'required'
+            ]);
+
+            if ($validator->fails()) {
+                throw new NotFoundException(config('message.arrivalTimeRequired'));
+            }
+        } else {
+            $validator = validator(request()->all(), [
+                'estDuration' => 'required'
+            ]);
+
+            if ($validator->fails()) {
+                throw new NotFoundException(config('message.estDurationRequired'));
+            }
         }
     }
 
