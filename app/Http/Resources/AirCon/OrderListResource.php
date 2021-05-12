@@ -16,7 +16,7 @@ class OrderListResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'customer' => $this->customer->name,
+            'customer' => optional($this->customer)->name,
             'zone' => [
                 'id'=>$this->zone_id, 
                 'name'=>config('zones.zoneSelections.'.$this->zone_id.'.name')

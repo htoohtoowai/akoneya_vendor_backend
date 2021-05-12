@@ -8,6 +8,7 @@ use App\Models\Township;
 use App\Models\Customer;
 use App\Models\Transaction;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
+use App\Models\Service\SubServiceCategory;
 
 class Order extends Model
 {
@@ -54,4 +55,8 @@ class Order extends Model
         return $this->hasOne(Transaction::class, 'reference_id', 'id');
     }
 
+    public function subServiceCategory()
+    {
+        return $this->belongsTo(SubServiceCategory::class, 'sub_service_category_id', 'id');
+    }
 }
