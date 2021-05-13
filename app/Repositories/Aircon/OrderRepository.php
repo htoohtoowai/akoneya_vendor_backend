@@ -65,7 +65,6 @@ class OrderRepository extends BaseRepository
 
         $userInfo = $this->getUserInfo($request->auth_user_id); 
 
-
         $avaService = $this->checkAvailableServiceWithAuthId($this->airconServiceId,$request->auth_user_id);
         
         if(!$avaService) {
@@ -78,10 +77,12 @@ class OrderRepository extends BaseRepository
             $zones[]  = $area->zone_id;
             $township[] = $area->township_id;
         }
+        $getOrderVendorInfo = $this->orderVendorModel->where('vendor_id',$userInfo->vendor_id)->where('service_category_id',$this->airconServiceId)->pluck('order_id');
 
         $nextId = $request->nextId;
 
         $getAll = Order::filter($filter)
+                        ->whereIn('id',$getOrderVendorInfo)
                         ->whereIn('zone_id',$zones)
                         ->whereIn('township_id',$township)
                         ->where('order_status',$this->pendingStatus)
