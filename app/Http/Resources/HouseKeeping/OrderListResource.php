@@ -15,7 +15,7 @@ class OrderListResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->order_id,
+            'id' => $this->id,
             'customer' => optional($this->customer)->name,
             'zone' => [
                 'id'=>$this->zone_id, 
