@@ -9,12 +9,13 @@ use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
 use App\Models\Aircon\AirconOrderDetail;
 use App\Models\PointHistory;
+use App\Models\OrderVendor;
 use Illuminate\Http\Request;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,AirconOrderDetail $airconOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel,HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel)
+    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,AirconOrderDetail $airconOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel,HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel,OrderVendor $orderVendorModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -23,6 +24,7 @@ class OrderRepository extends BaseRepository
         $this->srvPriceModel = $srvPriceModel;
         $this->pointHistoryModel = $pointHistoryModel;
         $this->houseKeepingOrdDetailModel = $houseKeepingOrdDetailModel;
+        $this->orderVendorModel = $orderVendorModel;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
@@ -124,7 +126,7 @@ class OrderRepository extends BaseRepository
 
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
 
-        $vendorOrder = $this->model->where('id', $request->orderId)->first();
+        $vendorOrder = $this->model->where('id', $request->orderId)->where('order_status',$this->pendingStatus)->first();
 
         $transOrder =  $this->transactionModel->where('reference_id', $request->orderId)->first();
         if ($transOrder) {
@@ -134,10 +136,24 @@ class OrderRepository extends BaseRepository
         $this->orderPointConfirm($request->orderId, $vendorUser->vendor_id);
 
         if($serviceCategoryID ==1){
-            $validated = $request->validate([
-                'manPower' => 'required',
-                'arrivalTime' => 'required',
-            ]);
+
+            $vendorOrderValidate = $this->model
+                            ->where('id', $request->orderId)
+                            ->where('order_status',$this->pendingStatus)
+                            ->where('vendor_id',0)->first();
+            // dd( $vendorOrderValidate);
+
+            $vendorOrderAvaliable =  $this->orderVendorModel->where('order_id',$request->orderId)->where('vendor_id',$vendorUser->vendor_id)->first();
+
+            $vendorOrderExist =  $this->orderVendorModel->where('order_id',$request->orderId)->first();
+            if(!$vendorOrderValidate && !$vendorOrderValidate &&  !$vendorOrderExist || ($vendorOrderValidate && !$vendorOrderAvaliable && $vendorOrderExist)){
+                throw new NotFoundException(trans('message.orderIdNotFound'));
+            }
+
+            // $validated = $request->validate([
+            //     'manPower' => 'required',
+            //     'arrivalTime' => 'required',
+            // ]);
         
             $transaction = $this->transactionModel->create([
                 'reference_id' => $request->orderId,
@@ -148,26 +164,31 @@ class OrderRepository extends BaseRepository
                 'vehicle' => $request->vehicle,
                 'man_power' => $request->manPower,
                 'eta' => $request->arrivalTime,
+                'status' => 1,
                 'desire_time' => $request->estDuration,
                 'price' => $vendorOrder->total_price,
             ]);                                             
         }
        
         if($serviceCategoryID == $this->houseKeepingId){
-
             $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$request->orderId)->first();
             if (!$getOrderDetail) {
                 throw new NotFoundException(trans('message.notFoundMsg'));
             }
-          
-            $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->where('vendor_id', $vendorUser->vendor_id)->first();
+            
+            $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->where('vendor_id', $vendorUser->vendor_id)->first();            
             if (!$servicePriceDetail) {
                 throw new NotFoundException(trans('message.notFoundMsg'));
             }
-            if (!$vendorOrder->is_individual){
-            
-                $finalPrice = $servicePriceDetail->price - ($vendorOrder->point * $this->pricePerPoint);
-                $vendorOrder->update(['total_price'=> $finalPrice]);
+
+            if(!$vendorOrder->is_individual){
+                $vendorOrderValidate = $this->model->where('id', $request->orderId)
+                                ->where('order_status',$this->pendingStatus)
+                                ->where('vendor_id', $vendorUser->vendor_id)->first();
+                if(!$vendorOrderValidate){
+                    throw new NotFoundException(trans('message.orderIdNotFound'));
+                }
+                    
                 $transaction = $this->transactionModel->create([
                     'reference_id' => $request->orderId,
                     'service_id' =>  $request->serviceCategoryId,
@@ -176,13 +197,22 @@ class OrderRepository extends BaseRepository
                     'vendor_user_id' => $request->auth_user_id,
                     'eta' => $request->arrivalTime,
                     'status' => 1,
-                    'price' => $finalPrice,
+                    'price' => $getOrderDetail->total_price,
                 ]); 
             } else {
+                $vendorOrderValidate = $this->model->join('order_vendors', 'orders.id', '=', 'order_vendors.order_id')
+                            ->where('id', $request->orderId)
+                            ->where('order_status',$this->pendingStatus)
+                            ->orWhere('order_vendors.order_id', $vendorUser->vendor_id)->first();
+
+                if(!$vendorOrderValidate){
+                    throw new NotFoundException(trans('message.orderIdNotFound'));
+                }
 
                 $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
                 $final_price = $qtyPrice - ($vendorOrder->point * $this->pricePerPoint);
                 $vendorOrder->update(['total_price'=> $final_price]);
+                $getOrderDetail->update(['total_price'=> $finalPrice]);
                 $transaction = $this->transactionModel->create([
                     'reference_id' => $request->orderId,
                     'service_id' =>  $request->serviceCategoryId,
