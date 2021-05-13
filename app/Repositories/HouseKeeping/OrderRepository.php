@@ -40,22 +40,24 @@ class OrderRepository extends BaseRepository
   
     public function orderInfoById($id, $authUserId)
     {
+        $vendorUser = $this->vendorUsrModel->where('id', $authUserId)->first();
         $order = $this->getById($id);
       
         if ((boolean)$order->is_individual) {
-            return OrderVendor::where('order_id', $order->id)->where('vendor_id', $authUserId)->first();
+            return OrderVendor::where('order_id', $order->id)->where('vendor_id', $vendorUser->vendor_id)->first();
         } else {
           
-            return $this->model->where('id', $id)->where('vendor_id', $authUserId)->first();
+            return $this->model->where('id', $id)->where('vendor_id', $vendorUser->vendor_id)->first();
         }
     }
 
     public function getHouseKeepingOrderStatusAndId($id, $authUserId)
     {
         $order = $this->getById($id);
+        $vendorUser = $this->vendorUsrModel->where('id', $authUserId)->first();
 
         if ((boolean)$order->is_individual) {
-            $servicePrice = $order->getServicePrice($order->service_category_id, $order->houseKeepingServiceOrderDetails->service_type_id, $authUserId);
+            $servicePrice = $order->getServicePrice($order->service_category_id, $order->houseKeepingServiceOrderDetails->service_type_id, $vendorUser->vendor_id);
             $order->total_price = ($servicePrice*$order->houseKeepingServiceOrderDetails->duration)- ($order->point* $this->pricePerPoint);
         }
         

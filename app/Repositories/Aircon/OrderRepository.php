@@ -41,7 +41,8 @@ class OrderRepository extends BaseRepository
     public function orderInfoById($id, $authUserId)
     {
         $order = $this->getById($id);
-        return OrderVendor::where('order_id', $order->id)->where('vendor_id', $authUserId)->first();
+        $userInfo = $this->getUserInfo($authUserId); 
+        return OrderVendor::where('order_id', $order->id)->where('vendor_id', $userInfo->vendor_id)->first();
        
     }
 
