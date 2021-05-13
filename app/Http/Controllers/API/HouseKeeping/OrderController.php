@@ -9,7 +9,7 @@ use App\Http\Utilities\HttpResponseUtility;
 use App\Services\HouseKeeping\OrderService;
 use App\Http\Resources\HouseKeeping\HouseKeepingOrderResource;
 use App\Filters\HouseKeeping\DateFilter;
-use App\Http\Resources\AirCon\OrderListResourceCollection;
+use App\Http\Resources\HouseKeeping\OrderListResourceCollection;
 
 class OrderController extends Controller
 {
@@ -37,9 +37,8 @@ class OrderController extends Controller
     }
 
     public function getHouseKeepingOrderList(Request $request)
-    {
+    {  
         $orders = $this->orderService->getHouseKeepingOrderList($this->dateFilter, $request);
-
         return $this->httpResponseUtility->successResponse(new OrderListResourceCollection($orders['result'],$orders['nextId']));
     }
 

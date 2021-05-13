@@ -11,6 +11,7 @@ use App\Models\Transaction;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\PointHistory;
 use App\Models\Vendors\VendorInformation;
+use App\Models\Service\ServicePrice;
 
 
 class OrderRepository extends BaseRepository
@@ -23,6 +24,7 @@ class OrderRepository extends BaseRepository
         $this->houseKeepingOrdDetailModel = $houseKeepingOrdDetailModel;
         $this->pointHistoryModel = $pointHistoryModel;
         $this->vendorInformationModel = $vendorInformationModel;
+        $this->srvPriceModel = $srvPriceModel;
         $this->perPage = config('enums.perPage');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');

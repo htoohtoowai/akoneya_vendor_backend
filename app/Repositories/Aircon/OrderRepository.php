@@ -201,7 +201,7 @@ class OrderRepository extends BaseRepository
                 ]); 
             } else {
                 $vendorOrderValidate = $this->model->join('order_vendors', 'orders.id', '=', 'order_vendors.order_id')
-                            ->where('id', $request->orderId)
+                            ->where('orders.id', $request->orderId)
                             ->where('order_status',$this->pendingStatus)
                             ->orWhere('order_vendors.order_id', $vendorUser->vendor_id)->first();
 
@@ -212,7 +212,7 @@ class OrderRepository extends BaseRepository
                 $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
                 $final_price = $qtyPrice - ($vendorOrder->point * $this->pricePerPoint);
                 $vendorOrder->update(['total_price'=> $final_price]);
-                $getOrderDetail->update(['total_price'=> $finalPrice]);
+                $getOrderDetail->update(['total_price'=> $final_price]);
                 $transaction = $this->transactionModel->create([
                     'reference_id' => $request->orderId,
                     'service_id' =>  $request->serviceCategoryId,
