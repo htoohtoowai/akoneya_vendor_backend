@@ -12,6 +12,7 @@ use App\Models\PointHistory;
 use App\Models\OrderVendor;
 use Illuminate\Http\Request;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
+use App\Exceptions\BadRequestException;
 
 class OrderRepository extends BaseRepository
 {
@@ -33,6 +34,7 @@ class OrderRepository extends BaseRepository
         $this->cancelStatus = config('enums.orderStatus.rejected');
         $this->pricePerPoint = config('point.airconservice.price_per_point');
         $this->houseKeepingId = config('enums.houseKeepingId');
+        $this->airconServiceId = config('enums.serviceCategory.aircon');
 
     } 
 
@@ -56,6 +58,50 @@ class OrderRepository extends BaseRepository
         ]);
 
         return $this->getById($id);
+    }
+
+    public function getAirconOrderListByAuthId($filter, $request)
+    {  
+
+        $userInfo = $this->getUserInfo($request->auth_user_id); 
+
+
+        $avaService = $this->checkAvailableServiceWithAuthId($this->airconServiceId,$request->auth_user_id);
+        
+        if(!$avaService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+        $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->airconServiceId);
+
+        foreach($areas as $area){
+            $zones[]  = $area->zone_id;
+            $township[] = $area->township_id;
+        }
+
+        $nextId = $request->nextId;
+
+        $getAll = Order::filter($filter)
+                        ->whereIn('zone_id',$zones)
+                        ->whereIn('township_id',$township)
+                        ->where('order_status',$this->pendingStatus)
+                        ->where('service_category_id',$this->airconServiceId)
+                        ->filter($filter)->where(function ($query) use ($nextId) {
+                            if ($nextId != 0) {
+                                $query->where('id', '<=', $nextId);
+                            }
+                        })->orderBy('id', 'DESC')->limit(10 + 1)->get();
+
+        $totalCount = $getAll->count();
+        if ($totalCount > 10) {
+            $this->nextId = $getAll[10]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ["result"=>$getAll,"nextId"=>$this->nextId];
+
     }
 
     public function getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId)
