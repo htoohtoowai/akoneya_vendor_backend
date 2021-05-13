@@ -60,7 +60,7 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('houseKeepingCompanyServiceCategory', 'API\HouseKeeping\CompanyServiceCategoryController@getHkCompanyServicesCategory');
         Route::get('houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@getHKCompanyServiceTypeList');
         Route::post('houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@createHKCompanyServiceType');
-        Route::post('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
+        Route::put('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
         Route::delete('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@deleteHKCompanyServiceType');
 
         Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
