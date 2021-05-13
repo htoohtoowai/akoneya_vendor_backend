@@ -134,7 +134,7 @@ class VendorRepository extends BaseRepository
         }
 
 
-        return $this->getSubServiceCategoryId($request->subServiceCategoryId);
+        $this->getSubServiceCategoryId($request->subServiceCategoryId);
 
 
         $serviceType = $this->srvTypModel->create(['service_category_id'=> $this->hkServiceCategory,
