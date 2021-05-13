@@ -16,6 +16,11 @@ class OrderService
         $this->houseKeepingId = config('enums.houseKeepingId');
     }
 
+    public function getAirConOrderLists($filter, $request)
+    {
+        return $this->orderRepo->getAirconOrderListByAuthId($filter, $request);
+    }
+
     public function getOrderLists($filter, $request, $serviceCategoryId)
     {
         return $this->orderRepo->getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId);
