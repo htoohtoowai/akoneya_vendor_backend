@@ -8,6 +8,8 @@ use App\Models\Township;
 use App\Models\Customer;
 use App\Models\Transaction;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
+use App\Models\Service\SubServiceCategory;
+use App\Models\Service\ServicePrice;
 
 class Order extends Model
 {
@@ -54,4 +56,13 @@ class Order extends Model
         return $this->hasOne(Transaction::class, 'reference_id', 'id');
     }
 
+    public function subServiceCategory()
+    {
+        return $this->belongsTo(SubServiceCategory::class, 'sub_service_category_id', 'id');
+    }
+
+    public function getServicePrice($serviceCategoryId, $serviceTypeId, $vendorId)
+    {
+        return ServicePrice::where('service_category_id', $serviceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId)->pluck('price')->first();
+    }
 }

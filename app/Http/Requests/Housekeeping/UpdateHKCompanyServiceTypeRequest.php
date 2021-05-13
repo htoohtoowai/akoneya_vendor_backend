@@ -26,6 +26,7 @@ class UpdateHKCompanyServiceTypeRequest extends BaseRequest
         return [
             'serviceName' => 'required',
             'description' => 'required',
+            'price' => 'required',
             'subServiceCategoryId' => 'required',
             'detailDescription' => 'required'
         ];

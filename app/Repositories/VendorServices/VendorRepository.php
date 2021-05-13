@@ -5,10 +5,12 @@ use App\Models\Service\ServiceCategory;
 use App\Models\Service\SubServiceCategory;
 
 use App\Models\Service\ServiceType;
+use App\Models\Service\ServicePrice;
 use App\User;
 use App\Models\Vendors\VendorAvaliableService;
 use App\Models\Vendors\VendorInformation;
 use App\Exceptions\NotFoundException;
+use App\Exceptions\BadRequestException;
 
 class VendorRepository extends BaseRepository
 {
@@ -21,6 +23,7 @@ class VendorRepository extends BaseRepository
         $this->vendorInformaitonModel = $vendorInformaitonModel;
         $this->vendorMediaDirectory =  config('media.service.serviceTypes');
         $this->isPackage =  config('enums.isPackage');
+        $this->hkServiceCategory =  config('enums.serviceCategory.housekeeping');
 
     }
 
@@ -39,8 +42,7 @@ class VendorRepository extends BaseRepository
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-        return SubServiceCategory::where('service_category_id',$id)->orderBy('id', 'DESC')->get();
-        
+        return SubServiceCategory::where('service_category_id',$id)->orderBy('id', 'DESC')->get();    
     }
 
     public function getServiceTypeList($id,$request)
@@ -99,65 +101,106 @@ class VendorRepository extends BaseRepository
    
     }
 
+    public function getHKCompanyServiceTypeList($request)
+    {
+        $avaService = $this->checkAvailableServiceWithAuthId($this->hkServiceCategory,$request->auth_user_id);
+        
+        $individual = $this->isIndividual($avaService->vendor_id);
+
+        if(!$avaService || $individual) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+        $getServiceTypeIds = ServicePrice::where('service_category_id',$this->hkServiceCategory)->where('vendor_id',$avaService->vendor_id)->pluck('service_type_id');
+
+        return $this->srvTypModel->whereIn('id',$getServiceTypeIds)->where('service_category_id', $this->hkServiceCategory)->Where('is_package', $this->isPackage)->orderBy('id', 'DESC')->get();
+    }
+
+
     public function getServiceTypeByServiceCategoryId($serviceCategoryId,$serviceTypeId)
     {
         return $this->srvTypModel->where('id', $serviceTypeId)->where('service_category_id', $serviceCategoryId)->first();
     }
 
-    public function createHKCompanyServiceType($serviceCategoryId,$request)
+    public function createHKCompanyServiceType($request)
     {
+        $avaService = $this->checkAvailableServiceWithAuthId($this->hkServiceCategory,$request->auth_user_id);
         
-        $this->getSubServiceCategoryId($request->subServiceCategoryId);
+        $individual = $this->isIndividual($avaService->vendor_id);
 
-        $mediaPath = fileUploadToAkoneyaMedia($request->image, $this->vendorMediaDirectory);
 
-        return $this->srvTypModel->create(['service_category_id'=>$serviceCategoryId,
+        if(!$avaService || $individual) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+
+        return $this->getSubServiceCategoryId($request->subServiceCategoryId);
+
+
+        $serviceType = $this->srvTypModel->create(['service_category_id'=> $this->hkServiceCategory,
                                             'service_name'=>$request->serviceName,
                                             'service_description'=>$request->description,
-                                            'image'=>$mediaPath,
                                             'sub_service_category_id'=>$request->subServiceCategoryId,
                                             'service_details_description'=>$request->detailDescription,
                                             'is_package'=> $this->isPackage
                                             ]);
+
+        ServicePrice::create(['service_category_id'=>$this->hkServiceCategory,
+                            'service_type_id'=>$serviceType->id,
+                            'vendor_id'=>$avaService->vendor_id,
+                            'price'=>$request->price]);
+
     }
 
-    public function updateHKCompanyServiceType($serviceCategoryId,$id,$request)
+    public function updateHKCompanyServiceType($serviceTypeId,$request)
     {
+        $avaService = $this->checkAvailableServiceWithAuthId($this->hkServiceCategory,$request->auth_user_id);
+        
+        $individual = $this->isIndividual($avaService->vendor_id);
+
+        if(!$avaService || $individual) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
         $this->getSubServiceCategoryId($request->subServiceCategoryId);
 
-        $serviceType = $this->srvTypModel->where('id',$id)->where('service_category_id',$serviceCategoryId)->first();
+        $serviceType = $this->srvTypModel->where('id',$serviceTypeId)->where('service_category_id',$this->hkServiceCategory)->first();
 
         if(!$serviceType){
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-        if($request->image == null){
-            $mediaPath = $serviceType->image;
-        }
-        else{
-            deleteFileFromAkoneyaMedia($serviceType->image);
-            $mediaPath = fileUploadToAkoneyaMedia($request->image, $this->vendorMediaDirectory);
-        }
-
-        $serviceType->update(['service_category_id'=>$serviceCategoryId,
+        $serviceType->update([
                             'service_name'=>$request->serviceName,
                             'service_description'=>$request->description,
-                            'image'=>$mediaPath,
                             'sub_service_category_id'=>$request->subServiceCategoryId,
                             'service_details_description'=>$request->detailDescription,
                             ]);
+
+        ServicePrice::where('service_type_id',$serviceTypeId)->update(['price'=>$request->price]);
+
+
     }
 
-    public function deleteHKCompanyServiceType($serviceCategoryId,$id,$request)
+    public function deleteHKCompanyServiceType($id,$request)
     {
+        $avaService = $this->checkAvailableServiceWithAuthId($this->hkServiceCategory,$request->auth_user_id);
+        
+        $individual = $this->isIndividual($avaService->vendor_id);
 
-        $serviceType = $this->srvTypModel->where('id',$id)->where('service_category_id',$serviceCategoryId)->where('is_package',$this->isPackage)->first();
+        if(!$avaService || $individual) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+
+        $serviceType = $this->srvTypModel->where('id',$id)->where('service_category_id',$this->hkServiceCategory)->where('is_package',$this->isPackage)->first();
 
         if(!$serviceType){
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
         $serviceType->delete();
+
+        ServicePrice::where('service_category_id',$this->hkServiceCategory)->where('vendor_id',$avaService->vendor_id)->where('service_type_id',$id)->delete();
 
     }
 
@@ -170,11 +213,6 @@ class VendorRepository extends BaseRepository
             throw new NotFoundException(trans('message.subServiceNotFound'));
         }
 
-    }
-
-
-
-    
-
-    
+    } 
+  
 }
