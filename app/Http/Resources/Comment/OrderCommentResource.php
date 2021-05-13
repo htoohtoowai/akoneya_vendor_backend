@@ -22,7 +22,7 @@ class OrderCommentResource extends JsonResource
             'vendor' => [
                 'id' => $this->vendor->id,
                 'name' => $this->vendor->name,
-                'profile' => $this->vendor->profile_image
+                'profile' => getFileUrlFromAkoneyaMedia($this->vendor->profile_image)
             ]
         ];
     }
