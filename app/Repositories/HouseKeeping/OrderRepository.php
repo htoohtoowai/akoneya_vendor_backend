@@ -134,6 +134,7 @@ class OrderRepository extends BaseRepository
         }else
         {
             $getAll = Order::filter($filter)
+                            ->select('orders.id','orders.customer_id','orders.zone_id','orders.township_id','orders.desire_date','orders.desire_time','orders.total_price','orders.point')
                             ->join('order_vendors', 'orders.id', '=', 'order_vendors.order_id')
                             ->whereIn('zone_id',$zones)
                             ->whereIn('township_id',$township)
@@ -164,7 +165,7 @@ class OrderRepository extends BaseRepository
     public  function estimatePrice($orders,$vendorId)
     {
         foreach($orders as $order){
-            $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$order->order_id)->first();
+            $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$order->id)->first();
             $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->where('vendor_id', $vendorId)->first();
             $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
             $order->total_price = $qtyPrice - ($order->point * $this->pricePerPoint);           
