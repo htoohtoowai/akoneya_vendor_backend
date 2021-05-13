@@ -54,4 +54,9 @@ class Order extends Model
         return $this->hasOne(Transaction::class, 'reference_id', 'id');
     }
 
+    public function orderComments()
+    {
+        return $this->hasMany(OrderComment::class, 'order_id');
+    }
+
 }

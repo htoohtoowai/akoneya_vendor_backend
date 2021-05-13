@@ -356,5 +356,10 @@ class OrderRepository extends BaseRepository
             ]);
         }
     }
+    public function getOrderByOrderIdCustomerIdStatus($id, $request , $orderStatus)
+    {   
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+        return $this->model->where('id', $id)->where('vendor_id', $vendorUser->vendor_id)->where('order_status',$orderStatus)->first();
+    }
 
 }

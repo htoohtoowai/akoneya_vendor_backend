@@ -65,7 +65,8 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
         Route::get('services/{serviceId}/orders/{orderId}/doneHousekeepingOrder', 'API\HouseKeeping\OrderController@doneOrder');
 
-        Route::post('orders/{id}/comment', 'API\Comment\CommentController@orderComment');
+        Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
+        Route::get('order/{id}/comments', 'API\Comment\CommentController@getCommentsByOrderId');
     });
 });
 

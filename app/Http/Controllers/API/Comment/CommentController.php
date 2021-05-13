@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\API\HouseKeeping;
+namespace App\Http\Controllers\API\Comment;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -8,6 +8,8 @@ use App\Http\Requests\VendorServices\ChangeOrderStatusRequest;
 
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Comment\CommentService;
+use App\Http\Requests\Comment\CommentCreateRequest;
+use App\Http\Resources\Comment\OrderCommentResource;
 
 class CommentController extends Controller
 {
@@ -21,11 +23,16 @@ class CommentController extends Controller
 
     }
 
-    public function orderComment()
+    public function getCommentsByOrderId(Request $request,$orderId)
     {
-        
+    	$data = $this->commentService->getCommentsByOrderId($request,$orderId);
+    	return $this->httpResponseUtility->successResponse(OrderCommentResource::collection($data));
     }
 
-
+    public function orderComment(CommentCreateRequest $request,$orderId)
+    {
+        $comment = $this->commentService->createComment($request,$orderId);
+        return $this->httpResponseUtility->createResponse(null, trans('message.commentCreateSuccessMsg'));
+    }
 
 }
