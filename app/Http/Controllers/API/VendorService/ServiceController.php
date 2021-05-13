@@ -48,9 +48,7 @@ class ServiceController extends Controller
     public function checkSetup($serviceCategoryId,Request $request)
     {
 
-        $vendorId = $this->getUserInfo($request->auth_user_id)->vendor_id;
-
-       $serviceAreaAndPrice = $this->vendorService->checkSetup($serviceCategoryId,$vendorId);
+       $serviceAreaAndPrice = $this->vendorService->checkSetup($serviceCategoryId,$request);
      
        if($serviceAreaAndPrice['serviceArea'] && $serviceAreaAndPrice['servicePrice'] ){
             return $this->httpResponseUtility->successResponse(["hasSetup" => true]);

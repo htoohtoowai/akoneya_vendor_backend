@@ -31,8 +31,11 @@ class VendorService
     {
         return $this->vendorRepo->getServiceTypeList($id,$request);
     }
-    public function checkSetup($serviceCategoryId,$vendorId)
+    public function checkSetup($serviceCategoryId,$request)
     {
+
+        $vendorId = $this->vendorRepo->getUserInfo($request->auth_user_id)->vendor_id;
+        
         $area = $this->areaRepo->checkAreaByServiceIdAndAuthId($vendorId, $serviceCategoryId);
         $price = $this->priceRepo->checkPriceByServiceIdAndAuthId($vendorId, $serviceCategoryId);
         return [
