@@ -18,10 +18,10 @@ class HkCompanyServiceTypeListResource extends JsonResource
             'id' => $this->id,
             'name' => $this->service_name,
             'serviceDescription' => $this->service_description,
-            'subServiceCategory'=>($this->sub_service_category_id !=0) ? ['id'=> $this->sub_service_category_id ,'name'=> $this->subServiceCategory->name ] : null,
+            'subServiceCategory'=>($this->sub_service_category_id !=0) ? ['id'=> $this->sub_service_category_id ,'name'=> $this->subServiceCategory->name , 'priceUnit'=>$this->subServiceCategory->price_unit] : null,
             'serviceDetailsDescription' => $this->service_details_description,
             'price' =>  $this->getPriceByServiceTypeId($this->id),
-            'priceUnit'=>$this->subServiceCategory->price_unit
+           
         ];
     }
 }
