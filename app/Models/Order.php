@@ -56,6 +56,11 @@ class Order extends Model
         return $this->hasOne(Transaction::class, 'reference_id', 'id');
     }
 
+    public function orderComments()
+    {
+        return $this->hasMany(OrderComment::class, 'order_id');
+    }
+
     public function subServiceCategory()
     {
         return $this->belongsTo(SubServiceCategory::class, 'sub_service_category_id', 'id');
