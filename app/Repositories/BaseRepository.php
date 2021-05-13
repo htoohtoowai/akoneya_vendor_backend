@@ -7,6 +7,8 @@ use App\User;
 use App\Models\Service\ServiceCategory;
 use App\Models\Service\ServiceArea;
 use App\Models\Customer;
+use App\Models\Vendors\VendorAvaliableService;
+use App\Models\Vendors\VendorInformation;
 
 abstract class BaseRepository
 {
@@ -125,6 +127,18 @@ abstract class BaseRepository
     public function getSerivceArealistByVendorIdAndServiceId($vendorId,$serviceId)
     {  
         return ServiceArea::where('vendor_id',$vendorId)->where('service_category_id',$serviceId)->get();
+    }
+
+    public function checkAvailableServiceWithAuthId($categoryId,$authId)
+    {   
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+
+        return VendorAvaliableService::where('service_category_id', $categoryId)->where('vendor_id',$vendorId)->first();
+    }
+
+    public function isIndividual($vendorId)
+    {   
+        return VendorInformation::where('id',$vendorId)->where('is_individual',1)->first();
     }
 
 

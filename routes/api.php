@@ -20,6 +20,7 @@ Route::get('zones', 'API\ZoneController@getZoneList');
 
 Route::group(['middleware' => 'localization'], function () {
     Route::middleware('jwt.verify')->group(function () {
+
         Route::post('changePassword', 'API\Auth\LoginController@changePassword');
         Route::post('deviceToken', 'API\Auth\LoginController@updateOrInsertDeviceToken');
         Route::get('profile', 'API\Auth\LoginController@getProfile');
@@ -56,16 +57,17 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('serviceCategory/{id}/houseKeepingServiceType', 'API\VendorService\ServiceController@getHKServiceTypeList');
 
 
-        Route::get('services/{serviceId}/houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@getHKCompanyServiceTypeList');
-        
-        Route::post('services/{serviceId}/houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@createHKCompanyServiceType');
-        Route::post('services/{serviceId}/houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
-        Route::delete('services/{serviceId}/houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@deleteHKCompanyServiceType');
+        Route::get('houseKeepingCompanyServiceCategory', 'API\HouseKeeping\CompanyServiceCategoryController@getHkCompanyServicesCategory');
+        Route::get('houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@getHKCompanyServiceTypeList');
+        Route::post('houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@createHKCompanyServiceType');
+        Route::post('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
+        Route::delete('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@deleteHKCompanyServiceType');
 
         Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
         Route::get('services/{serviceId}/orders/{orderId}/doneHousekeepingOrder', 'API\HouseKeeping\OrderController@doneOrder');
 
     });
+
 });
 
 

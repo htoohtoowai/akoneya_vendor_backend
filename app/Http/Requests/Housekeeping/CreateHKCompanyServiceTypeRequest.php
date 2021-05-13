@@ -26,8 +26,8 @@ class CreateHKCompanyServiceTypeRequest extends BaseRequest
         return [
             'serviceName' => 'required',
             'description' => 'required',
-            'image' => 'required',
-            'subServiceCategoryId' => 'required',
+            'price' => 'required',
+            'serviceCategoryId' => 'required',
             'detailDescription' => 'required'
         ];
     }

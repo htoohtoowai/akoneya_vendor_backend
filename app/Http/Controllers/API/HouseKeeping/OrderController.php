@@ -5,7 +5,6 @@ namespace App\Http\Controllers\API\HouseKeeping;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Requests\VendorServices\ChangeOrderStatusRequest;
-
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\HouseKeeping\OrderService;
 use App\Http\Resources\HouseKeeping\HouseKeepingOrderResource;

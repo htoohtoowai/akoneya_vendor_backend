@@ -64,28 +64,28 @@ class ServiceController extends Controller
         return $this->httpResponseUtility->successResponse($data);
     }
 
-    public function getHKCompanyServiceTypeList($id,Request $request)
+    public function getHKCompanyServiceTypeList(Request $request)
     {
-        $getSubServices = $this->vendorService->getHKServiceTypeList($id,$request);
+        $getSubServices = $this->vendorService->getHKCompanyServiceTypeList($request);
 
         return $this->httpResponseUtility->successResponse(HkCompanyServiceTypeListResource::collection($getSubServices));
     }
 
-    public function createHKCompanyServiceType($serviceCategoryId,CreateHKCompanyServiceTypeRequest $request)
+    public function createHKCompanyServiceType(CreateHKCompanyServiceTypeRequest $request)
     {
-        $this->vendorService->createHKCompanyServiceType($serviceCategoryId,$request);
+        $this->vendorService->createHKCompanyServiceType($request);
         return $this->httpResponseUtility->createResponse();
     }
 
-    public function updateHKCompanyServiceType($serviceCategoryId,$id,UpdateHKCompanyServiceTypeRequest $request)
+    public function updateHKCompanyServiceType($serviceTypeId,UpdateHKCompanyServiceTypeRequest $request)
     {
-        $this->vendorService->updateHKCompanyServiceType($serviceCategoryId,$id,$request);
+        $this->vendorService->updateHKCompanyServiceType($serviceTypeId,$request);
         return $this->httpResponseUtility->updateResponse();
     }
 
-    public function deleteHKCompanyServiceType($serviceCategoryId,$id,Request $request)
+    public function deleteHKCompanyServiceType($id,Request $request)
     {
-        $this->vendorService->deleteHKCompanyServiceType($serviceCategoryId,$id,$request);
+        $this->vendorService->deleteHKCompanyServiceType($id,$request);
 
         return $this->httpResponseUtility->deleteResponse();
     }

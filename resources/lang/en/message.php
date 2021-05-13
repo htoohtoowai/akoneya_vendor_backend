@@ -64,6 +64,8 @@ return [
     'passwordNotMatch'=>'!The passwords you entered do not match.',
     'avaServiceNotFound' => 'Available service was not found.',
     'subServiceNotFound' => 'Sub-service category was not found.',
+    'vendorServicePermission' => 'This vendor does not have permission to access this service.',
+
 
 
 
