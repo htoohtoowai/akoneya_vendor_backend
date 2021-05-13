@@ -64,4 +64,6 @@ class VendorService
     {
         return $this->vendorRepo->deleteHKCompanyServiceType($id,$request);
     }
+
+    
 }

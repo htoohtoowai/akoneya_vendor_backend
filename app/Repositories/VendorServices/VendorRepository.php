@@ -134,7 +134,7 @@ class VendorRepository extends BaseRepository
         }
 
 
-        $this->getSubServiceCategoryId($request->subServiceCategoryId);
+        return $this->getSubServiceCategoryId($request->subServiceCategoryId);
 
 
         $serviceType = $this->srvTypModel->create(['service_category_id'=> $this->hkServiceCategory,
@@ -214,15 +214,5 @@ class VendorRepository extends BaseRepository
         }
 
     } 
-
-    public function checkHkCompanyAndAvailableService($authId)
-    {
-        $subService = SubServiceCategory::where('id',$id)->first();
-
-        if(!$subService){
-            throw new NotFoundException(trans('message.subServiceNotFound'));
-        }
-    }
-
   
 }
