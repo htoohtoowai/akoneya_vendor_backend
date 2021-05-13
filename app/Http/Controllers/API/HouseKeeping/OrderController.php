@@ -13,7 +13,7 @@ use App\Http\Resources\HouseKeeping\OrderListResourceCollection;
 
 class OrderController extends Controller
 {
-    public function __construct(OrderService $orderService, HttpResponseUtility $httpResponseUtility,DateFilter $dateFilter)
+    public function __construct(OrderService $orderService, HttpResponseUtility $httpResponseUtility, DateFilter $dateFilter)
     {
         $this->orderService = $orderService;
         $this->successStatusCode = config('http_status.success');
@@ -37,10 +37,8 @@ class OrderController extends Controller
     }
 
     public function getHouseKeepingOrderList(Request $request)
-    {  
+    {
         $orders = $this->orderService->getHouseKeepingOrderList($this->dateFilter, $request);
-        return $this->httpResponseUtility->successResponse(new OrderListResourceCollection($orders['result'],$orders['nextId']));
+        return $this->httpResponseUtility->successResponse(new OrderListResourceCollection($orders['result'], $orders['nextId']));
     }
-
-
 }

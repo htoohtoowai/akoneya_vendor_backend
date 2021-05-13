@@ -32,6 +32,8 @@ class AcceptedOrderResource extends JsonResource
             'point' => $this->point,
             'pricePerPoint' => config('point.houseKeepingService.price_per_point'),
             'orderStatus' => $this->order_status,
+            'lat' => $this->address_latitude,
+            'long' => $this->address_longitude,
             'totalPrice' => $this->total_price,
             'zone' => config('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),

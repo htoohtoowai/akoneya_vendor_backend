@@ -26,13 +26,16 @@ class OrderService
         return $this->orderRepo->getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId);
     }
 
-    public function orderDetail($id)
+    public function orderDetail($id,$authUserId)
     {
-        $data = $this->orderRepo->getByOrderStatusAndId($id);
+        $data =  $this->orderRepo->orderInfoById($id,$authUserId);
         if (!$data) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        return $data;
+
+        $order = $this->orderRepo->getByOrderStatusAndId($id);
+
+        return $order;
     }
 
     public function orderConfirm($request)
