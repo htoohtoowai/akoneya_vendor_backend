@@ -20,6 +20,7 @@ Route::get('zones', 'API\ZoneController@getZoneList');
 
 Route::group(['middleware' => 'localization'], function () {
     Route::middleware('jwt.verify')->group(function () {
+
         Route::post('changePassword', 'API\Auth\LoginController@changePassword');
         Route::post('deviceToken', 'API\Auth\LoginController@updateOrInsertDeviceToken');
         Route::get('profile', 'API\Auth\LoginController@getProfile');
@@ -44,30 +45,37 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
         Route::post('orders/confirm', 'API\AirCon\OrderController@orderConfirm');
         Route::post('orders/updateTransaction', 'API\AirCon\OrderController@updateTransaction');
+
+
         
         Route::get('services/{serviceId}/orders', 'API\AirCon\OrderController@getOrderListsByServiceCategoryId');
         Route::get('services/{serviceId}/orders/{orderId}/doneOrder', 'API\AirCon\OrderController@doneOrder');
         Route::get('services/{serviceId}/orders/{orderId}/cancelOrder', 'API\AirCon\OrderController@cancelOrder');
         Route::get('services/{serviceId}/acceptedOrders', 'API\AirCon\AcceptedOrderController@getOrderListsByServiceCategoryId');
+
         Route::get('airConServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@airConServiceOrderDetail');
+        Route::get('airConServices/orders', 'API\AirCon\OrderController@getAirConServiceOrderLists');
+
         Route::get('/housekeepingServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@housekeepingServiceOrderDetail');
         Route::get('services/{serviceId}/checkSetup', 'API\VendorService\ServiceController@checkSetup');
 
         Route::get('serviceCategory/{id}/houseKeepingServiceType', 'API\VendorService\ServiceController@getHKServiceTypeList');
 
 
-        Route::get('services/{serviceId}/houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@getHKCompanyServiceTypeList');
-        
-        Route::post('services/{serviceId}/houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@createHKCompanyServiceType');
-        Route::post('services/{serviceId}/houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
-        Route::delete('services/{serviceId}/houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@deleteHKCompanyServiceType');
+        Route::get('houseKeepingCompanyServiceCategory', 'API\HouseKeeping\CompanyServiceCategoryController@getHkCompanyServicesCategory');
+        Route::get('houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@getHKCompanyServiceTypeList');
+        Route::post('houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@createHKCompanyServiceType');
+        Route::put('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
+        Route::delete('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@deleteHKCompanyServiceType');
 
         Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
         Route::get('services/{serviceId}/orders/{orderId}/doneHousekeepingOrder', 'API\HouseKeeping\OrderController@doneOrder');
+        Route::get('housekeeping/orders', 'API\HouseKeeping\OrderController@getHouseKeepingOrderList');
 
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
         Route::get('order/{id}/comments', 'API\Comment\CommentController@getCommentsByOrderId');
     });
+
 });
 
 

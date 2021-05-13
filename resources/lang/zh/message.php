@@ -53,7 +53,10 @@ return [
     'passwordNotMatch'=>'！您输入的密码不匹配。',
     'avaServiceNotFound' => '找不到可用的服务。',
     'subServiceNotFound' => '找不到子服务类别。',
-    'commentCreateSuccessMsg' => '評論已成功創建。'
+    'commentCreateSuccessMsg' => '評論已成功創建。',
+    'vendorServicePermission' => '该供应商无权访问此服务。',
+
+
 
 
 

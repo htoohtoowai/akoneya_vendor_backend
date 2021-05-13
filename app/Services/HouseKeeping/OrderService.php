@@ -12,19 +12,25 @@ class OrderService
         $this->orderRepo = $orderRepo;
     }
 
-    public function houseKeepingorderDetail($id)
+    public function houseKeepingorderDetail($orderId, $authUserId)
     {
-        $data = $this->orderRepo->getHouseKeepingOrderStatusAndId($id);
+        $data = $this->orderRepo->orderInfoById($orderId, $authUserId);
+       
         if (!$data) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        return $data;
+        $order = $this->orderRepo->getHouseKeepingOrderStatusAndId($orderId, $authUserId);
+        return $order;
     }
-
 
     public function doneOrder($serviceCategoryId, $orderId, $request)
     {
         return $this->orderRepo->doneOrder($serviceCategoryId, $orderId, $request);
+    }
+
+    public function getHouseKeepingOrderList($filter, $request)
+    {
+        return $this->orderRepo->getHouseKeepingOrderListByServiceIdAndAuthId($filter, $request);
     }
 
 }

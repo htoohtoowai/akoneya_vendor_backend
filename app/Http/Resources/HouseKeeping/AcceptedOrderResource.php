@@ -5,7 +5,6 @@ namespace App\Http\Resources\HouseKeeping;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\TownshipListResource;
 
-
 class AcceptedOrderResource extends JsonResource
 {
     /**
@@ -19,14 +18,16 @@ class AcceptedOrderResource extends JsonResource
         return [
             'id' => $this->id,
             'orderCode' => $this->order_code,
-            'customerName' => $this->customer->name,
+            'customerName' => optional($this->customer)->name,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'desireTimeTo' => $this->desire_time_to,
             'phone' => $this->phone,
             'address' => $this->address,
+            'category' => optional($this->subServiceCategory)->name,
             'serviceName' => $this->houseKeepingServiceOrderDetails->serviceType->service_name,
-            'duration' => $this->houseKeepingServiceOrderDetails->duration,
+            'duration' => (boolean)$this->is_individual ? optional($this->houseKeepingServiceOrderDetails)->duration : null,
+            'squareFeet' => (boolean)$this->is_individual ? null : optional($this->houseKeepingServiceOrderDetails)->square_feet,
             'eta' => optional($this->transaction)->eta,
             'point' => $this->point,
             'pricePerPoint' => config('point.houseKeepingService.price_per_point'),

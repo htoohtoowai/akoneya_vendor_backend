@@ -13,7 +13,8 @@ class VendorService
         $this->vendorRepo = $vendorRepo;
         $this->areaRepo = $areaRepo;
         $this->priceRepo = $priceRepo;
-
+        // $this->hkCompany =  config('enums.housekeepingVendorType.company');
+        // $this->hkFreelancer =  config('enums.housekeepingVendorType.freelancer');
     }
 
     public function getAllServiceCategoryList($request)
@@ -44,18 +45,25 @@ class VendorService
         return $this->vendorRepo->getHKServiceTypeList($id,$request);
     }
 
-    public function createHKCompanyServiceType($serviceCategoryId,$request)
+    public function getHKCompanyServiceTypeList($request)
     {
-        return $this->vendorRepo->createHKCompanyServiceType($serviceCategoryId,$request);
+        return $this->vendorRepo->getHKCompanyServiceTypeList($request);
     }
 
-    public function updateHKCompanyServiceType($serviceCategoryId,$id,$request)
+    public function createHKCompanyServiceType($request)
     {
-        return $this->vendorRepo->updateHKCompanyServiceType($serviceCategoryId,$id,$request);
+        return $this->vendorRepo->createHKCompanyServiceType($request);
     }
 
-    public function deleteHKCompanyServiceType($serviceCategoryId,$id,$request)
+    public function updateHKCompanyServiceType($serviceTypeId,$request)
     {
-        return $this->vendorRepo->deleteHKCompanyServiceType($serviceCategoryId,$id,$request);
+        return $this->vendorRepo->updateHKCompanyServiceType($serviceTypeId,$request);
     }
+
+    public function deleteHKCompanyServiceType($id,$request)
+    {
+        return $this->vendorRepo->deleteHKCompanyServiceType($id,$request);
+    }
+
+    
 }

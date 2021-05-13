@@ -28,6 +28,14 @@ class OrderController extends Controller
 
     }
 
+    public function getAirConServiceOrderLists(Request $request)
+    {
+
+    	$orders = $this->orderService->getAirConOrderLists($this->dateFilter, $request);
+
+        return $this->httpResponseUtility->successResponse(new OrderListResourceCollection($orders['result'],$orders['nextId']));
+    }
+
     public function getOrderListsByServiceCategoryId(Request $request, $serviceCategoryId)
     {
 

@@ -52,5 +52,6 @@ return [
     'houseKeepingId' => 2,
     'isPackage'=>1,
     'inProgressOrderStatus' => 1,
+    'isIndividual' => 1,
     
 ];
