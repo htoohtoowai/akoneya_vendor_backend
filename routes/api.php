@@ -20,7 +20,6 @@ Route::get('zones', 'API\ZoneController@getZoneList');
 
 Route::group(['middleware' => 'localization'], function () {
     Route::middleware('jwt.verify')->group(function () {
-
         Route::post('changePassword', 'API\Auth\LoginController@changePassword');
         Route::post('deviceToken', 'API\Auth\LoginController@updateOrInsertDeviceToken');
         Route::get('profile', 'API\Auth\LoginController@getProfile');
@@ -32,8 +31,8 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('serviceCategory/{id}/serviceType', 'API\VendorService\ServiceController@getServiceTypeList');
 
         Route::get('services/{serviceId}/prices', 'API\VendorService\PriceController@getAllServicePrice');
-        Route::post('services/{serviceId}/prices','API\VendorService\PriceController@create');
-        Route::put('services/{serviceId}/prices/{id}','API\VendorService\PriceController@update');
+        Route::post('services/{serviceId}/prices', 'API\VendorService\PriceController@create');
+        Route::put('services/{serviceId}/prices/{id}', 'API\VendorService\PriceController@update');
         Route::delete('services/{serviceId}/prices/{id}', 'API\VendorService\PriceController@delete');
         
         Route::get('services/{serviceId}/areas', 'API\VendorService\AreaController@areaLists');
@@ -42,7 +41,7 @@ Route::group(['middleware' => 'localization'], function () {
         Route::delete('services/{serviceId}/areas/{id}', 'API\VendorService\AreaController@deleteArea');
         Route::get('services/{serviceId}/areas', 'API\VendorService\AreaController@areaListByServiceId');
 
-        Route::get('orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
+        Route::get('airconServices/orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
         Route::post('orders/confirm', 'API\AirCon\OrderController@orderConfirm');
         Route::post('orders/updateTransaction', 'API\AirCon\OrderController@updateTransaction');
         
@@ -66,9 +65,5 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
         Route::get('services/{serviceId}/orders/{orderId}/doneHousekeepingOrder', 'API\HouseKeeping\OrderController@doneOrder');
         Route::get('housekeeping/orders', 'API\HouseKeeping\OrderController@getHouseKeepingOrderList');
-
     });
-
 });
-
-

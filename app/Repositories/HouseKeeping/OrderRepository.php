@@ -37,8 +37,7 @@ class OrderRepository extends BaseRepository
 
     } 
 
-    // public function getHouseKeepingOrderStatusAndId($id)
-    // }
+  
     public function orderInfoById($id, $authUserId)
     {
         $order = $this->getById($id);
@@ -46,6 +45,7 @@ class OrderRepository extends BaseRepository
         if ((boolean)$order->is_individual) {
             return OrderVendor::where('order_id', $order->id)->where('vendor_id', $authUserId)->first();
         } else {
+          
             return $this->model->where('id', $id)->where('vendor_id', $authUserId)->first();
         }
     }
