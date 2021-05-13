@@ -80,10 +80,15 @@ class OrderRepository extends BaseRepository
 
         $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->airconServiceId);
 
+        if($areas->isEmpty()) {
+            return ["result"=>[],"nextId"=>null];
+        }
+
         foreach($areas as $area){
             $zones[]  = $area->zone_id;
             $township[] = $area->township_id;
         }
+
         $getOrderVendorInfo = $this->orderVendorModel->where('vendor_id',$userInfo->vendor_id)->where('service_category_id',$this->airconServiceId)->pluck('order_id');
 
         $nextId = $request->nextId;
