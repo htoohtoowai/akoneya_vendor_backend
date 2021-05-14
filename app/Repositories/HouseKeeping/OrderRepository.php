@@ -112,6 +112,11 @@ class OrderRepository extends BaseRepository
 
         $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->houseKeepingId);
 
+        if(!$areas)
+        {
+            return ["result"=>[],"nextId"=>null];
+        }
+        
         foreach($areas as $area){
             $zones[]  = $area->zone_id;
             $township[] = $area->township_id;

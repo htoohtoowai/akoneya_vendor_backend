@@ -19,8 +19,7 @@ class OrderService
         if (!$data) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        $order = $this->orderRepo->getHouseKeepingOrderStatusAndId($orderId, $authUserId);
-        return $order;
+        return $this->orderRepo->getHouseKeepingOrderStatusAndId($orderId, $authUserId);
     }
 
     public function doneOrder($serviceCategoryId, $orderId, $request)

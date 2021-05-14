@@ -41,7 +41,6 @@ Route::group(['middleware' => 'localization'], function () {
         Route::delete('services/{serviceId}/areas/{id}', 'API\VendorService\AreaController@deleteArea');
         Route::get('services/{serviceId}/areas', 'API\VendorService\AreaController@areaListByServiceId');
 
-        Route::get('airconServices/orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
         Route::post('orders/confirm', 'API\AirCon\OrderController@orderConfirm');
         Route::post('orders/updateTransaction', 'API\AirCon\OrderController@updateTransaction');
 
@@ -54,7 +53,9 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::get('airConServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@airConServiceOrderDetail');
         Route::get('airConServices/orders', 'API\AirCon\OrderController@getAirConServiceOrderLists');
+        Route::get('airconServices/orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
 
+        
         Route::get('/housekeepingServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@housekeepingServiceOrderDetail');
         Route::get('services/{serviceId}/checkSetup', 'API\VendorService\ServiceController@checkSetup');
 

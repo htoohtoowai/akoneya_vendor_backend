@@ -46,9 +46,9 @@ class OrderRepository extends BaseRepository
        
     }
 
-    public function getByOrderStatusAndId($id)
+    public function getPendingOrderById($id)
     {
-        return $this->model->where('order_status', 0)->where('id', $id)->first();
+        return $this->model->where('order_status',$this->pendingStatus)->where('id', $id)->first();
     }
 
     public function orderDetailAccept($id, $vendorId)

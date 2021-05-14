@@ -26,7 +26,7 @@ class HouseKeepingOrderResource extends JsonResource
             'desireTime' => $this->desire_time,
             'desireTimeTo' => $this->desire_time_to,
             'category' => optional($this->subServiceCategory)->name,
-            'serviceName' => $this->houseKeepingServiceOrderDetails->serviceType->service_name,
+            'serviceName' => $this->houseKeepingServiceOrderDetails->serviceType->service_name ?? null,
             'duration' => (boolean)$this->is_individual ? optional($this->houseKeepingServiceOrderDetails)->duration : null,
             'squareFeet' => (boolean)$this->is_individual ? null : optional($this->houseKeepingServiceOrderDetails)->square_feet,
             'point' => $this->point,
