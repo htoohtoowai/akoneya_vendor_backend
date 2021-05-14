@@ -3,26 +3,30 @@
 namespace App\Services;
 
 use App\Repositories\ClientDeviceTokenRepository;
+use App\Repositories\VendorInformationRepository;
 use App\Facades\FCMPushNotificationFacade;
 
 class CustomerNotificationService
 {
-    public function __construct(ClientDeviceTokenRepository $clientDeviceTokenRepo)
+    public function __construct(ClientDeviceTokenRepository $clientDeviceTokenRepo,VendorInformationRepository $vendorInformationRepository)
     {
         $this->clientDeviceTokenRepo = $clientDeviceTokenRepo;
+        $this->vendorInformationRepository = $vendorInformationRepository;
     }
 
-    public function sendOrderNoti($orderId, $customerId, $moduleCode)
+    public function sendOrderNoti($order,$comment)
     {
+    
+        $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;
         $deviceTokens = [];
         $notificationData = [
-            'orderId' => $orderId,
-            'notificationTitle' => "New order has been arrived.",
-            'notificationBody' => "Tap to view order details.",
-            'notificationModuleCode' => $moduleCode
+            'orderId' => $order->id,
+            'notificationTitle' => $vendorName." commented on your order.",
+            'notificationBody' => $comment,
+            'notificationModuleCode' => $order->service_category_id
         ];
 
-        $tokens = $this->clientDeviceTokenRepo->getTokenByCustomerId($customerId);
+        $tokens = $this->clientDeviceTokenRepo->getTokenByCustomerId($order->customer_id);
        
         foreach ($tokens as $token) {
             $deviceTokens[] = $token;
