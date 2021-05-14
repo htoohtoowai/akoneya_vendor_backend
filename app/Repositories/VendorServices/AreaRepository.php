@@ -49,7 +49,7 @@ class AreaRepository extends BaseRepository
         
         $this->checkZoneAndTsp($request->zoneId, $request->townshipId);
 
-        $area = $this->getById($id);
+        $area = $this->model->where('id',$id)->where('vendor_id',$userInfo->vendor_id)->first();
 
         if (!$area) {
             throw new NotFoundException(trans('message.notFoundArea'));
@@ -57,7 +57,6 @@ class AreaRepository extends BaseRepository
         
         $area->update([
             'service_category_id' => $serviceId,
-            'vendor_id' => $userInfo->vendor_id,
             'zone_id' => $request->zoneId,
             'township_id' => $request->townshipId,
         ]);
