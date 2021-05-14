@@ -9,6 +9,7 @@ use App\Http\Requests\VendorServices\ChangeOrderStatusRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Comment\CommentService;
 use App\Http\Requests\Comment\CommentCreateRequest;
+use App\Http\Requests\Comment\CommentUpdateRequest;
 use App\Http\Resources\Comment\OrderCommentResource;
 
 class CommentController extends Controller
@@ -33,6 +34,18 @@ class CommentController extends Controller
     {
         $comment = $this->commentService->createComment($request,$orderId);
         return $this->httpResponseUtility->createResponse(null, trans('message.commentCreateSuccessMsg'));
+    }
+
+    public function deleteCommentsByOrderId(Request $request,$orderId,$commentId)
+    {
+        $this->commentService->deleteCommentsByOrderId($request,$orderId,$commentId);
+        return $this->httpResponseUtility->deleteResponse();
+    }
+
+    public function updateCommentsByOrderId(CommentUpdateRequest $request,$orderId,$commentId)
+    {
+        $this->commentService->updateCommentsByOrderId($request,$orderId,$commentId);
+        return $this->httpResponseUtility->updateResponse();
     }
 
 }

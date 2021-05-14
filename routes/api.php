@@ -73,5 +73,7 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
         Route::get('order/{id}/comments', 'API\Comment\CommentController@getCommentsByOrderId');
+        Route::put('order/{id}/comments/{commentId}', 'API\Comment\CommentController@updateCommentsByOrderId');
+        Route::delete('order/{id}/comments/{commentId}', 'API\Comment\CommentController@deleteCommentsByOrderId');
     });
 });

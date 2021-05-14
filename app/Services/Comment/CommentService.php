@@ -38,13 +38,50 @@ class CommentService
 
     public function getCommentsByOrderId($request,$orderId)
     {
-        $inProgressOrder = $this->orderRepo->getOrderByOrderIdCustomerIdStatus($orderId,$request,$this->inProgressOrderStatus);
+        $inProgressOrder = $this->orderRepo->getOrderByOrderIdCustomerId($orderId,$request);
        
         if(!$inProgressOrder) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
         return $inProgressOrder->orderComments;
+    }
+
+    public function deleteCommentsByOrderId($request,$orderId,$commentId)
+    {
+        $inProgressOrder = $this->orderRepo->getOrderByOrderIdCustomerIdStatus($orderId,$request,$this->inProgressOrderStatus);
+
+        if(!$inProgressOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $comment = $this->commentRepo->getByIdAndCustomerIdAndSenderId($commentId,$request);
+        if(!$comment) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        return $this->commentRepo->delete($comment->id);
+    }
+
+    public function updateCommentsByOrderId($request,$orderId,$commentId)
+    {
+        $inProgressOrder = $this->orderRepo->getOrderByOrderIdCustomerIdStatus($orderId,$request,$this->inProgressOrderStatus);
+
+        if(!$inProgressOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $comment = $this->commentRepo->getByIdAndCustomerIdAndSenderId($commentId,$request);
+        if(!$comment) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $orderComment = $comment->update([
+    		'comment' => $request->comment
+        ]);
+        
+        return $orderComment;
+
     }
 
 }

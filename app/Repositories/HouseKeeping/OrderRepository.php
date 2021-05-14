@@ -143,7 +143,7 @@ class OrderRepository extends BaseRepository
                             ->where('order_vendors.vendor_id', $userInfo->vendor_id)
                             ->filter($filter)->where(function ($query) use ($nextId) {
                                 if ($nextId != 0) {
-                                    $query->where('id', '<=', $nextId);
+                                    $query->where('orders.id', '<=', $nextId);
                                 }
                             })->orderBy('orders.id', 'DESC')->limit(10 + 1)->get();
             

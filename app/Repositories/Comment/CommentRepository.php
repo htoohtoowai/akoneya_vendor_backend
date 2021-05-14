@@ -13,10 +13,17 @@ use App\Models\PointHistory;
 
 class CommentRepository extends BaseRepository
 {
-    public function __construct(OrderComment $model)
+    public function __construct(OrderComment $model,User $vendorUsrModel)
     {
         $this->model = $model;
+        $this->vendorUsrModel = $vendorUsrModel;
         $this->perPage = config('enums.perPage');
+    }
+
+    public function getByIdAndCustomerIdAndSenderId($id,$request)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+    	return $this->model->where('id',$id)->where('vendor_id',$vendorUser->vendor_id)->where('sender_id',$vendorUser->vendor_id)->first();
     }
 
 }
