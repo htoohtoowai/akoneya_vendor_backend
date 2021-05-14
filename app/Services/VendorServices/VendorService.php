@@ -5,6 +5,7 @@ use App\Repositories\VendorServices\VendorRepository;
 use App\Repositories\VendorServices\AreaRepository;
 use App\Repositories\VendorServices\PriceRepository;
 use App\Exceptions\NotFoundException;
+use App\Exceptions\BadRequestException;
 
 class VendorService
 {
@@ -64,7 +65,13 @@ class VendorService
     }
 
     public function deleteHKCompanyServiceType($id,$request)
-    {
+    {   
+        $gerServiceType = $this->vendorRepo->getServiceTypeFromHkOrderDetail($id);
+
+        if($gerServiceType) {
+            throw new BadRequestException(trans('message.alreadyUsedServiceType'));
+        }
+
         return $this->vendorRepo->deleteHKCompanyServiceType($id,$request);
     }
 

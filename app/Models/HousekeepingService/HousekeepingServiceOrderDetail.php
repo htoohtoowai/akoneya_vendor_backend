@@ -12,6 +12,7 @@ class HousekeepingServiceOrderDetail extends Model
     protected $guarded = [];
 
     public $timestamps = false;
+    
     public function serviceType()
     {
         return $this->belongsTo(ServiceType::class, 'service_type_id', 'id');

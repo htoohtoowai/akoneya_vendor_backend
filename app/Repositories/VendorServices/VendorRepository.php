@@ -3,11 +3,12 @@ namespace App\Repositories\VendorServices;
 use App\Repositories\BaseRepository;
 use App\Models\Service\ServiceCategory;
 use App\Models\Service\SubServiceCategory;
-
 use App\Models\Service\ServiceType;
 use App\Models\Service\ServicePrice;
 use App\User;
 use App\Models\Vendors\VendorAvaliableService;
+use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
+
 use App\Models\Vendors\VendorInformation;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\BadRequestException;
@@ -201,6 +202,13 @@ class VendorRepository extends BaseRepository
         $serviceType->delete();
 
         ServicePrice::where('service_category_id',$this->hkServiceCategory)->where('vendor_id',$avaService->vendor_id)->where('service_type_id',$id)->delete();
+
+    }
+
+    public function getServiceTypeFromHkOrderDetail($serviceTypeId)
+    {
+
+        return HousekeepingServiceOrderDetail::where('service_type_id',$serviceTypeId)->first();
 
     }
 
