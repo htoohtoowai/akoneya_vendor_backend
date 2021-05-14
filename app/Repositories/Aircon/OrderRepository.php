@@ -94,14 +94,16 @@ class OrderRepository extends BaseRepository
         $nextId = $request->nextId;
 
         $getAll = Order::filter($filter)
-                        ->whereIn('id',$getOrderVendorInfo)
                         ->whereIn('zone_id',$zones)
                         ->whereIn('township_id',$township)
                         ->where('order_status',$this->pendingStatus)
                         ->where('service_category_id',$this->airconServiceId)
-                        ->filter($filter)->where(function ($query) use ($nextId) {
+                        ->filter($filter)->where(function ($query) use ($nextId,$getOrderVendorInfo) {
                             if ($nextId != 0) {
                                 $query->where('id', '<=', $nextId);
+                            }
+                            if(!$getOrderVendorInfo->isEmpty()){
+                                $query->whereIn('id',$getOrderVendorInfo);
                             }
                         })->orderBy('id', 'DESC')->limit(10 + 1)->get();
 
