@@ -102,7 +102,10 @@ class OrderRepository extends BaseRepository
                             if ($nextId != 0) {
                                 $query->where('id', '<=', $nextId);
                             }
-                            if(!$getOrderVendorInfo->isEmpty()){
+                            if($getOrderVendorInfo->isEmpty()){
+                                $query->where('vendor_id',0);
+                            }
+                            else{
                                 $query->whereIn('id',$getOrderVendorInfo);
                             }
                         })->orderBy('id', 'DESC')->limit(10 + 1)->get();
