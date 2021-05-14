@@ -116,7 +116,7 @@ class OrderRepository extends BaseRepository
         {
             return ["result"=>[],"nextId"=>null];
         }
-        
+
         foreach($areas as $area){
             $zones[]  = $area->zone_id;
             $township[] = $area->township_id;
@@ -172,7 +172,7 @@ class OrderRepository extends BaseRepository
         foreach($orders as $order){
             $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$order->id)->first();
             $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->where('vendor_id', $vendorId)->first();
-            $qtyPrice = $getOrderDetail->duration * $servicePriceDetail->price;
+            $qtyPrice = $getOrderDetail->duration * ($servicePriceDetail->price ?? 0);
             $order->total_price = $qtyPrice - ($order->point * $this->pricePerPoint);           
         }
        
