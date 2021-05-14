@@ -89,24 +89,22 @@ class OrderRepository extends BaseRepository
             $township[] = $area->township_id;
         }
 
-        $getOrderVendorInfo = $this->orderVendorModel->where('vendor_id',$userInfo->vendor_id)->where('service_category_id',$this->airconServiceId)->pluck('order_id');
+        $getOrderVendorInfo = $this->orderVendorModel->where('vendor_id',$userInfo->vendor_id)
+                                                    ->where('service_category_id',$this->airconServiceId)
+                                                    ->pluck('order_id');
 
         $nextId = $request->nextId;
 
         $getAll = Order::filter($filter)
                         ->whereIn('zone_id',$zones)
                         ->whereIn('township_id',$township)
+                        ->whereIn('id',$getOrderVendorInfo)
+                        ->orwhere('vendor_id',0)
                         ->where('order_status',$this->pendingStatus)
                         ->where('service_category_id',$this->airconServiceId)
-                        ->filter($filter)->where(function ($query) use ($nextId,$getOrderVendorInfo) {
+                        ->filter($filter)->where(function ($query) use ($nextId) {
                             if ($nextId != 0) {
                                 $query->where('id', '<=', $nextId);
-                            }
-                            if($getOrderVendorInfo->isEmpty()){
-                                $query->where('vendor_id',0);
-                            }
-                            else{
-                                $query->whereIn('id',$getOrderVendorInfo);
                             }
                         })->orderBy('id', 'DESC')->limit(10 + 1)->get();
 
