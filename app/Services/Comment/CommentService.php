@@ -47,4 +47,9 @@ class CommentService
         return $inProgressOrder->orderComments;
     }
 
+    public function getOrderById($id)
+    {
+        return $this->orderRepo->getById($id);
+    }
+
 }
