@@ -5,6 +5,7 @@ use App\Repositories\Aircon\OrderRepository;
 use App\Exceptions\NotFoundException;
 use App\Repositories\VendorServices\VendorRepository;
 use App\Models\Customer;
+use App\Exceptions\BadRequestException;
 
 class OrderService
 {
@@ -28,12 +29,22 @@ class OrderService
 
     public function orderDetail($id,$authUserId)
     {
-        $data =  $this->orderRepo->orderInfoById($id,$authUserId);
-        if (!$data) {
+        
+        $order = $this->orderRepo->getPendingOrderById($id);
+
+        $vendorId =  $this->orderRepo->getUserInfo($authUserId)->vendor_id;
+
+        if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-        $order = $this->orderRepo->getByOrderStatusAndId($id);
+        if($order->vendor_id !=0){
+
+            if($order->vendor_id !=$vendorId)
+            {            
+                throw new BadRequestException(trans('message.notFoundMsg'));
+            }
+        }
 
         return $order;
     }
