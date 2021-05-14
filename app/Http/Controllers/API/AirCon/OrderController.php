@@ -46,7 +46,6 @@ class OrderController extends Controller
 
     public function airConServiceOrderDetail($id,Request $request)
     {
-        // dd($request->auth_user_id);
         $data = $this->orderService->orderDetail($id,$request->auth_user_id);
         return $this->httpResponseUtility->successResponse(new AirConServiceOrderResource($data));
     }

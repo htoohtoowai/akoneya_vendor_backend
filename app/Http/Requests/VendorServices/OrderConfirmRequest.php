@@ -23,10 +23,11 @@ class OrderConfirmRequest extends BaseRequest
      * @return array
      */
     public function rules()
-    {
+    {   
         return [
             'orderId' => 'required',
-            'serviceCategoryId' => 'required'
+            'serviceCategoryId' => 'required',
+            'arrivalTime' => 'required'
         ];
     }
 }
