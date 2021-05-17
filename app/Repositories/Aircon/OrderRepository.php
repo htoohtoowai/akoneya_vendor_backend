@@ -276,6 +276,7 @@ class OrderRepository extends BaseRepository
                     'customer_id' => $vendorOrder->customer_id,
                     'vendor_id' => $vendorUser->vendor_id,
                     'vendor_user_id' => $request->auth_user_id,
+                    'eta' => $request->arrivalTime,
                     'desire_time' => $request->estDuration,
                     'status' => 1,
                     'price' => $final_price,
