@@ -12,7 +12,9 @@ class FCMPushNotificationService
             ],
             'notification' => [
                 'moduleCode' => $data['notificationModuleCode']
-            ]
+            ],
+            'title' => $data['notificationTitle'],
+            'body' => $data['notificationBody']
         ];
 
         $fields = [
