@@ -26,7 +26,6 @@ class CustomerNotificationService
         ];
 
         $tokens = $this->clientDeviceTokenRepo->getTokenByCustomerId($order->customer_id);
-        dd($tokens);
         foreach ($tokens as $token) {
             $deviceTokens[] = $token;
         }
