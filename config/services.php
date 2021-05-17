@@ -36,6 +36,12 @@ return [
         'ivKey' => '1#345as887io%32@',
     ],
 
+    'fcm' => [
+        'key' => env('FCM_SERVER_KEY'),
+        'url' => env('FCM_URL', 'https://fcm.googleapis.com/fcm/send'),
+        'test_device_token' => env('FCM_TEST_DEVICE_TOKEN')
+    ]
+
     
 
 ];

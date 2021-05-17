@@ -65,23 +65,26 @@ class CommentService
 
     public function updateCommentsByOrderId($request,$orderId,$commentId)
     {
-        $inProgressOrder = $this->orderRepo->getOrderByOrderIdCustomerIdStatus($orderId,$request,$this->inProgressOrderStatus);
+        $inProgressOrder = $this->orderRepo->getOrderByOrderIdCustomerIdStatus($orderId, $request, $this->inProgressOrderStatus);
 
-        if(!$inProgressOrder) {
+        if (!$inProgressOrder) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-        $comment = $this->commentRepo->getByIdAndCustomerIdAndSenderId($commentId,$request);
-        if(!$comment) {
+        $comment = $this->commentRepo->getByIdAndCustomerIdAndSenderId($commentId, $request);
+        if (!$comment) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
         $orderComment = $comment->update([
-    		'comment' => $request->comment
+            'comment' => $request->comment
         ]);
         
         return $orderComment;
-
+    }
+    public function getOrderById($id)
+    {
+        return $this->orderRepo->getById($id);
     }
 
 }

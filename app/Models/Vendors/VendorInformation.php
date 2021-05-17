@@ -10,4 +10,9 @@ class VendorInformation extends Model
     protected $guarded = [];
     public $timestamps = false;
 
+    public function vendorUsers()
+    {
+        return $this->hasMany(VendorUser::class, 'vendor_id');
+    }
+
 }

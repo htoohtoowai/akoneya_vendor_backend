@@ -11,17 +11,18 @@ use App\Services\Comment\CommentService;
 use App\Http\Requests\Comment\CommentCreateRequest;
 use App\Http\Requests\Comment\CommentUpdateRequest;
 use App\Http\Resources\Comment\OrderCommentResource;
+use App\Services\CustomerNotificationService;
 
 class CommentController extends Controller
 {
-    public function __construct(CommentService $commentService, HttpResponseUtility $httpResponseUtility)
+    public function __construct(CommentService $commentService, HttpResponseUtility $httpResponseUtility,CustomerNotificationService $customerNotificationService)
     {
         $this->commentService = $commentService;
         $this->successStatusCode = config('http_status.success');
         $this->badRequestStatusCode = config('http_status.badRequest');
         $this->successMsg = config('message.successMsg');
         $this->httpResponseUtility = $httpResponseUtility;
-
+        $this->customerNotificationService = $customerNotificationService;
     }
 
     public function getCommentsByOrderId(Request $request,$orderId)
@@ -33,6 +34,10 @@ class CommentController extends Controller
     public function orderComment(CommentCreateRequest $request,$orderId)
     {
         $comment = $this->commentService->createComment($request,$orderId);
+        $order = $this->commentService->getOrderById($orderId);
+        
+        $this->customerNotificationService->sendOrderNoti($order,$comment->comment);
+
         return $this->httpResponseUtility->createResponse(null, trans('message.commentCreateSuccessMsg'));
     }
 
