@@ -13,6 +13,6 @@ class ClientDeviceTokenRepository extends BaseRepository
     }
     public function getTokenByCustomerId($customerId)
     {
-        return $this->model->where('client_user_id', $customerId)->where('device_token','<>',null)->pluck('device_token')->all();
+        return $this->model->where('client_user_id', $customerId)->where('device_token', '<>', null)->pluck('device_token')->all();
     }
 }

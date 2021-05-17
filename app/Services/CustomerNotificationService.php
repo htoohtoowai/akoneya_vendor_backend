@@ -8,15 +8,14 @@ use App\Facades\FCMPushNotificationFacade;
 
 class CustomerNotificationService
 {
-    public function __construct(ClientDeviceTokenRepository $clientDeviceTokenRepo,VendorInformationRepository $vendorInformationRepository)
+    public function __construct(ClientDeviceTokenRepository $clientDeviceTokenRepo, VendorInformationRepository $vendorInformationRepository)
     {
         $this->clientDeviceTokenRepo = $clientDeviceTokenRepo;
         $this->vendorInformationRepository = $vendorInformationRepository;
     }
 
-    public function sendOrderNoti($order,$comment)
+    public function sendOrderNoti($order, $comment)
     {
-    
         $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;
         $deviceTokens = [];
         $notificationData = [
@@ -27,7 +26,7 @@ class CustomerNotificationService
         ];
 
         $tokens = $this->clientDeviceTokenRepo->getTokenByCustomerId($order->customer_id);
-       
+        dd($tokens);
         foreach ($tokens as $token) {
             $deviceTokens[] = $token;
         }
