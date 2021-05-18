@@ -18,7 +18,7 @@ class AcceptedOrderDetailResource extends JsonResource
             'id' => $this->id,
             'customer' => [
                 'id'=>$this->customer->id, 
-                'name'=>$this->customer->name,
+                'name'=> optional($this->customer->personalInfo)->name,
                 'phone'=>$this->phone ?? "",
                 'address'=>$this->address ?? "",
             ],

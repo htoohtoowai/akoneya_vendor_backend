@@ -21,7 +21,7 @@ class AirConServiceOrderResource extends JsonResource
         return [
             'id' => $this->id,
             'orderCode' => $this->order_code,
-            'customerName' => $this->customer->name,
+            'customerName' =>  optional($this->customer->personalInfo)->name,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'priceDiscount' => $this->point * config('point.airconservice.price_per_point'),

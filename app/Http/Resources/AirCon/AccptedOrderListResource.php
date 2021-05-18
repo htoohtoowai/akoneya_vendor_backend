@@ -16,7 +16,7 @@ class AccptedOrderListResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'customer' => $this->customer->name,
+            'customer' =>optional($this->customer->personalInfo)->name,
             'zone' => [
                 'id'=>$this->zone_id, 
                 'name'=>config('zones.zoneSelections.'.$this->zone_id.'.name')
