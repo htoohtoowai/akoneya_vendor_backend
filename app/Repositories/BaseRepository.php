@@ -3,6 +3,12 @@
 namespace App\Repositories;
 
 use Illuminate\Database\Eloquent\Model;
+use App\User;
+use App\Models\Service\ServiceCategory;
+use App\Models\Service\ServiceArea;
+use App\Models\Customer;
+use App\Models\Vendors\VendorAvaliableService;
+use App\Models\Vendors\VendorInformation;
 
 abstract class BaseRepository
 {
@@ -14,6 +20,7 @@ abstract class BaseRepository
         $this->disableDeletedStatus = config('enums.disableDeletedStatus');
         $this->enableDeletedStatus = config('enums.enableDeletedStatus');
         $this->nextId = 0;
+        $this->perPage = config('enums.perPage');
     }
 
     public function create(array $data)
@@ -25,6 +32,7 @@ abstract class BaseRepository
     {
         return $this->model->orderBy('id', 'DESC')->get();
     }
+
     public function getPaginatedByNextId($nextId)
     {
         $getAll = $this->model->where(function ($query) use ($nextId) {
@@ -46,6 +54,7 @@ abstract class BaseRepository
         
         return ["result"=>$getAll,"nextId"=>$this->nextId];
     }
+    
     public function getById($id)
     {
         return $this->model->where('id', $id)->first();
@@ -74,4 +83,63 @@ abstract class BaseRepository
         $getData['deleted_status'] = $this->enableDeletedStatus;
         return $getData->push();
     }
+
+    public function getBypriceIdAndAuthId($priceId, $vendorId)
+    {
+        return $this->model::where('id', $priceId)->where('vendor_id', $vendorId)->first();
+    }
+
+    public function getPaginatedByFilterAndNextId($filter, $nextId)
+    {
+        $getAll = $this->model->filter($filter)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+
+        })->orderBy('id', 'DESC')->limit(10 + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > 10) {
+            $this->nextId = $getAll[10]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+        return ["result"=>$getAll,"nextId"=>$this->nextId];
+
+    }
+
+    public function getUserInfo($id)
+    {   
+        return User::where('id', $id)->first();
+    }
+
+    public function customerInfo($id)
+    {   
+        return Customer::where('id', $id)->first();
+    }
+
+    public function getServiceCategoryById($id)
+    {   
+        return ServiceCategory::where('id', $id)->first();
+    }
+
+    public function getSerivceArealistByVendorIdAndServiceId($vendorId,$serviceId)
+    {  
+        return ServiceArea::where('vendor_id',$vendorId)->where('service_category_id',$serviceId)->get();
+    }
+
+    public function checkAvailableServiceWithAuthId($categoryId,$authId)
+    {   
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+
+        return VendorAvaliableService::where('service_category_id', $categoryId)->where('vendor_id',$vendorId)->first();
+    }
+
+    public function isIndividual($vendorId)
+    {   
+        return VendorInformation::where('id',$vendorId)->where('is_individual',1)->first();
+    }
+
+
 }

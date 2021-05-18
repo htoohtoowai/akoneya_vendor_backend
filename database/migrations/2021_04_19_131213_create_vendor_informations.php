@@ -14,6 +14,7 @@ class CreateVendorInformations extends Migration
     public function up()
     {
         Schema::create('vendor_informations', function (Blueprint $table) {
+
             $table->id();
             $table->string('name')->nullable();
             $table->unsignedBigInteger('vendor_group_id');
@@ -24,6 +25,8 @@ class CreateVendorInformations extends Migration
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->text('address')->nullable();
+            $table->integer('rating')->default(0);
+
         });
     }
 

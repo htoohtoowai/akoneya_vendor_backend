@@ -20,6 +20,10 @@ return [
         1 => 'image',
         2 => 'video'
     ],
+    'osTypes' => [
+        'android' => 1,
+        'ios' => 2
+    ],
     'likeStatus' => true,
     'unLikeStatus' => false,
     'followedStatus' => true,
@@ -30,4 +34,24 @@ return [
     	'profile' => 1,
     	'newsfeed' => 2
     ],
+    'orderStatus' => [
+        "pending" => 0,
+        "inProgress" => 1,
+        "done" => 2,
+        "rejected" => 3,
+        "cancelled" => 4,
+    ],
+    'serviceCategory' => [
+        'aircon' => 1,
+        'housekeeping' => 2
+    ],
+    'housekeepingVendorType' => [
+        'freelancer' => 1,
+        'company' => 2,
+    ],
+    'houseKeepingId' => 2,
+    'isPackage'=>1,
+    'inProgressOrderStatus' => 1,
+    'isIndividual' => 1,
+    
 ];

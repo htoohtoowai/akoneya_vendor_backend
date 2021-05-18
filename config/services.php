@@ -30,8 +30,18 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    'uaa_auth_service' => [
-        'url' => env('UAA_AUTH_URL')
+
+    'tokensecurity' => [
+        'encryptionKey' => 'ABCDEF12!ER&456EA*CDEF1&3ERD45@#',
+        'ivKey' => '1#345as887io%32@',
+    ],
+
+    'fcm' => [
+        'key' => env('FCM_SERVER_KEY'),
+        'url' => env('FCM_URL', 'https://fcm.googleapis.com/fcm/send'),
+        'test_device_token' => env('FCM_TEST_DEVICE_TOKEN')
     ]
+
+    
 
 ];

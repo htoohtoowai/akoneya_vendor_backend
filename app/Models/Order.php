@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Aircon\AirconOrderDetail;
+use App\Models\Township;
+use App\Models\Customer;
+use App\Models\Transaction;
+use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
+use App\Models\Service\SubServiceCategory;
+use App\Models\Service\ServicePrice;
+
+class Order extends Model
+{
+    protected $table = "orders";
+
+    protected $guarded = [];
+
+    public function township()
+    {
+        return $this->belongsTo(Township::class, 'township_id', 'id');
+    }
+
+    public function airConServiceOrderDetails()
+    {
+        return $this->hasMany(AirconOrderDetail::class, 'order_id');
+    }
+
+    public function vendorInfomation()
+    {
+        return $this->belongsTo(VendorInformation::class, 'vendor_id', 'id');
+    }
+    public function scopeFilter($query, $filters)
+    {
+        $filters->apply($query);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id', 'id');
+    }
+
+    public function orderConfirmationInfo()
+    {
+        return $this->belongsTo(Transaction::class, 'id', 'reference_id');
+    }
+
+    public function houseKeepingServiceOrderDetails()
+    {
+        return $this->hasOne(HousekeepingServiceOrderDetail::class, 'order_id');
+    }
+
+    public function transaction()
+    {
+        return $this->hasOne(Transaction::class, 'reference_id', 'id');
+    }
+
+    public function orderComments()
+    {
+        return $this->hasMany(OrderComment::class, 'order_id');
+    }
+
+    public function subServiceCategory()
+    {
+        return $this->belongsTo(SubServiceCategory::class, 'sub_service_category_id', 'id');
+    }
+
+    public function getServicePrice($serviceCategoryId, $serviceTypeId, $vendorId)
+    {
+        return ServicePrice::where('service_category_id', $serviceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId)->pluck('price')->first();
+    }
+}

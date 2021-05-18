@@ -1,0 +1,79 @@
+<?php
+namespace App\Services\VendorServices;
+
+use App\Repositories\VendorServices\VendorRepository;
+use App\Repositories\VendorServices\AreaRepository;
+use App\Repositories\VendorServices\PriceRepository;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\BadRequestException;
+
+class VendorService
+{
+    public function __construct(VendorRepository $vendorRepo,AreaRepository $areaRepo,PriceRepository $priceRepo)
+    {
+        $this->vendorRepo = $vendorRepo;
+        $this->areaRepo = $areaRepo;
+        $this->priceRepo = $priceRepo;
+        // $this->hkCompany =  config('enums.housekeepingVendorType.company');
+        // $this->hkFreelancer =  config('enums.housekeepingVendorType.freelancer');
+    }
+
+    public function getAllServiceCategoryList($request)
+    {
+        return $this->vendorRepo->getServiceCategoryList($request);
+    }
+
+    public function getSubCategoryListByCategoryId($id)
+    {
+        return $this->vendorRepo->getSubCategoryListByCategoryId($id);
+    }
+
+    public function getServiceTypeList($id,$request)
+    {
+        return $this->vendorRepo->getServiceTypeList($id,$request);
+    }
+    public function checkSetup($serviceCategoryId,$request)
+    {
+
+        $vendorId = $this->vendorRepo->getUserInfo($request->auth_user_id)->vendor_id;
+        
+        $area = $this->areaRepo->checkAreaByServiceIdAndAuthId($vendorId, $serviceCategoryId);
+        $price = $this->priceRepo->checkPriceByServiceIdAndAuthId($vendorId, $serviceCategoryId);
+        return [
+            'serviceArea' => $area,
+            'servicePrice' => $price
+        ];
+    }
+    public function getHKServiceTypeList($id,$request)
+    {
+        return $this->vendorRepo->getHKServiceTypeList($id,$request);
+    }
+
+    public function getHKCompanyServiceTypeList($request)
+    {
+        return $this->vendorRepo->getHKCompanyServiceTypeList($request);
+    }
+
+    public function createHKCompanyServiceType($request)
+    {
+        return $this->vendorRepo->createHKCompanyServiceType($request);
+    }
+
+    public function updateHKCompanyServiceType($serviceTypeId,$request)
+    {
+        return $this->vendorRepo->updateHKCompanyServiceType($serviceTypeId,$request);
+    }
+
+    public function deleteHKCompanyServiceType($id,$request)
+    {   
+        $gerServiceType = $this->vendorRepo->getServiceTypeFromHkOrderDetail($id);
+
+        if($gerServiceType) {
+            throw new BadRequestException(trans('message.alreadyUsedServiceType'));
+        }
+
+        return $this->vendorRepo->deleteHKCompanyServiceType($id,$request);
+    }
+
+    
+}
