@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\AirCon;
+namespace App\Models\Aircon;
 
 use Illuminate\Database\Eloquent\Model;
 

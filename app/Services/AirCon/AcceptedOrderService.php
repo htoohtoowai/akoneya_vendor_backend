@@ -1,5 +1,5 @@
 <?php
-namespace App\Services\Aircon;
+namespace App\Services\AirCon;
 
 use App\Repositories\Aircon\AcceptedOrderRepository;
 use App\Exceptions\NotFoundException;
