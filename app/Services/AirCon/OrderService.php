@@ -9,7 +9,7 @@ use App\Exceptions\BadRequestException;
 
 class OrderService
 {
-    public function __construct(OrderRepository $orderRepo,VendorRepository $vendorRepo,Customer $customerModel)
+    public function __construct(OrderRepository $orderRepo, VendorRepository $vendorRepo, Customer $customerModel)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
@@ -22,27 +22,23 @@ class OrderService
         return $this->orderRepo->getAirconOrderListByAuthId($filter, $request);
     }
 
-    public function orderDetail($id,$authUserId)
+    public function orderDetail($id, $authUserId)
     {
-        
         $order = $this->orderRepo->getPendingOrderById($id);
-
-        $vendorId =  $this->orderRepo->getUserInfo($authUserId)->vendor_id;
-
-        $area = $this->orderRepo->getAreaByOrderId($order);
-
+      
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
+        $vendorId =  $this->orderRepo->getUserInfo($authUserId)->vendor_id;
 
+        $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
+       
         if (!$area) {
             throw new NotFoundException(trans('message.areaNotFoundMsg'));
         }
-
-        if($order->vendor_id !=0){
-
-            if($order->vendor_id !=$vendorId)
-            {            
+        
+        if ($order->vendor_id !=0) {
+            if ($order->vendor_id !=$vendorId) {
                 throw new BadRequestException(trans('message.notFoundMsg'));
             }
         }
@@ -54,7 +50,7 @@ class OrderService
     {
         $this->checkValidation($request);
         $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
-        return $this->orderRepo->orderConfirm($request,$serviceCategory->id);
+        return $this->orderRepo->orderConfirm($request, $serviceCategory->id);
     }
 
     public function checkValidation($request)
@@ -103,5 +99,4 @@ class OrderService
         $this->checkValidation($request);
         return $this->orderRepo->updateTransaction($request);
     }
-
 }
