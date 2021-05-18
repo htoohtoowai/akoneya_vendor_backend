@@ -57,7 +57,7 @@ return [
     'subServiceNotFound' => '找不到子服务类别。',
     'commentCreateSuccessMsg' => '評論已成功創建。',
     'vendorServicePermission' => '该供应商无权访问此服务。',
-
+    'areaNotFoundMsg'=> '找不到区域.',
 
 
 

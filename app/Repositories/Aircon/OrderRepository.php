@@ -41,14 +41,13 @@ class OrderRepository extends BaseRepository
     public function orderInfoById($id, $authUserId)
     {
         $order = $this->getById($id);
-        $userInfo = $this->getUserInfo($authUserId); 
+        $userInfo = $this->getUserInfo($authUserId);
         return OrderVendor::where('order_id', $order->id)->where('vendor_id', $userInfo->vendor_id)->first();
-       
     }
 
     public function getPendingOrderById($id)
     {
-        return $this->model->where('order_status',$this->pendingStatus)->where('id', $id)->first();
+        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
     }
 
     public function orderDetailAccept($id, $vendorId)
@@ -68,46 +67,48 @@ class OrderRepository extends BaseRepository
     }
 
     public function getAirconOrderListByAuthId($filter, $request)
-    {  
-
-        $userInfo = $this->getUserInfo($request->auth_user_id); 
-
-        $avaService = $this->checkAvailableServiceWithAuthId($this->airconServiceId,$request->auth_user_id);
+    {
+        $userInfo = $this->getUserInfo($request->auth_user_id);
         
-        if(!$avaService) {
+        $avaService = $this->checkAvailableServiceWithAuthId($this->airconServiceId, $request->auth_user_id);
+        
+        if (!$avaService) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
         $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->airconServiceId);
-
-        if($areas->isEmpty()) {
+       
+        if ($areas->isEmpty()) {
             return ["result"=>[],"nextId"=>null];
         }
-
-        foreach($areas as $area){
+       
+        foreach ($areas as $area) {
             $zones[]  = $area->zone_id;
             $township[] = $area->township_id;
         }
-
-        $getOrderVendorInfo = $this->orderVendorModel->where('vendor_id',$userInfo->vendor_id)
-                                                    ->where('service_category_id',$this->airconServiceId)
+        
+        $getOrderVendorInfo = $this->orderVendorModel->where('vendor_id', $userInfo->vendor_id)
+                                                    ->where('service_category_id', $this->airconServiceId)
                                                     ->pluck('order_id');
-
+        
         $nextId = $request->nextId;
 
-        $getAll = Order::filter($filter)
-                        ->whereIn('zone_id',$zones)
-                        ->whereIn('township_id',$township)
-                        ->whereIn('id',$getOrderVendorInfo)
-                        ->orwhere('vendor_id',0)
-                        ->where('order_status',$this->pendingStatus)
-                        ->where('service_category_id',$this->airconServiceId)
-                        ->filter($filter)->where(function ($query) use ($nextId) {
-                            if ($nextId != 0) {
-                                $query->where('id', '<=', $nextId);
-                            }
-                        })->orderBy('id', 'DESC')->limit(10 + 1)->get();
-
+        $getAll = Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $getOrderVendorInfo) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+            $query->where('service_category_id', $this->airconServiceId);
+            if (count($getOrderVendorInfo)!=0) {
+                $query->where(function ($q) use ($getOrderVendorInfo) {
+                    $q->whereIn('id', $getOrderVendorInfo);
+                    $q->where('vendor_id', 0);
+                    $q->orWhere('order_status', $this->pendingStatus);
+                });
+            }
+            $query->whereIn('zone_id', $zones);
+            $query->whereIn('township_id', $township);
+        })
+                                    ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
         $totalCount = $getAll->count();
         if ($totalCount > 10) {
             $this->nextId = $getAll[10]->id;
@@ -117,7 +118,6 @@ class OrderRepository extends BaseRepository
         }
 
         return ["result"=>$getAll,"nextId"=>$this->nextId];
-
     }
 
     public function getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId)
@@ -139,16 +139,23 @@ class OrderRepository extends BaseRepository
 
         $nextId = $request->nextId;
 
-        $getAll = Order::filter($filter)
-                        ->whereIn('zone_id', $zones)
-                        ->whereIn('township_id', $township)
-                        ->where('order_status', $this->pendingStatus)
-                        ->where('service_category_id', $serviceCategoryId)
-                        ->filter($filter)->where(function ($query) use ($nextId) {
-                            if ($nextId != 0) {
-                                $query->where('id', '<=', $nextId);
-                            }
-                        })->orderBy('id', 'DESC')->limit(10 + 1)->get();
+        $getAll = Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $getOrderVendorInfo) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+            $query->where('service_category_id', $this->airconServiceId);
+            if (count($getOrderVendorInfo)!=0) {
+                $query->where(function ($q) use ($getOrderVendorInfo) {
+                    $q->whereIn('id', $getOrderVendorInfo);
+                    $q->where('vendor_id', 0);
+                    $q->orWhere('order_status', $this->pendingStatus);
+                });
+            }
+            $query->whereIn('zone_id', $zones);
+            $query->whereIn('township_id', $township);
+        })
+                                    ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+
         
         if ($serviceCategoryId == $this->houseKeepingId) {
             $this->estimatePrice($getAll, $userInfo->vendor_id);
@@ -440,16 +447,20 @@ class OrderRepository extends BaseRepository
             ]);
         }
     }
-    public function getOrderByOrderIdCustomerIdStatus($id, $request , $orderStatus)
-    {   
-        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
-        return $this->model->where('id', $id)->where('vendor_id', $vendorUser->vendor_id)->where('order_status',$orderStatus)->first();
+    public function getOrderByOrderIdCustomerIdStatus($id, $request, $orderStatus)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
+        return $this->model->where('id', $id)->where('vendor_id', $vendorUser->vendor_id)->where('order_status', $orderStatus)->first();
     }
 
     public function getOrderByOrderIdCustomerId($id, $request)
     {
-        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+        $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
         return $this->model->where('id', $id)->where('vendor_id', $vendorUser->vendor_id)->first();
     }
 
+    public function getAreaByOrderId($order)
+    {
+        return ServiceArea::where('zone_id', $order->zone_id)->where('township_id', $order->township_id)->first();
+    }
 }
