@@ -22,11 +22,6 @@ class OrderService
         return $this->orderRepo->getAirconOrderListByAuthId($filter, $request);
     }
 
-    public function getOrderLists($filter, $request, $serviceCategoryId)
-    {
-        return $this->orderRepo->getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId);
-    }
-
     public function orderDetail($id,$authUserId)
     {
         

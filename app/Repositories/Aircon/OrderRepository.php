@@ -105,65 +105,12 @@ class OrderRepository extends BaseRepository
                     $q->orWhere('order_status', $this->pendingStatus);
                 });
             }
+            $query->where('vendor_id', 0);
+            $query->where('order_status', $this->pendingStatus);
             $query->whereIn('zone_id', $zones);
             $query->whereIn('township_id', $township);
-        })
-                                    ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
-        $totalCount = $getAll->count();
-        if ($totalCount > 10) {
-            $this->nextId = $getAll[10]->id;
-            unset($getAll[$totalCount - 1]);
-        } else {
-            $this->nextId = null;
-        }
-
-        return ["result"=>$getAll,"nextId"=>$this->nextId];
-    }
-
-    public function getOrderListByServiceIdAndAuthId($filter, $request, $serviceCategoryId)
-    {
-        $serviceCategory = $this->getServiceCategoryById($serviceCategoryId);
-
-        if (!$serviceCategory) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-
-        $userInfo = $this->getUserInfo($request->auth_user_id);
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
         
-        $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $serviceCategoryId);
-
-        foreach ($areas as $area) {
-            $zones[]  = $area->zone_id;
-            $township[] = $area->township_id;
-        }
-        $getOrderVendorInfo = $this->orderVendorModel->where('vendor_id', $userInfo->vendor_id)
-                                                    ->where('service_category_id', $this->airconServiceId)
-                                                    ->pluck('order_id');
-
-        $nextId = $request->nextId;
-
-        $getAll = Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $getOrderVendorInfo) {
-            if ($nextId != 0) {
-                $query->where('id', '<=', $nextId);
-            }
-            $query->where('service_category_id', $this->airconServiceId);
-            if (count($getOrderVendorInfo)!=0) {
-                $query->where(function ($q) use ($getOrderVendorInfo) {
-                    $q->whereIn('id', $getOrderVendorInfo);
-                    $q->where('vendor_id', 0);
-                    $q->orWhere('order_status', $this->pendingStatus);
-                });
-            }
-            $query->whereIn('zone_id', $zones);
-            $query->whereIn('township_id', $township);
-        })
-                                    ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
-
-        
-        if ($serviceCategoryId == $this->houseKeepingId) {
-            $this->estimatePrice($getAll, $userInfo->vendor_id);
-        }
-
         $totalCount = $getAll->count();
         if ($totalCount > 10) {
             $this->nextId = $getAll[10]->id;
@@ -296,8 +243,6 @@ class OrderRepository extends BaseRepository
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
         return $transaction;
     }
-
-
 
     public function doneOrder($serviceCategoryId, $orderId, $request)
     {
