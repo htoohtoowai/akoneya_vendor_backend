@@ -56,7 +56,7 @@ return [
     'subServiceNotFound' => 'ဝန်ဆောင်မှုအမျိုးအစားကိုရှာမတွေ့ပါ။',
     'commentCreateSuccessMsg' => 'မှတ်ချက်ကိုအောင်မြင်စွာဖန်တီးပြီးဖြစ်သည်။',
     'vendorServicePermission' => 'ဤရောင်းချသူသည်ဤဝန်ဆောင်မှုကိုရယူရန်ခွင့်ပြုချက်မရှိပါ။',
-
+    'areaNotFoundMsg' => 'ရိယာမတွေ့ပါ',
 
 
 

@@ -53,7 +53,11 @@ class OrderRepository extends BaseRepository
 
     public function getHouseKeepingOrderStatusAndId($id, $authUserId)
     {
-        $order = $this->getById($id);
+        $order = $this->model->where('id',$id)->where('order_status',$this->pendingStatus)->first();
+        if(!$order)
+        {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
         $vendorUser = $this->vendorUsrModel->where('id', $authUserId)->first();
 
         if ((boolean)$order->is_individual) {

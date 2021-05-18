@@ -456,4 +456,9 @@ class OrderRepository extends BaseRepository
         return $this->model->where('id', $id)->where('vendor_id', $vendorUser->vendor_id)->first();
     }
 
+    public function getAreaByOrderId($order)
+    {
+        return ServiceArea::where('zone_id',$order->zone_id)->where('township_id',$order->township_id)->first();
+    }
+
 }
