@@ -37,8 +37,10 @@ class LoginRepository extends BaseRepository
 
         $vendorUser = $this->getUserInfo($request);
 
-        $this->updateOrInsertDeviceToken($vendorUser->id,$request->deviceId,$request->deviceToken,$request->deviceOsType);
-
+        if($request->deviceId && $request->deviceToken && $request->deviceOsType){
+            $this->updateOrInsertDeviceToken($vendorUser->id,$request->deviceId,$request->deviceToken,$request->deviceOsType);
+        }
+        
         return  ['user'=> $vendorUser, 'accessToken' => toEncryptToken($token)];
       
     }

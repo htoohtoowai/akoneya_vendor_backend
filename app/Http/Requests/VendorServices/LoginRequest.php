@@ -27,10 +27,6 @@ class LoginRequest extends BaseRequest
             'loginType' => 'required',
             'phoneOrEmail' => 'required',
             'password' => 'required',
-            'deviceId' => 'required',
-            'deviceToken' => 'required',
-            'deviceOsType' => 'required',
-
         ];
     }
 }
