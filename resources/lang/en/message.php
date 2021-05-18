@@ -68,8 +68,7 @@ return [
     'subServiceNotFound' => 'Sub-service category was not found.',
     'commentCreateSuccessMsg' => 'Comment have been created successfully.',
     'vendorServicePermission' => 'This vendor does not have permission to access this service.',
-
-
+    'areaNotFoundMsg' => 'Area not found.',
 
 
 ];

@@ -34,8 +34,14 @@ class OrderService
 
         $vendorId =  $this->orderRepo->getUserInfo($authUserId)->vendor_id;
 
+        $area = $this->orderRepo->getAreaByOrderId($order);
+
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        if (!$area) {
+            throw new NotFoundException(trans('message.areaNotFoundMsg'));
         }
 
         if($order->vendor_id !=0){
