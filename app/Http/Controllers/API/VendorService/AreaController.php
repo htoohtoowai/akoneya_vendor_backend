@@ -37,9 +37,9 @@ class AreaController extends Controller
         return $this->httpResponseUtility->updateResponse();
     }
 
-    public function deleteArea($serviceId,$id)
+    public function deleteArea(Request $request,$serviceId,$id)
     {
-        $this->areaService->deleteArea($serviceId,$id); 
+        $this->areaService->deleteArea($request,$serviceId,$id); 
         return $this->httpResponseUtility->deleteResponse();
     }
 }

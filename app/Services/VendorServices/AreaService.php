@@ -20,6 +20,13 @@ class AreaService
     public function addArea($request)
     {
         $this->checkCreateValidation($request);
+
+        $avaService = $this->areaRepo->checkAvailableServiceWithAuthId($request->serviceId,$request->auth_user_id);
+        
+        if(!$avaService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
         return  $this->areaRepo->addArea($request);
     }
 
@@ -32,6 +39,12 @@ class AreaService
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
 
+        $avaService = $this->areaRepo->checkAvailableServiceWithAuthId($request->serviceId,$request->auth_user_id);
+        
+        if(!$avaService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
         $userInfo = $this->areaRepo->getUserInfo($request->auth_user_id); 
 
         $area = $this->areaRepo->checkAreaDuplication($serviceId,$userInfo->vendor_id,$request->zoneId, $request->townshipId);
@@ -42,8 +55,14 @@ class AreaService
         return  $this->areaRepo->updateArea($request,$serviceId,$id);
     }
 
-    public function deleteArea($serviceId,$id)
+    public function deleteArea($request,$serviceId,$id)
     {   
+        $avaService = $this->areaRepo->checkAvailableServiceWithAuthId($serviceId,$request->auth_user_id);
+        
+        if(!$avaService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
         $this->checkServiceCategory($serviceId);
         return  $this->areaRepo->deleteArea($serviceId,$id);
     }

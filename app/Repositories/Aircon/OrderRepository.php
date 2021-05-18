@@ -120,6 +120,7 @@ class OrderRepository extends BaseRepository
         }
 
         return ["result"=>$getAll,"nextId"=>$this->nextId];
+
     }
 
     public function estimatePrice($orders, $vendorId)
