@@ -36,14 +36,6 @@ class OrderController extends Controller
         return $this->httpResponseUtility->successResponse(new OrderListResourceCollection($orders['result'],$orders['nextId']));
     }
 
-    public function getOrderListsByServiceCategoryId(Request $request, $serviceCategoryId)
-    {
-
-    	$orders = $this->orderService->getOrderLists($this->dateFilter, $request, $serviceCategoryId);
-
-        return $this->httpResponseUtility->successResponse(new OrderListResourceCollection($orders['result'],$orders['nextId']));
-    }
-
     public function airConServiceOrderDetail($id,Request $request)
     {
         $data = $this->orderService->orderDetail($id,$request->auth_user_id);
