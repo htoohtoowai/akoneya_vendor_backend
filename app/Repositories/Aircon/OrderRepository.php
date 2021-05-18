@@ -153,10 +153,8 @@ class OrderRepository extends BaseRepository
             }
             $query->whereIn('zone_id', $zones);
             $query->whereIn('township_id', $township);
-        })
-                                    ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
 
-        
         if ($serviceCategoryId == $this->houseKeepingId) {
             $this->estimatePrice($getAll, $userInfo->vendor_id);
         }
