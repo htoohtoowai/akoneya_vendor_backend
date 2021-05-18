@@ -156,7 +156,6 @@ class OrderRepository extends BaseRepository
                             ->where('id', $request->orderId)
                             ->where('order_status', $this->pendingStatus)
                             ->where('vendor_id', 0)->first();
-            // dd( $vendorOrderValidate);
 
             $vendorOrderAvaliable =  $this->orderVendorModel->where('order_id', $request->orderId)->where('vendor_id', $vendorUser->vendor_id)->first();
 
@@ -164,11 +163,6 @@ class OrderRepository extends BaseRepository
             if (!$vendorOrderValidate && !$vendorOrderValidate &&  !$vendorOrderExist || ($vendorOrderValidate && !$vendorOrderAvaliable && $vendorOrderExist)) {
                 throw new NotFoundException(trans('message.orderIdNotFound'));
             }
-
-            // $validated = $request->validate([
-            //     'manPower' => 'required',
-            //     'arrivalTime' => 'required',
-            // ]);
         
             $transaction = $this->transactionModel->create([
                 'reference_id' => $request->orderId,
