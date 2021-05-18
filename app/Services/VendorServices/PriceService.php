@@ -16,33 +16,34 @@ class PriceService
 
     public function create($request,$serviceId)
     {
-
-        $this->checkCategoryAndServiceId($serviceId,$request->serviceTypeId);
-
+        $this->checkCategoryAndServiceId($serviceId,$request->serviceTypeId,$request->auth_user_id);
+   
         return $this->priceRepo->createPrice($serviceId,$request);
     }
 
     public function update($serviceId, $priceId, $request)
     {
-        $this->checkCategoryAndServiceId($serviceId,$request->serviceTypeId);
+        $this->checkCategoryAndServiceId($serviceId,$request->serviceTypeId,$request->auth_user_id);
         
         return $this->priceRepo->updatePrice($serviceId,$priceId, $request);
     }
 
     public function deletePrice($request,$serviceId,$priceId)
     {
+        $availabeService = $this->vendorRepo->checkAvailableServiceWithAuthId($serviceId,$request->auth_user_id);
+        if (!$availabeService) {
+            throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+        }
         return $this->priceRepo->deletePrice($request,$serviceId,$priceId);
     }
 
-    public function checkCategoryAndServiceId($serviceCategoryId,$serviceTypeId)
+    public function checkCategoryAndServiceId($serviceId,$serviceTypeId,$auth_user_id)
     {
-        $serviceCategory = $this->vendorRepo->getServiceCategoryID($serviceCategoryId);
-
-        $serviceType = $this->vendorRepo->getServiceTypeByServiceCategoryId($serviceCategoryId,$serviceTypeId);
-
-        if (!$serviceCategory) {
+        $availabeService = $this->vendorRepo->checkAvailableServiceWithAuthId($serviceId,$auth_user_id);
+        if (!$availabeService) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
+        $serviceType = $this->vendorRepo->getServiceTypeByServiceCategoryId($serviceId,$serviceTypeId);
         if (!$serviceType) {
             throw new NotFoundException(trans('message.serviceTypeNotFound'));
         }
