@@ -14,10 +14,11 @@ use App\Models\OrderVendor;
 use Illuminate\Http\Request;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Exceptions\BadRequestException;
+use App\Services\CustomerNotificationService;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, AirconOrderDetail $airconOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel, OrderVendor $orderVendorModel)
+    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, AirconOrderDetail $airconOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel, OrderVendor $orderVendorModel, CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -36,6 +37,7 @@ class OrderRepository extends BaseRepository
         $this->pricePerPoint = config('point.airconservice.price_per_point');
         $this->houseKeepingId = config('enums.houseKeepingId');
         $this->airconServiceId = config('enums.serviceCategory.aircon');
+        $this->customerNotificationService = $customerNotificationService;
     }
 
     public function orderInfoById($id, $authUserId)
@@ -236,6 +238,8 @@ class OrderRepository extends BaseRepository
             }
         }
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
+        $notiOrder = $this->model->where('id', $request->orderId)->first();
+        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder);
         return $transaction;
     }
 
