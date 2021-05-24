@@ -34,4 +34,27 @@ class CustomerNotificationService
             FCMPushNotificationFacade::send($deviceTokens, $notificationData);
         }
     }
+
+    public function sendConfirmOrderNoti($order)
+    {
+        $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;      
+        $deviceTokens = [];
+        $notificationData = [
+            'orderId' => $order->id,
+            'notificationTitle' => $vendorName." accepted your order.",
+            'notificationBody' => "Order has been accepted.",
+            'notificationModuleCode' => $order->service_category_id
+        ];
+
+        $tokens = $this->clientDeviceTokenRepo->getTokenByCustomerId($order->customer_id);
+        
+        foreach ($tokens as $token) {
+            $deviceTokens[] = $token;
+        }
+
+        if (count($deviceTokens) > 0) {
+            FCMPushNotificationFacade::send($deviceTokens, $notificationData);
+        }
+
+    }
 }
