@@ -153,7 +153,10 @@ class OrderRepository extends BaseRepository
 
         $this->orderPointConfirm($request->orderId, $vendorUser->vendor_id);
 
-        if ($serviceCategoryID ==1) {
+        if ($serviceCategoryID == config('enums.serviceCategory.aircon')) {
+
+            
+
             $vendorOrderValidate = $this->model
                             ->where('id', $request->orderId)
                             ->where('order_status', $this->pendingStatus)
@@ -165,7 +168,9 @@ class OrderRepository extends BaseRepository
             if (!$vendorOrderValidate && !$vendorOrderValidate &&  !$vendorOrderExist || ($vendorOrderValidate && !$vendorOrderAvaliable && $vendorOrderExist)) {
                 throw new NotFoundException(trans('message.orderIdNotFound'));
             }
-        
+
+            $confirmPrice =$this->confirmPrice($request->orderId, $vendorUser->vendor_id);
+
             $transaction = $this->transactionModel->create([
                 'reference_id' => $request->orderId,
                 'service_id' =>  $request->serviceCategoryId,
@@ -175,9 +180,9 @@ class OrderRepository extends BaseRepository
                 'vehicle' => $request->vehicle,
                 'man_power' => $request->manPower,
                 'eta' => $request->arrivalTime,
-                'status' => 1,
+                'status' => config('enums.orderStatus.inProgress'),
                 'desire_time' => $request->estDuration,
-                'price' => $vendorOrder->total_price,
+                'price' => $confirmPrice,
             ]);
         }
        
@@ -258,14 +263,11 @@ class OrderRepository extends BaseRepository
         if (!$getTransaction) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-
-        $confirmPrice =$this->confirmPrice($orderId, $vendorUser->vendor_id);
-        
+    
         $getOrder->update(['order_status'=> $this->doneStatus]);
         $getTransaction->update([
             'vendor_user_id' => $request->auth_user_id,
-            'status'=> $this->doneStatus,
-            'price'=> $confirmPrice
+            'status'=> $this->doneStatus
         ]);
     }
 
