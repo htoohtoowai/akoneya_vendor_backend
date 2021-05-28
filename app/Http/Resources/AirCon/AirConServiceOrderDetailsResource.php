@@ -19,9 +19,9 @@ class AirConServiceOrderDetailsResource extends JsonResource
             'note' => $this->note,
             'quantity' => $this->quantity,
             'price' => $this->price,
-            'airConType' => $this->airConType->name,
-            'airConPower' => $this->airConPower->name,
-            'serviceType'=> $this->serviceType->service_name
+            'airConType' => changeLanguage($request, $this->airConType->name, $this->airConType->mm_name, $this->airConType->zh_name),
+            'airConPower' => changeLanguage($request, $this->airConPower->name, $this->airConPower->mm_name, $this->airConPower->zh_name),
+            'serviceType'=> changeLanguage($request, $this->serviceType->service_name, $this->serviceType->mm_service_name, $this->serviceType->zh_service_name)
         ];
     }
 }

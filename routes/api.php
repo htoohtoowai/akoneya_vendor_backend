@@ -15,10 +15,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('login', 'API\Auth\LoginController@login');
-Route::get('zones/{zoneId}/townships', 'API\TownshipController@getByZoneId');
-Route::get('zones', 'API\ZoneController@getZoneList');
 
 Route::group(['middleware' => 'localization'], function () {
+    Route::get('zones/{zoneId}/townships', 'API\TownshipController@getByZoneId');
+    Route::get('zones', 'API\ZoneController@getZoneList');
+
     Route::middleware('jwt.verify')->group(function () {
         Route::post('changePassword', 'API\Auth\LoginController@changePassword');
         Route::post('deviceToken', 'API\Auth\LoginController@updateOrInsertDeviceToken');
