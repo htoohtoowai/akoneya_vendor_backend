@@ -55,5 +55,6 @@ class FCMPushNotificationService
             die('FCM Send Error: ' . curl_error($ch));
         }
         curl_close($ch);
+        
     }
 }
