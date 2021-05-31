@@ -18,8 +18,8 @@ class AreaCreateResource extends JsonResource
             'id' => $this->id,
             'serviceCategory' => $this->serviceCategory->name,
             'vendor' => $this->vendor->name,
-            'zone' => config('zones.zoneSelections.'.$this->zone_id.'.name'),
-            'township' => $this->township->township_name,
+            'zone' => trans('zones.zoneSelections.'.$this->zone_id.'.name'),
+            'township' => changeLanguage($request, $this->township->township_name, $this->township->township_name_mm, $this->township->township_name_zh),
         ];
     }
 }

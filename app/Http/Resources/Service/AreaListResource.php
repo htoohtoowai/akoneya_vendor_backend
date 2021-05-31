@@ -18,11 +18,11 @@ class AreaListResource extends JsonResource
             'id' => $this->id,
             'zone' => [
                     'id'=>$this->zone_id, 
-                    'name'=>config('zones.zoneSelections.'.$this->zone_id.'.name')
+                    'name'=>trans('zones.zoneSelections.'.$this->zone_id.'.name'),
             ],
             'township' => [
                     'id'=>$this->township_id, 
-                    'name'=>$this->township->township_name
+                    'name'=>changeLanguage($request, $this->township->township_name, $this->township->township_name_mm, $this->township->township_name_zh)
             ],
         ];
     }
