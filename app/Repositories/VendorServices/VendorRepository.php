@@ -25,6 +25,7 @@ class VendorRepository extends BaseRepository
         $this->vendorMediaDirectory =  config('media.service.serviceTypes');
         $this->isPackage =  config('enums.isPackage');
         $this->hkServiceCategory =  config('enums.serviceCategory.housekeeping');
+        $this->publicStatus = config('enums.enablePublishStatus');
 
     }
 
@@ -143,7 +144,8 @@ class VendorRepository extends BaseRepository
                                             'service_description'=>$request->description,
                                             'sub_service_category_id'=>$request->subServiceCategoryId,
                                             'service_details_description'=>$request->detailDescription,
-                                            'is_package'=> $this->isPackage
+                                            'is_package'=> $this->isPackage,
+                                            'publish_status'=> $this->publicStatus,
                                             ]);
 
         ServicePrice::create(['service_category_id'=>$this->hkServiceCategory,
