@@ -15,8 +15,8 @@ class CreatePointSettingsTable extends Migration
     {
         Schema::create('point_settings', function (Blueprint $table) {
             $table->id();
-            $table->boolean('customer_point')->default(0);
-            $table->boolean('vendor_point')->default(0);
+            $table->double('customer_point');
+            $table->double('vendor_point');
             $table->unsignedBigInteger('service_category_id');
             $table->boolean('calculate_customer_point')->default(0);
             $table->boolean('calculate_vendor_point')->default(0);
