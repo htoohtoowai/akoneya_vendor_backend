@@ -3,13 +3,14 @@ namespace App\Repositories\Voucher;
 
 use App\Repositories\BaseRepository;
 use App\Models\Vouchers\VoucherMaster;
-use App\Models\Vendors\VendorUser;
+use App\Models\Vouchers\VoucherDetail;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model)
+    public function __construct(VoucherMaster $model,VoucherDetail $vourcharDetailModel)
     {
         $this->model = $model;
+        $this->vourcharDetailModel =  $vourcharDetailModel;
     }
 
     public function storeVoucher($request, $customerId)
@@ -26,40 +27,45 @@ class VoucherRepository extends BaseRepository
                 'date' => date('Y-m-d'),
                 'remark' => $request->remark
            ];
+        $resultMaster = $this->create($voucherMaster);
 
-        $resultMaster = $this->model->create($voucherMaster);
         foreach ($request->details as $item) {
-            if ($precentAmount == 0 || $precentAmount == null) {
-                $total_price = ($price*$qty) -$precentAmount;
+            $lineTotal =0;
+            if ($item['discountAmount'] == 0 || $item['discountAmount'] == null || $item['discountAmount'] == "") {
+                $lineTotal = ($item['price']*$item['qty']) -($item['price']*$item['qty']*$item['discountPercent']/100);
             } else {
-                $total_price = ($item->price*$item->qty) -($item->price*$item->qty*$percent/100);
+                $lineTotal = ($item['price']*$item['qty']) -$item['discountAmount'];
             }
             $voucherDetail=[
                 'voucher_master_id'=> $resultMaster->id,
-                'service_type_id'=> $item->serviceTypeId,
-                'price' =>  $item->price,
-                'qty' =>   $item->qty,
-                'discount_percent' =>  $item->discountPercent,
-                'discount_amount' => $item->discountAmount,
-                'line_total'=> "",
-                'description' =>  $item->description,
+                'service_type_id'=> $item['serviceTypeId'],
+                'price' =>  $item['price'],
+                'qty' =>   $item['qty'],
+                'discount_percent' =>  $item['discountPercent'],
+                'discount_amount' => $item['discountAmount'],
+                'line_total'=>  $lineTotal ,
+                'description' =>  $item['description']
            ];
-            $this->model->create($voucherDetail);
+           $this->vourcharDetailModel->create($voucherDetail);
         }
-
-        // foreach ($orderItems as $orderItem) {
-        //     $estimatePrice = $this->servicePriceRepo->getServiceEstimatePrice(config('enums.serviceCategory.aircon'), $orderItem['serviceTypeId']);
-        //     $orderDetailTotalPrice = $orderItem['quantity'] * $estimatePrice;
-        //     $orderTotalPrice += $orderDetailTotalPrice;
-
-        //     $this->model->create();
-        // }
-
-        // return $orderTotalPrice;
-
-       
         
+        $totalPiceMaster = $this->vourcharDetailModel->where('voucher_master_id', $resultMaster->id)->sum('line_total');
+        $netAmountMaster = 0;
+        if($request->discountAmount == 0 || $request->discountAmount == null || $request->discountAmount==""){
+            $netAmountMaster = $totalPiceMaster - ($totalPiceMaster * $request->discountPercent/100);
+        }else{
+            $netAmountMaster = $totalPiceMaster - $request->discountAmount;
+        }
+        
+       $updateDataVoucherMaster = [
+            'total_price' =>$totalPiceMaster,
+            'net_amount'=> $netAmountMaster
+        ];
+        return $this->update($updateDataVoucherMaster,$resultMaster->id);
+    }
 
-        // return ;
+    public function checkCancle($orderId)
+    {
+       return $this->model->where('order_id',$orderId)->where('status',config('enums.voucherStatus.cancle'))->first();
     }
 }
