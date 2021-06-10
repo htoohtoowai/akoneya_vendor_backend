@@ -16,7 +16,6 @@ class CreateVoucherDetailsTable extends Migration
         Schema::create('voucher_details', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('voucher_master_id');
-            $table->unsignedBigInteger('service_price_id');
             $table->unsignedBigInteger('service_type_id')->default(0);
             $table->double('price');
             $table->integer('qty');
