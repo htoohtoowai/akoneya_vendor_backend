@@ -16,7 +16,7 @@ class VoucherService
     public function storeVoucher($request)
     {
         $order = $this->orderRepo->getById($request->orderId);
-        if (! $order) {
+        if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $customerId = $order->customer_id;
