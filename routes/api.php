@@ -45,15 +45,20 @@ Route::group(['middleware' => 'localization'], function () {
         Route::post('orders/confirm', 'API\AirCon\OrderController@orderConfirm');
         Route::post('orders/updateTransaction', 'API\AirCon\OrderController@updateTransaction');
 
-        Route::get('services/{serviceId}/orders/{orderId}/doneOrder', 'API\AirCon\OrderController@doneOrder');
         Route::get('services/{serviceId}/orders/{orderId}/cancelOrder', 'API\AirCon\OrderController@cancelOrder');
         Route::get('services/{serviceId}/acceptedOrders', 'API\AirCon\AcceptedOrderController@getOrderListsByServiceCategoryId');
 
-        Route::get('airConServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@airConServiceOrderDetail');
-        Route::get('airConServices/orders', 'API\AirCon\OrderController@getAirConServiceOrderLists');
-        Route::get('airconServices/orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
+        Route::group(['prefix'=>'airConServices','namespace'=>'API\AirCon'],function () {
 
-        
+            Route::get('acceptedOrders/{orderId}', 'AcceptedOrderController@airConServiceOrderDetail');
+            Route::prefix('orders')->group(function () {
+                Route::post('/','OrderController@doneOrder');
+                Route::get('/', 'OrderController@getAirConServiceOrderLists');
+                Route::get('/{id}', 'OrderController@airConServiceOrderDetail');
+            });
+            
+        });
+       
         Route::get('/housekeepingServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@housekeepingServiceOrderDetail');
         Route::get('services/{serviceId}/checkSetup', 'API\VendorService\ServiceController@checkSetup');
 

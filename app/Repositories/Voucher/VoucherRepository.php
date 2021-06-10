@@ -47,19 +47,19 @@ class VoucherRepository extends BaseRepository
             $this->model->create($voucherDetail);
         }
 
-        foreach ($orderItems as $orderItem) {
-            $estimatePrice = $this->servicePriceRepo->getServiceEstimatePrice(config('enums.serviceCategory.aircon'), $orderItem['serviceTypeId']);
-            $orderDetailTotalPrice = $orderItem['quantity'] * $estimatePrice;
-            $orderTotalPrice += $orderDetailTotalPrice;
+        // foreach ($orderItems as $orderItem) {
+        //     $estimatePrice = $this->servicePriceRepo->getServiceEstimatePrice(config('enums.serviceCategory.aircon'), $orderItem['serviceTypeId']);
+        //     $orderDetailTotalPrice = $orderItem['quantity'] * $estimatePrice;
+        //     $orderTotalPrice += $orderDetailTotalPrice;
 
-            $this->model->create();
-        }
+        //     $this->model->create();
+        // }
 
-        return $orderTotalPrice;
+        // return $orderTotalPrice;
 
        
         
 
-        return ;
+        // return ;
     }
 }
