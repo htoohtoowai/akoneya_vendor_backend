@@ -18,7 +18,9 @@ class VoucherController extends Controller
 
     public function storeVoucher(VoucherCreateRequest $request)
     {
-        // $data = $this->voucherService->storeVoucher($request);
-        return response()->json($request);
+        
+        return $this->voucherService->storeVoucher($request);
+        
+        // return response()->json($request);
     }
 }

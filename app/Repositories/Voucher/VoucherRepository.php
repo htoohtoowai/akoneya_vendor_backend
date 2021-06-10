@@ -7,7 +7,7 @@ use App\Models\Vendors\VendorUser;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model, VendorUser $vendorUserModel, VoucherRepository $voucherRepo)
+    public function __construct(VoucherMaster $model, VendorUser $vendorUserModel)
     {
         $this->model = $model;
         $this->vendorUserModel = $vendorUserModel;
@@ -16,7 +16,7 @@ class VoucherRepository extends BaseRepository
 
     public function storeVoucher($request, $customerId)
     {
-        return "dd";
+       
         //     $voucherMaster =[
     //         'order_id'=> $request->orderId,
     //         'customer_id' => $customerId,

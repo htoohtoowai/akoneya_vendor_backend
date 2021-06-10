@@ -31,7 +31,7 @@ class DoneOrderRequest extends BaseRequest
             'remark' => 'nullable',
             'details.*.serviceTypeId' => 'nullable',
             'details.*.isFreeText' => 'required|boolean',
-            'details.*.description' => 'nullable',
+            'details.*.description'=> 'required_if:details.*.isFreeText,true',
             'details.*.isFoc' => 'required|boolean',
             'details.*.price' => 'required',
             'details.*.qty' => 'required',
