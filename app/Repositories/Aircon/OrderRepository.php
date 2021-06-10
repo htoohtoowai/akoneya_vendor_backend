@@ -11,6 +11,8 @@ use App\Models\Transaction;
 use App\Models\Aircon\AirconOrderDetail;
 use App\Models\PointHistory;
 use App\Models\OrderVendor;
+use App\Models\Customer;
+use App\Models\PointSetting;
 use Illuminate\Http\Request;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Exceptions\BadRequestException;
@@ -151,7 +153,7 @@ class OrderRepository extends BaseRepository
             throw new NotFoundException(trans('message.orderExist'));
         }
 
-        $this->orderPointConfirm($request->orderId, $vendorUser->vendor_id);
+        $this->updatePointHistory($request->orderId, $vendorUser->vendor_id,$vendorOrder->order_status);
 
         if ($serviceCategoryID == config('enums.serviceCategory.aircon')) {
 
@@ -248,27 +250,25 @@ class OrderRepository extends BaseRepository
         return $transaction;
     }
 
-    public function doneOrder($serviceCategoryId, $orderId, $request)
+    public function getInprogressOrderData($serviceCategoryId,$orderId,$vendorId)
     {
-        $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
-        $getOrder = $this->model->where('service_category_id', $serviceCategoryId)->where('id', $orderId)->where('vendor_id', $vendorUser->vendor_id)->
-                    where('order_status', $this->inProgessStatus)->first();
+        return $this->model->where('service_category_id', $serviceCategoryId)->where('id', $orderId)->where('vendor_id', $vendorId)->where('order_status', $this->inProgessStatus)->first();
+    }
 
-        if (!$getOrder) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-
-        $getTransaction = $this->transactionModel->where('reference_id', $orderId)->where('service_id', $serviceCategoryId)->where('vendor_id', $vendorUser->vendor_id)->first();
-
-        if (!$getTransaction) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-    
-        $getOrder->update(['order_status'=> $this->doneStatus]);
-        $getTransaction->update([
-            'vendor_user_id' => $request->auth_user_id,
+    public function doneOrder($order,$transaction,$authUserId)
+    {
+        $order->update(['order_status'=> $this->doneStatus]);
+        $transaction->update([
+            'vendor_user_id' => $authUserId,
             'status'=> $this->doneStatus
         ]);
+        $this->updatePointHistory($order->id,$order->vendor_id,$order->order_status);
+    }
+
+    public function updateRewardPointToOrder($order,$rewardPoint)
+    {
+        $updateRewardPoint = $order->reward_point + $rewardPoint;
+        $order->update(['reward_point' => $updateRewardPoint]);
     }
 
     public function cancelOrder($serviceCategoryId, $orderId, $request)
@@ -384,13 +384,13 @@ class OrderRepository extends BaseRepository
         }
     }
 
-    public function orderPointConfirm($id, $vendorId)
+    public function updatePointHistory($orderId, $vendorId,$orderStatus)
     {
-        $pointHistory = $this->pointHistoryModel->where('order_status', $this->pendingStatus)->where('order_id', $id)->first();
+        $pointHistory = $this->pointHistoryModel->where('order_status', $this->pendingStatus)->where('order_id', $orderId)->first();
 
         if ($pointHistory) {
             $pointHistory->update([
-                'order_status' => 1,
+                'order_status' => $orderStatus,
                 'vendor_id' => $vendorId,
                 'date' => now(),
             ]);

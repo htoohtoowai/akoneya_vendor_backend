@@ -53,5 +53,5 @@ return [
     'isPackage'=>1,
     'inProgressOrderStatus' => 1,
     'isIndividual' => 1,
-    
+    'enableCalculatePoint' =>1  
 ];
