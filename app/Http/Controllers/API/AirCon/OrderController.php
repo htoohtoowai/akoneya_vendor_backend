@@ -53,9 +53,9 @@ class OrderController extends Controller
     public function doneOrder(DoneOrderRequest $request)
     {
        
-        return $this->orderService->doneOrder($this->serviceCategoryId,$request);
+        $this->orderService->doneOrder($this->serviceCategoryId,$request);
 
-        // return $this->httpResponseUtility->successResponse();
+        return $this->httpResponseUtility->successResponse();
     }
 
     public function cancelOrder($serviceCategoryId, $orderId, Request $request)

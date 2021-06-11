@@ -7,20 +7,28 @@ use App\Repositories\Order\OrderRepository;
 
 class VoucherService
 {
-    public function __construct(VoucherRepository $voucherRepo,OrderRepository $orderRepo)
+    public function __construct(VoucherRepository $voucherRepo, OrderRepository $orderRepo)
     {
-       $this->voucherRepo  =$voucherRepo;
-       $this->orderRepo = $orderRepo;
+        $this->voucherRepo  =$voucherRepo;
+        $this->orderRepo = $orderRepo;
     }
 
-    public function storeVoucher($request)
-    {      
-        $order = $this->orderRepo->getById($request->orderId); 
-        if (! $order || !$this->voucherRepo->checkCancle($request->orderId) ) {
+    public function vocherRecreate($request)
+    {
+        $order = $this->orderRepo->getById($request->orderId);
+        if (! $order || !$this->voucherRepo->checkIsExistCancelled($request->orderId)) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        $customerId = $order->customer_id;
-        return $this->voucherRepo->storeVoucher($request, $customerId);
+        return $this->voucherRepo->storeVoucher($request, $order);
+    }
+
+    public function vocherCancel($id)
+    {
+        $voucher = $this->voucherRepo->getById($id);
+        if (!$voucher || $voucher->status==1) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        return $this->voucherRepo->vocherCancel($id);
     }
 
     public function voucherDetail($voucherId,$request)

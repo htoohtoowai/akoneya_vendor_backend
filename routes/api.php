@@ -48,15 +48,13 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('services/{serviceId}/orders/{orderId}/cancelOrder', 'API\AirCon\OrderController@cancelOrder');
         Route::get('services/{serviceId}/acceptedOrders', 'API\AirCon\AcceptedOrderController@getOrderListsByServiceCategoryId');
 
-        Route::group(['prefix'=>'airConServices','namespace'=>'API\AirCon'],function () {
-
+        Route::group(['prefix'=>'airConServices','namespace'=>'API\AirCon'], function () {
             Route::get('acceptedOrders/{orderId}', 'AcceptedOrderController@airConServiceOrderDetail');
             Route::prefix('orders')->group(function () {
-                Route::post('/','OrderController@doneOrder');
+                Route::post('/', 'OrderController@doneOrder');
                 Route::get('/', 'OrderController@getAirConServiceOrderLists');
                 Route::get('/{id}', 'OrderController@airConServiceOrderDetail');
             });
-            
         });
        
         Route::get('/housekeepingServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@housekeepingServiceOrderDetail');
@@ -80,7 +78,8 @@ Route::group(['middleware' => 'localization'], function () {
         Route::put('order/{id}/comments/{commentId}', 'API\Comment\CommentController@updateCommentsByOrderId');
         Route::delete('order/{id}/comments/{commentId}', 'API\Comment\CommentController@deleteCommentsByOrderId');
 
-        Route::post('voucher', 'API\Voucher\VoucherController@storeVoucher');
         Route::get('voucher/{voucherId}', 'API\Voucher\VoucherController@voucherDetail');
+        Route::post('voucher', 'API\Voucher\VoucherController@vocherRecreate');
+        Route::get('voucher/{id}/cancel', 'API\Voucher\VoucherController@vocherCancel');
     });
 });

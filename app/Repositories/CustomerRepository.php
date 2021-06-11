@@ -14,7 +14,7 @@ class CustomerRepository extends BaseRepository
 
     public function updatePointToCustomer($id,$point)
     {
-        $customer = $this->model->getById($id);
+        $customer = $this->getById($id);
         $updatePoint = $customer->point+$point;
         $customer->update(['point' => $updatePoint]);
     }
