@@ -3,7 +3,6 @@
 namespace App\Models\Service;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Vouchers\VoucherDetail;
 
 class ServiceType extends Model
 {
@@ -22,10 +21,5 @@ class ServiceType extends Model
     public function getPriceByServiceTypeId($serviceTypeId)
     {
         return ServicePrice::where('service_type_id', $serviceTypeId)->first()->price;
-    }
-
-    public function voucherDetail()
-    {
-        return $this->hasMany(VoucherDetail::class, 'id', 'service_type_id');
     }
 }

@@ -4,15 +4,13 @@ namespace App\Repositories\Voucher;
 use App\Repositories\BaseRepository;
 use App\Models\Vouchers\VoucherMaster;
 use App\Models\Vouchers\VoucherDetail;
-use App\Repositories\VendorServices\ServiceTypeRepository;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, ServiceTypeRepository $serviceTypeRepo)
+    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel)
     {
         $this->model = $model;
         $this->vourcharDetailModel =  $vourcharDetailModel;
-        $this->serviceTypeRepo =  $serviceTypeRepo;
     }
 
     public function storeVoucher($request, $order)
@@ -38,13 +36,6 @@ class VoucherRepository extends BaseRepository
             } else {
                 $lineTotal = ($item['price']*$item['qty']) -$item['discountAmount'];
             }
-            if ($item['isFreeText']) {
-                $description = $item['description'];
-            } else {
-                $serviceType = $this->serviceTypeRepo->getById($item['serviceTypeId']);
-                $description = $serviceType->service_name.'-'.$serviceType->service_description;
-            }
-
             $voucherDetail=[
                 'voucher_master_id'=> $resultMaster->id,
                 'service_type_id'=> $item['serviceTypeId'],
@@ -53,7 +44,7 @@ class VoucherRepository extends BaseRepository
                 'discount_percent' =>  $item['discountPercent'],
                 'discount_amount' => $item['discountAmount'],
                 'line_total'=>  $lineTotal ,
-                'description' =>  $description
+                'description' => $item['description']
            ];
             $this->vourcharDetailModel->create($voucherDetail);
         }
