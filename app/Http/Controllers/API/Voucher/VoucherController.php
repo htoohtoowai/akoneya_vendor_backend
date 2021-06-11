@@ -24,4 +24,12 @@ class VoucherController extends Controller
         }
         return $this->httpResponseUtility->successResponse();
     }
+
+    public function vocherCancel($id)
+    {
+        if (!$this->voucherService->vocherCancel($id)) {
+            return $this->httpResponseUtility->badRequestResponse();
+        }
+        return $this->httpResponseUtility->successResponse();
+    }
 }

@@ -64,9 +64,13 @@ class VoucherRepository extends BaseRepository
         return $this->update($updateDataVoucherMaster, $resultMaster->id);
     }
 
-    public function checkCancel($orderId)
+    public function checkIsExistCancelled($orderId)
     {
         $lastData = $this->model->where('order_id', $orderId)->orderBy('id', 'desc')->first();
-        return $this->model->where('id', $lastData->id)->where('status', config('enums.voucherStatus.cancle'))->first();
+        return $lastData->status == config('enums.voucherStatus.cancle');
+    }
+    public function vocherCancel($id)
+    {
+        return $this->update(['status'=>1], $id);
     }
 }
