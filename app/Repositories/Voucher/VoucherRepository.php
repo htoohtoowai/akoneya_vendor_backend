@@ -4,12 +4,14 @@ namespace App\Repositories\Voucher;
 use App\Repositories\BaseRepository;
 use App\Models\Vouchers\VoucherMaster;
 use App\Models\Vouchers\VoucherDetail;
+use App\User;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel)
+    public function __construct(VoucherMaster $model,VoucherDetail $vourcharDetailModel,User $vendorUsrModel)
     {
         $this->model = $model;
+        $this->vendorUsrModel = $vendorUsrModel;
         $this->vourcharDetailModel =  $vourcharDetailModel;
     }
 
@@ -44,7 +46,7 @@ class VoucherRepository extends BaseRepository
                 'discount_percent' =>  $item['discountPercent'],
                 'discount_amount' => $item['discountAmount'],
                 'line_total'=>  $lineTotal ,
-                'description' =>  $item['description']
+                'description' => $item['description']
            ];
             $this->vourcharDetailModel->create($voucherDetail);
         }
@@ -64,9 +66,19 @@ class VoucherRepository extends BaseRepository
         return $this->update($updateDataVoucherMaster, $resultMaster->id);
     }
 
-    public function checkCancel($orderId)
+    public function checkIsExistCancelled($orderId)
     {
         $lastData = $this->model->where('order_id', $orderId)->orderBy('id', 'desc')->first();
-        return $this->model->where('id', $lastData->id)->where('status', config('enums.voucherStatus.cancle'))->first();
+        return $lastData->status == config('enums.voucherStatus.cancle');
+    }
+    public function vocherCancel($id)
+    {
+        return $this->update(['status'=>1], $id);
+    }
+
+    public function checkVoucher($voucherId,$request)
+    {    
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+        return $this->model->where('id',$voucherId)->where('vendor_id',$vendorUser->vendor_id)->first();
     }
 }

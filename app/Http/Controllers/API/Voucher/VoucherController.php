@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests\Voucher\VoucherCreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Voucher\VoucherService;
+use App\Http\Resources\Voucher\VoucherDetailResource;
 
 class VoucherController extends Controller
 {
@@ -23,5 +24,19 @@ class VoucherController extends Controller
             return $this->httpResponseUtility->badRequestResponse();
         }
         return $this->httpResponseUtility->successResponse();
+    }
+
+    public function vocherCancel($id)
+    {
+        if (!$this->voucherService->vocherCancel($id)) {
+            return $this->httpResponseUtility->badRequestResponse();
+        }
+        return $this->httpResponseUtility->successResponse();
+    }
+
+    public function voucherDetail($voucherId, Request $request)
+    {
+        $voucherInfo = $this->voucherService->voucherDetail($voucherId, $request);
+        return $this->httpResponseUtility->successResponse(new VoucherDetailResource($voucherInfo));
     }
 }

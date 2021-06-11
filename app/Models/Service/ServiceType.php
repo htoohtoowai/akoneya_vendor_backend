@@ -15,11 +15,11 @@ class ServiceType extends Model
 
     public function subServiceCategory()
     {
-        return $this->belongsTo(SubServiceCategory::class, 'sub_service_category_id','id');
+        return $this->belongsTo(SubServiceCategory::class, 'sub_service_category_id', 'id');
     }
 
     public function getPriceByServiceTypeId($serviceTypeId)
     {
-        return ServicePrice::where('service_type_id',$serviceTypeId)->first()->price;
+        return ServicePrice::where('service_type_id', $serviceTypeId)->first()->price;
     }
 }
