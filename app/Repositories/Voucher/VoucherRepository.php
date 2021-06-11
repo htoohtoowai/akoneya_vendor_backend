@@ -7,18 +7,18 @@ use App\Models\Vouchers\VoucherDetail;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model,VoucherDetail $vourcharDetailModel)
+    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel)
     {
         $this->model = $model;
         $this->vourcharDetailModel =  $vourcharDetailModel;
     }
 
-    public function storeVoucher($request, $customerId)
+    public function storeVoucher($request, $order)
     {
         $voucherMaster =[
                 'order_id'=> $request->orderId,
-                'customer_id' => $customerId,
-                'vendor_id' => auth()->user()->vendor_id,
+                'customer_id' => $order->customer_id,
+                'vendor_id' =>$order->vendor_id,
                 'total_price'=> 0,
                 'discount_percent' => $request->discountPercent,
                 'discount_amount' => $request->discountAmount,
@@ -46,26 +46,27 @@ class VoucherRepository extends BaseRepository
                 'line_total'=>  $lineTotal ,
                 'description' =>  $item['description']
            ];
-           $this->vourcharDetailModel->create($voucherDetail);
+            $this->vourcharDetailModel->create($voucherDetail);
         }
         
         $totalPiceMaster = $this->vourcharDetailModel->where('voucher_master_id', $resultMaster->id)->sum('line_total');
         $netAmountMaster = 0;
-        if($request->discountAmount == 0 || $request->discountAmount == null || $request->discountAmount==""){
+        if ($request->discountAmount == 0 || $request->discountAmount == null || $request->discountAmount=="") {
             $netAmountMaster = $totalPiceMaster - ($totalPiceMaster * $request->discountPercent/100);
-        }else{
+        } else {
             $netAmountMaster = $totalPiceMaster - $request->discountAmount;
         }
         
-       $updateDataVoucherMaster = [
+        $updateDataVoucherMaster = [
             'total_price' =>$totalPiceMaster,
             'net_amount'=> $netAmountMaster
         ];
-        return $this->update($updateDataVoucherMaster,$resultMaster->id);
+        return $this->update($updateDataVoucherMaster, $resultMaster->id);
     }
 
-    public function checkCancle($orderId)
+    public function checkCancel($orderId)
     {
-       return $this->model->where('order_id',$orderId)->where('status',config('enums.voucherStatus.cancle'))->first();
+        $lastData = $this->model->where('order_id', $orderId)->orderBy('id', 'desc')->first();
+        return $this->model->where('id', $lastData->id)->where('status', config('enums.voucherStatus.cancle'))->first();
     }
 }
