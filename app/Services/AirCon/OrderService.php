@@ -126,7 +126,7 @@ class OrderService
      
         $this->orderRepo->doneOrder($inProgressOrderData,$getTransaction,$request->auth_user_id);
 
-        $this->voucherRepo->storeVoucher($request,$inProgressOrderData->customer_id);
+        $this->voucherRepo->storeVoucher($request,$inProgressOrderData);
        
     }
 
