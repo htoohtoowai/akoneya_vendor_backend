@@ -1,22 +1,21 @@
 <?php
+
 namespace App\Repositories\HouseKeeping;
 
-use App\Repositories\BaseRepository;
 use App\Exceptions\NotFoundException;
+use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\Order;
 use App\Models\OrderVendor;
-use App\User;
-use App\Models\Service\ServiceArea;
-use App\Models\Transaction;
-use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\PointHistory;
-use App\Models\Vendors\VendorInformation;
 use App\Models\Service\ServicePrice;
-
+use App\Models\Transaction;
+use App\Models\Vendors\VendorInformation;
+use App\Repositories\BaseRepository;
+use App\User;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model,User $vendorUsrModel, Transaction $transactionModel,HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel,ServicePrice $srvPriceModel,PointHistory $pointHistoryModel,VendorInformation $vendorInformationModel)
+    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, HousekeepingServiceOrderDetail $houseKeepingOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, VendorInformation $vendorInformationModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -34,61 +33,54 @@ class OrderRepository extends BaseRepository
         $this->pricePerPoint = config('point.airconservice.price_per_point');
         $this->houseKeepingId = config('enums.houseKeepingId');
         $this->isIndividual = config('enums.isIndividual');
+    }
 
-    } 
-
-  
     public function orderInfoById($id, $authUserId)
     {
         $vendorUser = $this->vendorUsrModel->where('id', $authUserId)->first();
         $order = $this->getById($id);
-      
-        if ((boolean)$order->is_individual) {
+
+        if ((bool) $order->is_individual) {
             return OrderVendor::where('order_id', $order->id)->where('vendor_id', $vendorUser->vendor_id)->first();
         } else {
-          
             return $this->model->where('id', $id)->where('vendor_id', $vendorUser->vendor_id)->first();
         }
     }
 
     public function getHouseKeepingOrderStatusAndId($id, $authUserId)
     {
-        $order = $this->model->where('id',$id)->where('order_status',$this->pendingStatus)->first();
-        if(!$order)
-        {
+        $order = $this->model->where('id', $id)->where('order_status', $this->pendingStatus)->first();
+        if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $vendorUser = $this->vendorUsrModel->where('id', $authUserId)->first();
 
-        if ((boolean)$order->is_individual) {
+        if ((bool) $order->is_individual) {
             $servicePrice = $order->getServicePrice($order->service_category_id, $order->houseKeepingServiceOrderDetails->service_type_id, $vendorUser->vendor_id);
-            $order->total_price = ($servicePrice*$order->houseKeepingServiceOrderDetails->duration)- ($order->point* $this->pricePerPoint);
+            $order->total_price = ($servicePrice * $order->houseKeepingServiceOrderDetails->duration) - ($order->point * $this->pricePerPoint);
         }
-        
-        return ["result"=>$order];
+
+        return ['result' => $order];
     }
 
-    public function doneOrder($serviceCategoryId, $orderId, $request)
+    public function getInprogressOrderData($serviceCategoryId, $orderId, $vendorId)
     {
-        $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
-        $getOrder = $this->model->where('service_category_id', $serviceCategoryId)->where('id', $orderId)->where('vendor_id', $vendorUser->vendor_id)->
-                    where('order_status', $this->inProgessStatus)->first();
+        return $this->model->where('service_category_id', $serviceCategoryId)->where('id', $orderId)->where('vendor_id', $vendorId)->where('order_status', $this->inProgessStatus)->first();
+    }
 
-        if (!$getOrder) {
-            throw new NotFoundException(trans('message.orderIdNotFound'));
-        }
-
-        $getTransaction = $this->transactionModel->where('reference_id', $orderId)->where('service_id', $serviceCategoryId)->where('vendor_id', $vendorUser->vendor_id)->first();
-
-        if (!$getTransaction) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-    
-        $getOrder->update(['order_status'=> $this->doneStatus]);
-        $getTransaction->update([
-            'vendor_user_id' => $request->auth_user_id,
-            'status'=> $this->doneStatus,
+    public function doneOrder($order, $transaction, $authUserId)
+    {
+        $order->update(['order_status' => $this->doneStatus]);
+        $transaction->update([
+            'vendor_user_id' => $authUserId,
+            'status' => $this->doneStatus,
         ]);
+    }
+
+    public function updateRewardPointToOrder($order, $rewardPoint)
+    {
+        $updateRewardPoint = $order->reward_point + $rewardPoint;
+        $order->update(['reward_point' => $updateRewardPoint]);
     }
 
     public function calculateDiscountPrice($realPrice, $orderId, $vendorId)
@@ -106,57 +98,56 @@ class OrderRepository extends BaseRepository
                 'vendor_id' => $vendorId,
                 'date' => now(),
             ]);
+
             return $finalPrice;
         }
-    }   
+    }
 
     public function getHouseKeepingOrderListByServiceIdAndAuthId($filter, $request)
     {
-        $userInfo = $this->getUserInfo($request->auth_user_id); 
+        $userInfo = $this->getUserInfo($request->auth_user_id);
 
         $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->houseKeepingId);
 
-        if($areas->isEmpty())
-        {
-            return ["result"=>[],"nextId"=>null];
+        if ($areas->isEmpty()) {
+            return ['result' => [], 'nextId' => null];
         }
-        
-        foreach($areas as $area){
-            $zones[]  = $area->zone_id;
+
+        foreach ($areas as $area) {
+            $zones[] = $area->zone_id;
             $township[] = $area->township_id;
         }
-        
-        $vendorInformation = $this->vendorInformationModel->where('id',$userInfo->vendor_id)->first();
+
+        $vendorInformation = $this->vendorInformationModel->where('id', $userInfo->vendor_id)->first();
         $nextId = $request->nextId;
-        if($vendorInformation->is_individual!=$this->isIndividual){
+        if ($vendorInformation->is_individual != $this->isIndividual) {
             $getAll = Order::filter($filter)
-                        ->whereIn('zone_id',$zones)
-                        ->whereIn('township_id',$township)
-                        ->where('order_status',$this->pendingStatus)
-                        ->where('service_category_id',$this->houseKeepingId)
-                        ->where('vendor_id',$userInfo->vendor_id)
+                        ->whereIn('zone_id', $zones)
+                        ->whereIn('township_id', $township)
+                        ->where('order_status', $this->pendingStatus)
+                        ->where('service_category_id', $this->houseKeepingId)
+                        ->where('vendor_id', $userInfo->vendor_id)
                         ->filter($filter)->where(function ($query) use ($nextId) {
                             if ($nextId != 0) {
                                 $query->where('id', '<=', $nextId);
                             }
                         })->orderBy('id', 'DESC')->limit(10 + 1)->get();
-        }else
-        {
+        } else {
             $getAll = Order::filter($filter)
-                            ->select('orders.id','orders.customer_id','orders.zone_id','orders.township_id','orders.desire_date','orders.desire_time','orders.total_price','orders.point')
+                            ->select('orders.id', 'orders.customer_id', 'orders.zone_id', 'orders.township_id', 'orders.desire_date', 'orders.desire_time', 'orders.total_price', 'orders.point')
                             ->join('order_vendors', 'orders.id', '=', 'order_vendors.order_id')
-                            ->whereIn('zone_id',$zones)
-                            ->whereIn('township_id',$township)
-                            ->where('order_status',$this->pendingStatus)
-                            ->where('orders.service_category_id',$this->houseKeepingId)
+                            ->whereIn('zone_id', $zones)
+                            ->whereIn('township_id', $township)
+                            ->where('order_status', $this->pendingStatus)
+                            ->where('orders.service_category_id', $this->houseKeepingId)
                             ->where('order_vendors.vendor_id', $userInfo->vendor_id)
                             ->filter($filter)->where(function ($query) use ($nextId) {
                                 if ($nextId != 0) {
                                     $query->where('orders.id', '<=', $nextId);
                                 }
                             })->orderBy('orders.id', 'DESC')->limit(10 + 1)->get();
-            
-                $this->estimatePrice($getAll,$userInfo->vendor_id); 
+
+            $this->estimatePrice($getAll, $userInfo->vendor_id);
         }
 
         $totalCount = $getAll->count();
@@ -167,18 +158,16 @@ class OrderRepository extends BaseRepository
             $this->nextId = null;
         }
 
-        return ["result"=>$getAll,"nextId"=>$this->nextId];
-
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
-    public  function estimatePrice($orders,$vendorId)
+    public function estimatePrice($orders, $vendorId)
     {
-        foreach($orders as $order){
-            $getOrderDetail =  $this->houseKeepingOrdDetailModel->where('order_id',$order->id)->first();
-            $servicePriceDetail = $this->srvPriceModel->where('service_type_id',$getOrderDetail->service_type_id)->where('vendor_id', $vendorId)->first();
+        foreach ($orders as $order) {
+            $getOrderDetail = $this->houseKeepingOrdDetailModel->where('order_id', $order->id)->first();
+            $servicePriceDetail = $this->srvPriceModel->where('service_type_id', $getOrderDetail->service_type_id)->where('vendor_id', $vendorId)->first();
             $qtyPrice = $getOrderDetail->duration * ($servicePriceDetail->price ?? 0);
-            $order->total_price = $qtyPrice - ($order->point * $this->pricePerPoint);           
+            $order->total_price = $qtyPrice - ($order->point * $this->pricePerPoint);
         }
-       
     }
 }

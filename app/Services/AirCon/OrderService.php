@@ -34,7 +34,6 @@ class OrderService
     public function orderDetail($id, $authUserId)
     {
         $order = $this->orderRepo->getPendingOrderById($id);
-      
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
@@ -100,9 +99,9 @@ class OrderService
         if(!$vendorUser){
             throw new BadRequestException(trans('message.notFoundMsg')); 
         }
-        $inProgressOrderData = $this->orderRepo->getInprogressOrderData($serviceCategoryId,$request->orderId,$vendorUser->vendor_id);
-
-        if (!$inProgressOrderData) {
+        $order = $this->orderRepo->getInprogressOrderData($serviceCategoryId,$request->orderId,$vendorUser->vendor_id);
+        
+        if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         
@@ -116,17 +115,17 @@ class OrderService
         if($pointSetting){
             if($pointSetting->calculate_customer_point == config('enums.enableCalculatePoint')){
                 
-                $this->orderRepo->updateRewardPointToOrder($inProgressOrderData,$pointSetting->customer_point);
-                $this->customerRepo->updatePointToCustomer($inProgressOrderData->customer_id,$pointSetting->customer_point);
+                $this->orderRepo->updateRewardPointToOrder($order,$pointSetting->customer_point);
+                $this->customerRepo->updatePointToCustomer($order->customer_id,$pointSetting->customer_point);
             }
             if($pointSetting->calculate_vendor_point == config('enums.enableCalculatePoint')){
-                $this->vendorUserRepo->updatePointToVendor($inProgressOrderData->vendor_id,$pointSetting->vendor_point);
+                $this->vendorUserRepo->updatePointToVendor($order->vendor_id,$pointSetting->vendor_point);
             }
         }
      
-        $this->orderRepo->doneOrder($inProgressOrderData,$getTransaction,$request->auth_user_id);
+        $this->orderRepo->doneOrder($order,$getTransaction,$request->auth_user_id);
 
-        $this->voucherRepo->storeVoucher($request,$inProgressOrderData);
+        $this->voucherRepo->storeVoucher($request,$order);
        
     }
 
