@@ -8,7 +8,7 @@ use App\User;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model,VoucherDetail $vourcharDetailModel,User $vendorUsrModel)
+    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, User $vendorUsrModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -17,6 +17,10 @@ class VoucherRepository extends BaseRepository
 
     public function storeVoucher($request, $order)
     {
+        if ($request->oldVoucherId <> null) {
+            $this->update(['status'=>config('enums.voucherStatus.cancle')], $request->oldVoucherId);
+        }
+
         $voucherMaster =[
                 'order_id'=> $request->orderId,
                 'customer_id' => $order->customer_id,
@@ -66,19 +70,17 @@ class VoucherRepository extends BaseRepository
         return $this->update($updateDataVoucherMaster, $resultMaster->id);
     }
 
-    public function checkIsExistCancelled($orderId)
+    public function checkIsExistOldVoucher($oldVoucherId)
     {
-        $lastData = $this->model->where('order_id', $orderId)->orderBy('id', 'desc')->first();
-        return $lastData->status == config('enums.voucherStatus.cancle');
+        $oldVoucher = $this->getById($oldVoucherId);
+        if (!$oldVoucher) {
+            return false;
+        }
+        return $oldVoucher->status == config('enums.voucherStatus.success');
     }
-    public function vocherCancel($id)
+    public function checkVoucher($voucherId, $request)
     {
-        return $this->update(['status'=>1], $id);
-    }
-
-    public function checkVoucher($voucherId,$request)
-    {    
-        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
-        return $this->model->where('id',$voucherId)->where('vendor_id',$vendorUser->vendor_id)->first();
+        $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
+        return $this->model->where('id', $voucherId)->where('vendor_id', $vendorUser->vendor_id)->first();
     }
 }
