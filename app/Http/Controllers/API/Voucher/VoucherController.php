@@ -4,7 +4,7 @@ namespace App\Http\Controllers\API\Voucher;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Http\Requests\Voucher\VoucherCreateRequest;
+use App\Http\Requests\Voucher\VoucherRecreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Voucher\VoucherService;
 use App\Http\Resources\Voucher\VoucherDetailResource;
@@ -17,18 +17,10 @@ class VoucherController extends Controller
         $this->httpResponseUtility = $httpResponseUtility;
     }
 
-    public function vocherRecreate(VoucherCreateRequest $request)
+    public function vocherRecreate(VoucherRecreateRequest $request)
     {
         $data = $this->voucherService->vocherRecreate($request);
         if (!$data) {
-            return $this->httpResponseUtility->badRequestResponse();
-        }
-        return $this->httpResponseUtility->successResponse();
-    }
-
-    public function vocherCancel($id)
-    {
-        if (!$this->voucherService->vocherCancel($id)) {
             return $this->httpResponseUtility->badRequestResponse();
         }
         return $this->httpResponseUtility->successResponse();

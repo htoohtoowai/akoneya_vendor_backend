@@ -80,6 +80,5 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::get('voucher/{voucherId}', 'API\Voucher\VoucherController@voucherDetail');
         Route::post('voucher', 'API\Voucher\VoucherController@vocherRecreate');
-        Route::get('voucher/{id}/cancel', 'API\Voucher\VoucherController@vocherCancel');
     });
 });

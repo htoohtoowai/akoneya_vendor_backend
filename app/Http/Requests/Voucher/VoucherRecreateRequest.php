@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 use App\Http\Requests\BaseRequest;
 
-class VoucherCreateRequest extends BaseRequest
+class VoucherRecreateRequest extends BaseRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -27,6 +27,7 @@ class VoucherCreateRequest extends BaseRequest
     {
         return [
             'orderId' => 'required|integer|min:1',
+            'oldVoucherId' => 'required|integer|min:1',
             'discountPercent' => 'nullable|integer|min:0|max:100',
             'discountAmount' => 'nullable|integer|min:0',
             'remark' => 'nullable',
