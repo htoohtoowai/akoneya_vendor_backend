@@ -34,7 +34,6 @@ class OrderService
     public function orderDetail($id, $authUserId)
     {
         $order = $this->orderRepo->getPendingOrderById($id);
-      
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
@@ -101,7 +100,7 @@ class OrderService
             throw new BadRequestException(trans('message.notFoundMsg')); 
         }
         $order = $this->orderRepo->getInprogressOrderData($serviceCategoryId,$request->orderId,$vendorUser->vendor_id);
-
+        
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }

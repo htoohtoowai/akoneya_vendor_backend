@@ -50,13 +50,13 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::group(['prefix'=>'airConServices','namespace'=>'API\AirCon'], function () {
             Route::get('acceptedOrders/{orderId}', 'AcceptedOrderController@airConServiceOrderDetail');
-            Route::prefix('orders')->group(function () {
-                Route::post('/', 'OrderController@doneOrder');
+            Route::group(['prefix'=>'orders'],function () {
+                Route::post('/done', 'OrderController@doneOrder');
                 Route::get('/', 'OrderController@getAirConServiceOrderLists');
                 Route::get('/{id}', 'OrderController@airConServiceOrderDetail');
             });
         });
-       
+
         Route::get('/housekeepingServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@housekeepingServiceOrderDetail');
         Route::get('services/{serviceId}/checkSetup', 'API\VendorService\ServiceController@checkSetup');
 
@@ -69,10 +69,14 @@ Route::group(['middleware' => 'localization'], function () {
         Route::put('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
         Route::delete('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@deleteHKCompanyServiceType');
 
-        Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
-        Route::get('services/{serviceId}/orders/{orderId}/doneHousekeepingOrder', 'API\HouseKeeping\OrderController@doneOrder');
-        Route::get('housekeeping/orders', 'API\HouseKeeping\OrderController@getHouseKeepingOrderList');
-
+        Route::group(['prefix'=>'housekeeping','namespace'=>'API\HouseKeeping'],function () {
+            Route::group(['prefix'=>'orders'],function () {
+                Route::post('/done', 'OrderController@doneOrder');
+                Route::get('/', 'OrderController@getHouseKeepingOrderList');
+                Route::get('/{id}', 'OrderController@houseKeepingOrderDetail');
+            });
+        });
+       
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
         Route::get('order/{id}/comments', 'API\Comment\CommentController@getCommentsByOrderId');
         Route::put('order/{id}/comments/{commentId}', 'API\Comment\CommentController@updateCommentsByOrderId');

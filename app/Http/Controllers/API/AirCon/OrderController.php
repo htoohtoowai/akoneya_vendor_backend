@@ -40,6 +40,7 @@ class OrderController extends Controller
 
     public function airConServiceOrderDetail($id,Request $request)
     {
+      
         $data = $this->orderService->orderDetail($id,$request->auth_user_id);
         return $this->httpResponseUtility->successResponse(new AirConServiceOrderResource($data));
     }
@@ -52,7 +53,7 @@ class OrderController extends Controller
 
     public function doneOrder(DoneOrderRequest $request)
     {
-       
+      
         $this->orderService->doneOrder($this->serviceCategoryId,$request);
 
         return $this->httpResponseUtility->successResponse();
