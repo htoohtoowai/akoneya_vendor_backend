@@ -22,4 +22,14 @@ class VoucherService
         $customerId = $order->customer_id;
         return $this->voucherRepo->storeVoucher($request, $customerId);
     }
+
+    public function voucherDetail($voucherId,$request)
+    {
+        $voucher = $this->voucherRepo->checkVoucher($voucherId,$request);
+        if(!$voucher)
+        {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        return $this->voucherRepo->getById($voucherId);
+    }
 }

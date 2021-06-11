@@ -4,12 +4,14 @@ namespace App\Repositories\Voucher;
 use App\Repositories\BaseRepository;
 use App\Models\Vouchers\VoucherMaster;
 use App\Models\Vouchers\VoucherDetail;
+use App\User;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model,VoucherDetail $vourcharDetailModel)
+    public function __construct(VoucherMaster $model,VoucherDetail $vourcharDetailModel,User $vendorUsrModel)
     {
         $this->model = $model;
+        $this->vendorUsrModel = $vendorUsrModel;
         $this->vourcharDetailModel =  $vourcharDetailModel;
     }
 
@@ -67,5 +69,11 @@ class VoucherRepository extends BaseRepository
     public function checkCancle($orderId)
     {
        return $this->model->where('order_id',$orderId)->where('status',config('enums.voucherStatus.cancle'))->first();
+    }
+
+    public function checkVoucher($voucherId,$request)
+    {    
+        $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
+        return $this->model->where('id',$voucherId)->where('vendor_id',$vendorUser->vendor_id)->first();
     }
 }

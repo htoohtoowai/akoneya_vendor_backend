@@ -81,5 +81,6 @@ Route::group(['middleware' => 'localization'], function () {
         Route::delete('order/{id}/comments/{commentId}', 'API\Comment\CommentController@deleteCommentsByOrderId');
 
         Route::post('voucher', 'API\Voucher\VoucherController@storeVoucher');
+        Route::get('voucher/{voucherId}', 'API\Voucher\VoucherController@voucherDetail');
     });
 });
