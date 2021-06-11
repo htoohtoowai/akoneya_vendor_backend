@@ -16,9 +16,12 @@ class VoucherController extends Controller
         $this->httpResponseUtility = $httpResponseUtility;
     }
 
-    public function storeVoucher(VoucherCreateRequest $request)
+    public function vocherRecreate(VoucherCreateRequest $request)
     {
-        $data = $this->voucherService->storeVoucher($request);
-        return response()->json($data);
+        $data = $this->voucherService->vocherRecreate($request);
+        if (!$data) {
+            return $this->httpResponseUtility->notFoundResponse();
+        }
+        return $this->httpResponseUtility->successResponse();
     }
 }
