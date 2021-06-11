@@ -12,7 +12,7 @@ class VendorUserRepository extends BaseRepository
 
     public function updatePointToVendor($id,$point)
     {
-        $vendor = $this->model->getById($id);
+        $vendor = $this->getById($id);
         $updatePoint = $vendor->point-$point;
         $vendor->update(['point' => $updatePoint]);
     }

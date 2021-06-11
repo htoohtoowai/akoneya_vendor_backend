@@ -14,7 +14,7 @@ use App\Exceptions\BadRequestException;
 
 class OrderService
 {
-    public function __construct(OrderRepository $orderRepo, VendorRepository $vendorRepo, Customer $customerModel,VendorUserRepository $vendorUserRepo,TransactionRepository $transactionRepo,PointSettingRepository $pointSettingRepo,CustomerRepository $customerRepo,VoucherMasterRepository $voucherMasterRepo)
+    public function __construct(OrderRepository $orderRepo, VendorRepository $vendorRepo, Customer $customerModel,VendorUserRepository $vendorUserRepo,TransactionRepository $transactionRepo,PointSettingRepository $pointSettingRepo,CustomerRepository $customerRepo,VoucherRepository $voucherRepo)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
@@ -23,7 +23,7 @@ class OrderService
         $this->customerRepo = $customerRepo;
         $this->transactionRepo = $transactionRepo;
         $this->houseKeepingId = config('enums.houseKeepingId');
-        $this->voucherMasterRepo = $voucherMasterRepo;
+        $this->voucherRepo = $voucherRepo;
     }
 
     public function getAirConOrderLists($filter, $request)
@@ -96,20 +96,26 @@ class OrderService
     public function doneOrder($serviceCategoryId, $request)
     {
         $vendorUser = $this->vendorUserRepo->getById($request->auth_user_id);
+        
         if(!$vendorUser){
             throw new BadRequestException(trans('message.notFoundMsg')); 
         }
         $inProgressOrderData = $this->orderRepo->getInprogressOrderData($serviceCategoryId,$request->orderId,$vendorUser->vendor_id);
+
         if (!$inProgressOrderData) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
+        
         $getTransaction = $this->transactionRepo->getTransactionData($request->orderId,$serviceCategoryId,$vendorUser->vendor_id);
         if (!$getTransaction) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
+    
         $pointSetting = $this->pointSettingRepo->getPointSetting($serviceCategoryId);
+        
         if($pointSetting){
             if($pointSetting->calculate_customer_point == config('enums.enableCalculatePoint')){
+                
                 $this->orderRepo->updateRewardPointToOrder($inProgressOrderData,$pointSetting->customer_point);
                 $this->customerRepo->updatePointToCustomer($inProgressOrderData->customer_id,$pointSetting->customer_point);
             }
@@ -117,30 +123,11 @@ class OrderService
                 $this->vendorUserRepo->updatePointToVendor($inProgressOrderData->vendor_id,$pointSetting->vendor_point);
             }
         }
+     
         $this->orderRepo->doneOrder($inProgressOrderData,$getTransaction,$request->auth_user_id);
-        $this->storeVoucher($request,$inProgressOrderData->customer_id);
-        // return $this->orderRepo->doneOrder($inProgressOrderData,$getTransaction,$request->auth_user_id);
-    }
 
-    public function storeVoucher($request,$customerId)
-    {
-        $detail = $request->details;
-        $totalPrice = 0;
-        
-        $data =[
-            'order_id' => $request->orderId,
-            'customer_id' => $customerId,
-            'vendor_id' => $request->auth_user_id,
-            'total_price' =>  0,
-            'discount_percent' => $request->discountPercent,
-            'discount_amount' => $request->discountAmount,
-            'net_amount' => 0,
-            'status' => config('enums.voucherStatus.success'),
-            'date' => date('Y-m-d'),
-            'remark' => $request->remark
-
-        ];
-        $this->voucherMasterRepo->create($data);
+        $this->voucherRepo->storeVoucher($request,$inProgressOrderData->customer_id);
+       
     }
 
     public function cancelOrder($serviceCategoryId, $orderId, $request)
