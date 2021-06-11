@@ -20,7 +20,7 @@ class VoucherController extends Controller
     {
         $data = $this->voucherService->vocherRecreate($request);
         if (!$data) {
-            return $this->httpResponseUtility->notFoundResponse();
+            return $this->httpResponseUtility->badRequestResponse();
         }
         return $this->httpResponseUtility->successResponse();
     }
