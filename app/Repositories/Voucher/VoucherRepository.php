@@ -21,19 +21,18 @@ class VoucherRepository extends BaseRepository
             $this->update(['status'=>config('enums.voucherStatus.cancle')], $request->oldVoucherId);
         }
 
-        $voucherMaster =[
-                'order_id'=> $request->orderId,
-                'customer_id' => $order->customer_id,
-                'vendor_id' =>$order->vendor_id,
-                'total_price'=> 0,
-                'discount_percent' => $request->discountPercent,
-                'discount_amount' => $request->discountAmount,
-                'net_amount'=> 0,
-                'status' => 0,
-                'date' => date('Y-m-d'),
-                'remark' => $request->remark
-           ];
-        $resultMaster = $this->create($voucherMaster);
+        $resultMaster = $this->create([
+            'order_id'=> $request->orderId,
+            'customer_id' => $order->customer_id,
+            'vendor_id' =>$order->vendor_id,
+            'total_price'=> 0,
+            'discount_percent' => $request->discountPercent,
+            'discount_amount' => $request->discountAmount,
+            'net_amount'=> 0,
+            'status' => 0,
+            'date' => date('Y-m-d'),
+            'remark' => $request->remark
+        ]);
 
         foreach ($request->details as $item) {
             $lineTotal =0;
@@ -42,7 +41,7 @@ class VoucherRepository extends BaseRepository
             } else {
                 $lineTotal = ($item['price']*$item['qty']) -$item['discountAmount'];
             }
-            $voucherDetail=[
+            $this->vourcharDetailModel->create([
                 'voucher_master_id'=> $resultMaster->id,
                 'service_type_id'=> $item['serviceTypeId'],
                 'price' =>  $item['price'],
@@ -51,8 +50,7 @@ class VoucherRepository extends BaseRepository
                 'discount_amount' => $item['discountAmount'],
                 'line_total'=>  $lineTotal ,
                 'description' => $item['description']
-           ];
-            $this->vourcharDetailModel->create($voucherDetail);
+           ]);
         }
         
         $totalPiceMaster = $this->vourcharDetailModel->where('voucher_master_id', $resultMaster->id)->sum('line_total');
@@ -63,11 +61,10 @@ class VoucherRepository extends BaseRepository
             $netAmountMaster = $totalPiceMaster - $request->discountAmount;
         }
         
-        $updateDataVoucherMaster = [
+        return $this->update([
             'total_price' =>$totalPiceMaster,
             'net_amount'=> $netAmountMaster
-        ];
-        return $this->update($updateDataVoucherMaster, $resultMaster->id);
+        ], $resultMaster->id);
     }
 
     public function checkIsExistOldVoucher($oldVoucherId)
