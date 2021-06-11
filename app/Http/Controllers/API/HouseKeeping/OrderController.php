@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\HouseKeeping;
 
 use App\Filters\HouseKeeping\DateFilter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Order\DoneOrderRequest;
 use App\Http\Resources\HouseKeeping\HouseKeepingOrderResource;
 use App\Http\Resources\HouseKeeping\OrderListResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
@@ -30,7 +31,7 @@ class OrderController extends Controller
         return $this->httpResponseUtility->successResponse(new HouseKeepingOrderResource($data['result']));
     }
 
-    public function doneOrder(Request $request)
+    public function doneOrder(DoneOrderRequest $request)
     {
         $this->orderService->doneOrder($this->serviceCategoryId, $request);
 

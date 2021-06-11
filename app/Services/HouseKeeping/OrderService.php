@@ -67,7 +67,8 @@ class OrderService
             }
         }
         $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
-        $this->airConOrderRepo->updatePointHistory($order->id, $order->vendor_id, $order->order_status);
+
+        $this->airConOrderRepo->updatePointHistory($order->id, $order->vendor_id, config('enums.orderStatus.inProgress'), config('enums.orderStatus.done'));
         $this->voucherRepo->storeVoucher($request, $order);
     }
 

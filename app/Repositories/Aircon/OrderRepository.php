@@ -151,7 +151,7 @@ class OrderRepository extends BaseRepository
             throw new NotFoundException(trans('message.orderExist'));
         }
 
-        $this->updatePointHistory($request->orderId, $vendorUser->vendor_id, config('enums.orderStatus.inProgress'));
+        $this->updatePointHistory($request->orderId, $vendorUser->vendor_id, $this->pendingStatus, $this->inProgessStatus);
 
         if ($serviceCategoryID == config('enums.serviceCategory.aircon')) {
             $vendorOrderValidate = $this->model
@@ -258,7 +258,7 @@ class OrderRepository extends BaseRepository
             'vendor_user_id' => $authUserId,
             'status' => $this->doneStatus,
         ]);
-        $this->updatePointHistory($order->id, $order->vendor_id, $order->order_status);
+        $this->updatePointHistory($order->id, $order->vendor_id, $this->inProgessStatus, $order->order_status);
     }
 
     public function updateRewardPointToOrder($order, $rewardPoint)
@@ -372,7 +372,7 @@ class OrderRepository extends BaseRepository
         } else {
             $finalPrice = $realPrice - ($getPoint->point * $this->pricePerPoint);
             $getPoint->update([
-                'order_status' => $this->doneStatus,
+                'order_status' => $this->inProgessStatus,
                 'vendor_id' => $vendorId,
                 'date' => now(),
             ]);
@@ -381,9 +381,9 @@ class OrderRepository extends BaseRepository
         }
     }
 
-    public function updatePointHistory($orderId, $vendorId, $orderStatus)
+    public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
     {
-        $pointHistory = $this->pointHistoryModel->where('order_status', $this->pendingStatus)->where('order_id', $orderId)->first();
+        $pointHistory = $this->pointHistoryModel->where('order_status', $toCheckStatus)->where('order_id', $orderId)->first();
 
         if ($pointHistory) {
             $pointHistory->update([
