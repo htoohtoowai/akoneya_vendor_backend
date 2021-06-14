@@ -2,23 +2,19 @@
 
 namespace App\Http\Controllers\API\AirCon;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Http\Requests\VendorServices\ChangeOrderStatusRequest;
-
-use App\Http\Utilities\HttpResponseUtility;
-use App\Services\AirCon\OrderService;
-use App\Http\Resources\AirCon\AirConServiceOrderResource;
-use App\Http\Resources\AirCon\OrderAcceptResource;
-use App\Http\Resources\AirCon\OrderListResourceCollection;
 use App\Filters\AirCon\DateFilter;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\VendorServices\OrderConfirmRequest;
 use App\Http\Requests\VendorServices\UpdateTransactionRequest;
-use App\Services\CustomerNotificationService;
+use App\Http\Resources\AirCon\AirConServiceOrderResource;
+use App\Http\Resources\AirCon\OrderListResourceCollection;
+use App\Http\Utilities\HttpResponseUtility;
+use App\Services\AirCon\OrderService;
+use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
-    public function __construct(OrderService $orderService, HttpResponseUtility $httpResponseUtility,  DateFilter $dateFilter)
+    public function __construct(OrderService $orderService, HttpResponseUtility $httpResponseUtility, DateFilter $dateFilter)
     {
         $this->orderService = $orderService;
         $this->successStatusCode = config('http_status.success');
@@ -26,26 +22,26 @@ class OrderController extends Controller
         $this->successMsg = config('message.successMsg');
         $this->httpResponseUtility = $httpResponseUtility;
         $this->dateFilter = $dateFilter;
-
     }
 
     public function getAirConServiceOrderLists(Request $request)
     {
-
         $orders = $this->orderService->getAirConOrderLists($this->dateFilter, $request);
 
-        return $this->httpResponseUtility->successResponse(new OrderListResourceCollection($orders['result'],$orders['nextId']));
+        return $this->httpResponseUtility->successResponse(new OrderListResourceCollection($orders['result'], $orders['nextId']));
     }
 
-    public function airConServiceOrderDetail($id,Request $request)
+    public function airConServiceOrderDetail($id, Request $request)
     {
-        $data = $this->orderService->orderDetail($id,$request->auth_user_id);
+        $data = $this->orderService->orderDetail($id, $request->auth_user_id);
+
         return $this->httpResponseUtility->successResponse(new AirConServiceOrderResource($data));
     }
 
     public function orderConfirm(OrderConfirmRequest $request)
     {
         $servicePrice = $this->orderService->orderConfirm($request);
+
         return $this->httpResponseUtility->createResponse();
     }
 
@@ -66,7 +62,7 @@ class OrderController extends Controller
     public function updateTransaction(UpdateTransactionRequest $request)
     {
         $transaction = $this->orderService->updateTransaction($request);
+
         return $this->httpResponseUtility->updateResponse();
     }
-
 }
