@@ -3,26 +3,26 @@
 return [
     'enablePublishStatus' => 1,
     'privacy' => [
-    	'public' => 1,
-    	'friend' => 2,
-    	'only_me' => 3
+        'public' => 1,
+        'friend' => 2,
+        'only_me' => 3,
     ],
     'privacyName' => [
         1 => 'public',
         2 => 'friend',
-        3 => 'only_me'
+        3 => 'only_me',
     ],
     'mediaType' => [
-    	'image' => 1,
-    	'video' => 2
+        'image' => 1,
+        'video' => 2,
     ],
     'mediaTypeName' => [
         1 => 'image',
-        2 => 'video'
+        2 => 'video',
     ],
     'osTypes' => [
         'android' => 1,
-        'ios' => 2
+        'ios' => 2,
     ],
     'likeStatus' => true,
     'unLikeStatus' => false,
@@ -31,27 +31,27 @@ return [
     'perPage' => 10,
     'disableDeletedStatus' => 0,
     'reportType' => [
-    	'profile' => 1,
-    	'newsfeed' => 2
+        'profile' => 1,
+        'newsfeed' => 2,
     ],
     'orderStatus' => [
-        "pending" => 0,
-        "inProgress" => 1,
-        "done" => 2,
-        "rejected" => 3,
-        "cancelled" => 4,
+        'pending' => 0,
+        'inProgress' => 1,
+        'done' => 2,
+        'rejected' => 3,
+        'cancelled' => 4,
     ],
     'serviceCategory' => [
         'aircon' => 1,
-        'housekeeping' => 2
+        'housekeeping' => 2,
     ],
     'housekeepingVendorType' => [
         'freelancer' => 1,
         'company' => 2,
     ],
     'houseKeepingId' => 2,
-    'isPackage'=>1,
+    'isPackage' => 1,
     'inProgressOrderStatus' => 1,
     'isIndividual' => 1,
-    
+    'enableCalculatePoint' => 1,
 ];
