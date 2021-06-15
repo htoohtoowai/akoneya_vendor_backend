@@ -10,7 +10,7 @@ class ServiceTypeResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->service_name,
+            'name' => changeLanguage($request, $this->service_name, $this->mm_service_name, $this->zh_service_name),
         ];
     }
 }

@@ -35,7 +35,7 @@ class AcceptedOrderResource extends JsonResource
             'lat' => $this->address_latitude,
             'long' => $this->address_longitude,
             'totalPrice' => $this->total_price,
-            'zone' => config('zones.zoneSelections.'.$this->zone_id),
+            'zone' => trans('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
             
             

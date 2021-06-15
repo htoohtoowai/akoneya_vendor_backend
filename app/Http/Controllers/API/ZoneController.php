@@ -12,14 +12,13 @@ class ZoneController extends Controller
 {
     public function __construct(HttpResponseUtility $httpResponseUtility)
     {
-        $this->zones = config('zones.zoneSelections');
         $this->httpResponseUtility = $httpResponseUtility;
 
     }
 
     public function getZoneList()
     {
-    	$data = ZoneListResource::collection($this->zones)->sortBy('name')->values();
+    	$data = ZoneListResource::collection(trans('zones.zoneSelections'))->sortBy('name')->values();
         
 		return  $this->httpResponseUtility->successResponse($data);
     }
