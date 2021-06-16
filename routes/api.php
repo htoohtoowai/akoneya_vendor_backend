@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -35,7 +34,7 @@ Route::group(['middleware' => 'localization'], function () {
         Route::post('services/{serviceId}/prices', 'API\VendorService\PriceController@create');
         Route::put('services/{serviceId}/prices/{id}', 'API\VendorService\PriceController@update');
         Route::delete('services/{serviceId}/prices/{id}', 'API\VendorService\PriceController@delete');
-        
+
         Route::get('services/{serviceId}/areas', 'API\VendorService\AreaController@areaLists');
         Route::post('services/{serviceId}/areas', 'API\VendorService\AreaController@addArea');
         Route::put('services/{serviceId}/areas/{id}', 'API\VendorService\AreaController@updateArea');
@@ -48,9 +47,9 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('services/{serviceId}/orders/{orderId}/cancelOrder', 'API\AirCon\OrderController@cancelOrder');
         Route::get('services/{serviceId}/acceptedOrders', 'API\AirCon\AcceptedOrderController@getOrderListsByServiceCategoryId');
 
-        Route::group(['prefix'=>'airConServices','namespace'=>'API\AirCon'], function () {
+        Route::group(['prefix' => 'airConServices', 'namespace' => 'API\AirCon'], function () {
             Route::get('acceptedOrders/{orderId}', 'AcceptedOrderController@airConServiceOrderDetail');
-            Route::group(['prefix'=>'orders'],function () {
+            Route::group(['prefix' => 'orders'], function () {
                 Route::post('/done', 'OrderController@doneOrder');
                 Route::get('/', 'OrderController@getAirConServiceOrderLists');
                 Route::get('/{id}', 'OrderController@airConServiceOrderDetail');
@@ -62,21 +61,20 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::get('serviceCategory/{id}/houseKeepingServiceType', 'API\VendorService\ServiceController@getHKServiceTypeList');
 
-
         Route::get('houseKeepingCompanyServiceCategory', 'API\HouseKeeping\CompanyServiceCategoryController@getHkCompanyServicesCategory');
         Route::get('houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@getHKCompanyServiceTypeList');
         Route::post('houseKeepingCompanyServiceType', 'API\VendorService\ServiceController@createHKCompanyServiceType');
         Route::put('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
         Route::delete('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@deleteHKCompanyServiceType');
 
-        Route::group(['prefix'=>'housekeeping','namespace'=>'API\HouseKeeping'],function () {
-            Route::group(['prefix'=>'orders'],function () {
+        Route::group(['prefix' => 'housekeeping', 'namespace' => 'API\HouseKeeping'], function () {
+            Route::group(['prefix' => 'orders'], function () {
                 Route::post('/done', 'OrderController@doneOrder');
                 Route::get('/', 'OrderController@getHouseKeepingOrderList');
                 Route::get('/{id}', 'OrderController@houseKeepingOrderDetail');
             });
         });
-       
+
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
         Route::get('order/{id}/comments', 'API\Comment\CommentController@getCommentsByOrderId');
         Route::put('order/{id}/comments/{commentId}', 'API\Comment\CommentController@updateCommentsByOrderId');
