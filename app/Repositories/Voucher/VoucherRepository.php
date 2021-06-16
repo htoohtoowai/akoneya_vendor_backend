@@ -31,7 +31,7 @@ class VoucherRepository extends BaseRepository
             'discount_amount' => $request->discountAmount,
             'net_amount'=> 0,
             'status' => 0,
-            'date' => date('Y-m-d'),
+            'date' => date('Y-m-d H:i:s'),
             'remark' => $request->remark
         ]);
 
