@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Repositories\VendorServices;
+
 use App\Repositories\BaseRepository;
 use App\User;
 
@@ -10,10 +12,10 @@ class VendorUserRepository extends BaseRepository
         $this->model = $model;
     }
 
-    public function updatePointToVendor($id,$point)
+    public function updatePointToVendor($id, $point)
     {
         $vendor = $this->getById($id);
-        $updatePoint = $vendor->point-$point;
+        $updatePoint = $vendor->point - $point;
         $vendor->update(['point' => $updatePoint]);
     }
 }

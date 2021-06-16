@@ -385,6 +385,7 @@ class OrderRepository extends BaseRepository
     {
         $pointHistory = $this->pointHistoryModel->where('order_status', $toCheckStatus)->where('order_id', $orderId)->first();
 
+        //return $orderStatus;
         if ($pointHistory) {
             $pointHistory->update([
                 'order_status' => $orderStatus,
