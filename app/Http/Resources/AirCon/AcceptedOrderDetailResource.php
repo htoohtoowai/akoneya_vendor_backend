@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\AirCon;
 
+use App\Http\Resources\Voucher\VoucherMasterResouce;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class AcceptedOrderDetailResource extends JsonResource
@@ -46,7 +47,7 @@ class AcceptedOrderDetailResource extends JsonResource
                 'vehicle' => $this->orderConfirmationInfo->vehicle ?? null,
                 'estDuration' => $this->orderConfirmationInfo->desire_time ?? null,
             ],
-            // 'voucher' => ,
+            'vouchers' => VoucherMasterResouce::collection($this->voucherMasters),
         ];
     }
 }

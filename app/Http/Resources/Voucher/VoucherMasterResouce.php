@@ -17,7 +17,14 @@ class VoucherMasterResouce extends JsonResource
     {
         return [
             'id' => $this->id,
-            // '',
+            'code' => $this->voucher_code,
+            'totalPrice' => $this->total_price,
+            'discountPercent' => $this->discount_percent,
+            'discountAmount' => $this->discount_amount,
+            'netAmount' => $this->net_amount,
+            'status' => $this->status,
+            'date' => $this->date,
+            'remark' => $this->remark,
         ];
     }
 }

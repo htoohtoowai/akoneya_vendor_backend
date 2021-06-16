@@ -2,15 +2,17 @@
 
 namespace App\Http\Resources\HouseKeeping;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\TownshipListResource;
+use App\Http\Resources\Voucher\VoucherMasterResouce;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 class AcceptedOrderResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
+     *
      * @return array
      */
     public function toArray($request)
@@ -26,8 +28,8 @@ class AcceptedOrderResource extends JsonResource
             'address' => $this->address,
             'category' => optional($this->subServiceCategory)->name,
             'serviceName' => $this->houseKeepingServiceOrderDetails->serviceType->service_name,
-            'duration' => (boolean)$this->is_individual ? optional($this->houseKeepingServiceOrderDetails)->duration : null,
-            'squareFeet' => (boolean)$this->is_individual ? null : optional($this->houseKeepingServiceOrderDetails)->square_feet,
+            'duration' => (bool) $this->is_individual ? optional($this->houseKeepingServiceOrderDetails)->duration : null,
+            'squareFeet' => (bool) $this->is_individual ? null : optional($this->houseKeepingServiceOrderDetails)->square_feet,
             'eta' => optional($this->transaction)->eta,
             'point' => $this->point,
             'pricePerPoint' => config('point.houseKeepingService.price_per_point'),
@@ -37,8 +39,7 @@ class AcceptedOrderResource extends JsonResource
             'totalPrice' => $this->total_price,
             'zone' => trans('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
-            
-            
+            'vouchers' => VoucherMasterResouce::collection($this->voucherMasters),
         ];
     }
 }

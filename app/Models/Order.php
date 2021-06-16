@@ -72,6 +72,6 @@ class Order extends Model
 
     public function voucherMasters()
     {
-        return $this->belongsTo(VoucherMaster::class, 'order_id', 'id');
+        return $this->hasMany(VoucherMaster::class, 'order_id');
     }
 }
