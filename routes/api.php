@@ -44,17 +44,13 @@ Route::group(['middleware' => 'localization'], function () {
         Route::post('orders/confirm', 'API\AirCon\OrderController@orderConfirm');
         Route::post('orders/updateTransaction', 'API\AirCon\OrderController@updateTransaction');
 
+        Route::get('services/{serviceId}/orders/{orderId}/doneOrder', 'API\AirCon\OrderController@doneOrder');
         Route::get('services/{serviceId}/orders/{orderId}/cancelOrder', 'API\AirCon\OrderController@cancelOrder');
         Route::get('services/{serviceId}/acceptedOrders', 'API\AirCon\AcceptedOrderController@getOrderListsByServiceCategoryId');
 
-        Route::group(['prefix' => 'airConServices', 'namespace' => 'API\AirCon'], function () {
-            Route::get('acceptedOrders/{orderId}', 'AcceptedOrderController@airConServiceOrderDetail');
-            Route::group(['prefix' => 'orders'], function () {
-                Route::post('/done', 'OrderController@doneOrder');
-                Route::get('/', 'OrderController@getAirConServiceOrderLists');
-                Route::get('/{id}', 'OrderController@airConServiceOrderDetail');
-            });
-        });
+        Route::get('airConServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@airConServiceOrderDetail');
+        Route::get('airConServices/orders', 'API\AirCon\OrderController@getAirConServiceOrderLists');
+        Route::get('airconServices/orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
 
         Route::get('/housekeepingServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@housekeepingServiceOrderDetail');
         Route::get('services/{serviceId}/checkSetup', 'API\VendorService\ServiceController@checkSetup');
@@ -67,13 +63,9 @@ Route::group(['middleware' => 'localization'], function () {
         Route::put('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@updateHKCompanyServiceType');
         Route::delete('houseKeepingCompanyServiceType/{id}', 'API\VendorService\ServiceController@deleteHKCompanyServiceType');
 
-        Route::group(['prefix' => 'housekeeping', 'namespace' => 'API\HouseKeeping'], function () {
-            Route::group(['prefix' => 'orders'], function () {
-                Route::post('/done', 'OrderController@doneOrder');
-                Route::get('/', 'OrderController@getHouseKeepingOrderList');
-                Route::get('/{id}', 'OrderController@houseKeepingOrderDetail');
-            });
-        });
+        Route::get('housekeeping/orders/{id}', 'API\HouseKeeping\OrderController@houseKeepingOrderDetail');
+        Route::get('services/{serviceId}/orders/{orderId}/doneHousekeepingOrder', 'API\HouseKeeping\OrderController@doneOrder');
+        Route::get('housekeeping/orders', 'API\HouseKeeping\OrderController@getHouseKeepingOrderList');
 
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
         Route::get('order/{id}/comments', 'API\Comment\CommentController@getCommentsByOrderId');
@@ -82,5 +74,10 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::get('voucher/{voucherId}', 'API\Voucher\VoucherController@voucherDetail');
         Route::post('voucher', 'API\Voucher\VoucherController@vocherRecreate');
+
+        Route::group(['prefix' => 'v1.1'], function () {
+            Route::post('airconServices/orders/done', 'API\AirCon\OrderController@airConServiceOrderDone');
+            Route::post('housekeeping/orders/done', 'API\HouseKeeping\OrderController@houseKeepingOrderDone');
+        });
     });
 });

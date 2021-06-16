@@ -47,9 +47,16 @@ class OrderController extends Controller
         return $this->httpResponseUtility->createResponse();
     }
 
-    public function doneOrder(DoneOrderRequest $request)
+    public function airConServiceOrderDone(DoneOrderRequest $request)
     {
-        $this->orderService->doneOrder($this->serviceCategoryId, $request);
+        $this->orderService->airConServiceOrderDone($this->serviceCategoryId, $request);
+
+        return $this->httpResponseUtility->successResponse();
+    }
+
+    public function doneOrder($serviceCategoryId, $orderId, Request $request)
+    {
+        $this->orderService->doneOrder($serviceCategoryId, $orderId, $request);
 
         return $this->httpResponseUtility->successResponse();
     }
