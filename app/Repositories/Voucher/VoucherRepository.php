@@ -22,6 +22,7 @@ class VoucherRepository extends BaseRepository
         }
 
         $resultMaster = $this->create([
+            'voucher_code'=> $this->generateVoucherCode(),
             'order_id'=> $request->orderId,
             'customer_id' => $order->customer_id,
             'vendor_id' =>$order->vendor_id,
@@ -79,5 +80,14 @@ class VoucherRepository extends BaseRepository
     {
         $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
         return $this->model->where('id', $voucherId)->where('vendor_id', $vendorUser->vendor_id)->first();
+    }
+
+    public function generateVoucherCode()
+    {
+        $lastVoucher = $this->model->orderBy('voucher_code', 'desc')->first();
+        if ($lastVoucher) {
+            return $lastVoucher->voucher_code + 1;
+        }
+        return "1000";
     }
 }

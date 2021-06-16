@@ -24,7 +24,7 @@ class CreateVoucherMastersTable extends Migration
             $table->double('discount_amount')->nullable();
             $table->double('net_amount');
             $table->boolean('status')->default(0);
-            $table->date('date');
+            $table->timestamp('date');
             $table->string('remark')->nullable();
         });
     }
