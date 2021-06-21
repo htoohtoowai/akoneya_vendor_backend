@@ -74,4 +74,14 @@ class Order extends Model
     {
         return $this->hasMany(VoucherMaster::class, 'order_id');
     }
+
+    public function lastVoucher()
+    {
+        return $this->voucherMasters()->orderBy('id','desc')->first();
+    }
+
+    public function getTotalPrice()
+    {
+        return $this->lastVoucher() ? $this->lastVoucher()->net_amount : $this->total_price;
+    }
 }

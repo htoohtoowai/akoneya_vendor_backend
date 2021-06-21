@@ -36,7 +36,7 @@ class AcceptedOrderResource extends JsonResource
             'orderStatus' => $this->order_status,
             'lat' => $this->address_latitude,
             'long' => $this->address_longitude,
-            'totalPrice' => $this->total_price,
+            'totalPrice' => $this->getTotalPrice(),//$this->total_price,
             'zone' => trans('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
             'vouchers' => VoucherMasterResouce::collection($this->voucherMasters),
