@@ -26,18 +26,18 @@ class VoucherRecreateRequest extends BaseRequest
         return [
             'orderId' => 'required|integer|min:1',
             'oldVoucherId' => 'required|integer|min:1',
-            'discountPercent' => 'nullable|integer|min:0|max:100',
-            'discountAmount' => 'nullable|integer|min:0',
+            'discountPercent' => 'nullable|double|min:0|max:100',
+            'discountAmount' => 'nullable|double|min:0',
             'remark' => 'nullable',
             'details' => 'required|array|max:30',
             'details.*.serviceTypeId' => 'nullable|min:1',
             'details.*.isFreeText' => 'required|boolean',
             'details.*.description' => 'required_if:details.*.isFreeText,true',
             'details.*.isFoc' => 'required|boolean',
-            'details.*.price' => 'required|integer|min:0',
+            'details.*.price' => 'required|double|min:0',
             'details.*.qty' => 'required|integer|min:1',
-            'details.*.discountPercent' => 'nullable|integer|min:0|max:100',
-            'details.*.discountAmount' => 'nullable|integer|min:0',
+            'details.*.discountPercent' => 'nullable|double|min:0|max:100',
+            'details.*.discountAmount' => 'nullable|double|min:0',
         ];
     }
 }
