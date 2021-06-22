@@ -6,12 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class ServiceType extends Model
 {
-    protected $table = "service_types";
+    protected $table = 'service_types';
 
     protected $guarded = [];
 
     public $timestamps = false;
-
 
     public function subServiceCategory()
     {
