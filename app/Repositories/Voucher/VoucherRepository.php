@@ -45,7 +45,7 @@ class VoucherRepository extends BaseRepository
             }
             $this->vourcharDetailModel->create([
                 'voucher_master_id' => $resultMaster->id,
-                'service_type_id' => $item['serviceTypeId'],
+                'service_type_id' => $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'],
                 'price' => $item['price'],
                 'qty' => $item['qty'],
                 'discount_percent' => $item['discountPercent'],
