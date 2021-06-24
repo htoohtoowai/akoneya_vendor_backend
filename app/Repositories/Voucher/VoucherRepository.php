@@ -14,6 +14,7 @@ class VoucherRepository extends BaseRepository
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
         $this->vourcharDetailModel = $vourcharDetailModel;
+        $this->voucherSignDirectory = config('media.voucherSignDirectory');
     }
 
     public function storeVoucher($request, $order)
@@ -34,6 +35,7 @@ class VoucherRepository extends BaseRepository
             'status' => 0,
             'date' => date('Y-m-d H:i:s'),
             'remark' => $request->remark,
+            'sign' => $request->sign != null ? base64ImageUploadToAkoneyaMedia($request->sign, $this->voucherSignDirectory) : null,
         ]);
 
         foreach ($request->details as $item) {

@@ -25,6 +25,7 @@ class VoucherMasterResouce extends JsonResource
             'status' => $this->status,
             'date' => $this->date,
             'remark' => $this->remark,
+            'sign' => ($this->sign != null ? getFileUrlFromAkoneyaMedia($this->sign) : null),
         ];
     }
 }
