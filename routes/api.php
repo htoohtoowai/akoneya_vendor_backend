@@ -14,6 +14,16 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::group(['prefix' => 'v1.0'], function () {    
+    Route::get('checkServiceStatus',function(){
+        return  response()->json([
+            'result' => "",
+            'statusCode' => 200,
+            'message' => "success"
+        ],200);
+    }); 
+}); 
+
 Route::post('login', 'API\Auth\LoginController@login');
 
 Route::group(['middleware' => 'localization'], function () {
