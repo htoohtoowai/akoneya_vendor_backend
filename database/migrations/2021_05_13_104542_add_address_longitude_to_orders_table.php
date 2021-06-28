@@ -14,7 +14,7 @@ class AddAddressLongitudeToOrdersTable extends Migration
     public function up()
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->double('address_longitude')->after('address_latitude');
+            $table->double('address_longitude')->nullable()->after('address_latitude');
         });
     }
 
