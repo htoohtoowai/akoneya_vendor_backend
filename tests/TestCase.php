@@ -7,9 +7,10 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use App\User;
-use App\PersonalInformation;
 use JWTAuth;
-
+use App\Models\Vendors\VendorGroup;
+use App\Models\Vendors\VendorInformation;
+use App\Models\VendorDeviceToken;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -24,8 +25,11 @@ abstract class TestCase extends BaseTestCase
         $this->successMsg = trans('message.successMsg');
         $this->notFoundMsg = trans('message.notFoundMsg');
         $this->deletedMsg = trans('message.deleteSuccessMsg');
-        $this->user = $this->createUser();
-        $this->personalInfo = $this->createPersonalInfo($this->user);
+        $this->vendorGroup = $this->createVendorGroup();
+        $this->vendorInfo = $this->createVendorInformation($this->vendorGroup->id);
+        $this->user = $this->createUser($this->vendorInfo->id);
+        $this->vendorDeviceTokens = $this->createVendorDeviceTokens($this->user->id);
+
         $this->token = JWTAuth::fromUser($this->user);
         $this->headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         $this->setUaaAuthHttpFake();
@@ -47,29 +51,51 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
 
-    public function createUser()
+    public function createVendorGroup()
     {
-        return User::create([
-            'name' => config('mock_data.name'),
-            'email' => config('mock_data.email'),
-            'login_type' => config('mock_data.emailLoginType'),
-            'active_status' => "active",
-            'password' => bcrypt(config('mock_data.password'))
+        return VendorGroup::create([
+        'name' => 'Air Cleaner'
         ]);
     }
 
-    public function createPersonalInfo($user)
+    public function createVendorInformation($vendorGroupId)
     {
-        return  PersonalInformation::create([
-            'client_user_id' => $user->id,
-            'name' => $user->name,
-            'phone' => config('mock_data.phone'),
-            'image' => config('mock_data.fakeProfile'),
-            'email' => config('mock_data.email'),
-            'gender' => config('mock_data.gender'),
-            'date_of_birth' => config('mock_data.dateOfBirth'),
-            'bio' => config('mock_data.bio'),
-            'address' => config('mock_data.address'),
+        return VendorInformation::create([
+            'name' => 'Chan Chan in Hlaing',
+            'vendor_group_id' => $vendorGroupId,
+            'business_id' => 'Demo Vendor',
+            'business_logo' => config('mock_data.fakeProfile'),
+            'license_photo' =>config('mock_data.fakeProfile'),
+            'warranty' => '2',
+            'email' => 'vendor@gmail.com',
+            'phone' => '09234324',
+            'address' => 'Hlaing',
+        ]);
+    }
+
+    public function createUser($vendorInfoId)
+    {
+        return User::create([
+                'vendor_id' => $vendorInfoId,
+                'name' => 'Vendor User',
+                'email' => 'vendoruser1@gmail.com',
+                'login_type' => 'email',
+                'password' => bcrypt('222222'),
+                'profile_image'=>config('mock_data.fakeProfile'),
+                'point' => 100,
+                'created_at' => now(),
+                'updated_at' => now()
+                ]);
+    }
+
+    public function createVendorDeviceTokens($vendorUserId)
+    {
+        VendorDeviceToken::create([
+        'vendor_user_id' => $vendorUserId,
+        'device_id' => '33333333',
+        'device_token' => 'v1231231232341234',
+        'device_os_type' => 'ios',
+        'last_actived_at' => now(),
         ]);
     }
 
