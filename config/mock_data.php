@@ -29,11 +29,14 @@ return [
     "reportTypeProfile"=> 1,
     "reportTypeNewsfeed"=> 2,
     'reportTypeName' => [
-    	1 =>'profile',
-    	2 => 'newsfeed'
+        1 =>'profile',
+        2 => 'newsfeed'
     ],
     "serviceCategoryName" => "airCon Service",
     "serviceTypeName" => "Installation",
+    "voucherCode" => "1000",
+    "remark" => "This is remark",
+   
    
    
 ];

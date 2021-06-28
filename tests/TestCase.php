@@ -12,6 +12,7 @@ use App\Models\Vendors\VendorGroup;
 use App\Models\Vendors\VendorInformation;
 use App\Models\VendorDeviceToken;
 use App\Models\Vouchers\VoucherMaster;
+use App\Models\Vouchers\VoucherDetail;
 use App\Customer;
 use App\PersonalInformation;
 
@@ -37,8 +38,8 @@ abstract class TestCase extends BaseTestCase
         $this->token = JWTAuth::fromUser($this->user);
         $this->headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         $this->setUaaAuthHttpFake();
-        $this->customer = $this->createCustomer();
-        $this->createPersonalInfo = $this->createPersonalInfo($this->customer);
+        $this->voucher = $this->createVoucher();
+        $this->createVoucherDetail = $this->createVoucherDetail($this->voucher);
     }
 
     public function setUaaAuthHttpFake()
@@ -160,22 +161,55 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
     
-    // public function createVoucher()
-    // {
-    //     return VoucherMaster::create([
-    //         'voucher_code'=> $thi // $response = $this->get('/');
-
-        // $respos->generateVoucherCode(),
-    //         'order_id'=> $request->orderId,
-    //         'customer_id' => $order->customer_id,
-    //         'vendor_id' =>$order->vendor_id,
-    //         'total_price'=> 0,
-    //         'discount_percent' => $request->discountPercent,
-    //         'discount_amount' => $request->discountAmount,
-    //         'net_amount'=> 0,
-    //         'status' => 0,
-    //         'date' => date('Y-m-d H:i:s'),
-    //         'remark' => $request->remark
-    //     ]);
-    // }
+    public function createVoucher()
+    {
+        return VoucherMaster::create([
+            'voucher_code'=> config('mock_data.voucherCode'),
+            'order_id'=> 1,
+            'customer_id' => $this->createPersonalInfo->client_user_id,
+            'vendor_id' =>1,
+            'total_price'=> 70000,
+            'discount_percent' => 0,
+            'discount_amount' => 5000,
+            'net_amount'=> 65000,
+            'status' => 0,
+            'date' => date('Y-m-d H:i:s'),
+            'remark' => config('mock_data.remark'),
+        ]);
+    }
+    public function createVoucherDetail($voucher)
+    {
+        return VoucherDetail::create(
+            [
+                'voucher_master_id'=> $voucher->id,
+                'service_type_id'=> 1,
+                'price' =>  1000,
+                'qty' =>   3,
+                'discount_percent' =>  0,
+                'discount_amount' => 500,
+                'line_total'=>  2500 ,
+                'description' => null
+            ],
+            [
+                'voucher_master_id'=> $voucher->id,
+                'service_type_id'=> 2,
+                'price' =>  2000,
+                'qty' =>   5,
+                'discount_percent' =>  10,
+                'discount_amount' => 0,
+                'line_total'=>  9000 ,
+                'description' => null
+            ],
+            [
+                'voucher_master_id'=> $voucher->id,
+                'service_type_id'=> 0,
+                'price' =>  1000,
+                'qty' =>   3,
+                'discount_percent' =>  0,
+                'discount_amount' => 500,
+                'line_total'=>  2500 ,
+                'description' => 'Aircon pipe replace'
+            ]
+        );
+    }
 }
