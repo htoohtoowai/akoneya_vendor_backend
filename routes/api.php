@@ -13,6 +13,14 @@ use Illuminate\Support\Facades\Route;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+Route::get('checkServiceStatus',function(){
+    return  response()->json([
+        'result' => "",
+        'statusCode' => 200,
+        'message' => "success"
+    ],200);
+}); 
+
 
 Route::post('login', 'API\Auth\LoginController@login');
 
