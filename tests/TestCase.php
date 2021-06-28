@@ -74,5 +74,18 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
 
-    
+    public function createVendorUser()
+    {
+        return VendorUser::create([
+            'vendor_id' => 1,
+            'name' => config('mock_data.name'),
+            'login_type' => 'email',
+            'point' => 1000,
+            'profile_image' => null,
+            'email' => config('mock_data.email'),
+            'phone' => config('mock_data.phone'),
+            'password'=> bcrypt(config('mock_data.password')),
+            'status' => 1
+        ]);
+    }
 }
