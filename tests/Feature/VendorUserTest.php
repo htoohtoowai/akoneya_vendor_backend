@@ -8,15 +8,19 @@ use Tests\TestCase;
 
 class VendorUserTest extends TestCase
 {
-    /**
-     * A basic feature test example.
-     *
-     * @return void
-     */
-    public function testExample()
+    public function setUp(): void
     {
-        $response = $this->get('/');
-
-        $response->assertStatus(200);
+        parent::setUp();
+        $this->vendorUser = $this->createVendorUser();
+    }
+    public function testVendorUser()
+    {
+        $response = $this->get("/api/v1.0/airConServices/airConPowers", $this->headers);
+        $response->createVendorUser();
+        $response->assertJson([
+            "result" => null,
+            "statusCode" => config('http_status.created'),
+            "message" => config('message.saveSuccessMsg')
+        ]);
     }
 }
