@@ -13,8 +13,14 @@ class AddAddressLatitudeToOrdersTable extends Migration
      */
     public function up()
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->double('address_latitude')->nullable()->after('is_individual');
+        $driver = Schema::connection($this->getConnection())->getConnection()->getDriverName(); 
+        Schema::table('orders', function (Blueprint $table) use ($driver) {
+            if ('sqlite' === $driver) {
+                $table->double('address_latitude')->after('is_individual')->default("");
+            }
+            else{
+                $table->double('address_latitude')->nullable()->after('is_individual');
+            }
         });
     }
 
