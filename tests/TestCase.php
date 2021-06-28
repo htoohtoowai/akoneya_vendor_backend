@@ -11,6 +11,9 @@ use JWTAuth;
 use App\Models\Vendors\VendorGroup;
 use App\Models\Vendors\VendorInformation;
 use App\Models\VendorDeviceToken;
+use App\Models\Vouchers\VoucherMaster;
+use App\Customer;
+use App\PersonalInformation;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -29,10 +32,13 @@ abstract class TestCase extends BaseTestCase
         $this->vendorInfo = $this->createVendorInformation($this->vendorGroup->id);
         $this->user = $this->createUser($this->vendorInfo->id);
         $this->vendorDeviceTokens = $this->createVendorDeviceTokens($this->user->id);
-
+        $this->customer = $this->createCustomer();
+        $this->createPersonalInfo = $this->createPersonalInfo($this->customer);
         $this->token = JWTAuth::fromUser($this->user);
         $this->headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         $this->setUaaAuthHttpFake();
+        $this->customer = $this->createCustomer();
+        $this->createPersonalInfo = $this->createPersonalInfo($this->customer);
     }
 
     public function setUaaAuthHttpFake()
@@ -126,4 +132,50 @@ abstract class TestCase extends BaseTestCase
             "statusCode" => $this->badRequestStatusCode,
         ];
     }
+
+
+    public function createCustomer()
+    {
+        return Customer::create([
+            'name' => config('mock_data.name'),
+            'email' => config('mock_data.email'),
+            'login_type' => config('mock_data.emailLoginType'),
+            'active_status' => "active",
+            'password' => bcrypt(config('mock_data.password'))
+        ]);
+    }
+
+    public function createPersonalInfo($customer)
+    {
+        return  PersonalInformation::create([
+            'client_user_id' => $customer->id,
+            'name' => $customer->name,
+            'phone' => config('mock_data.phone'),
+            'image' => config('mock_data.fakeProfile'),
+            'email' => config('mock_data.email'),
+            'gender' => config('mock_data.gender'),
+            'date_of_birth' => config('mock_data.dateOfBirth'),
+            'bio' => config('mock_data.bio'),
+            'address' => config('mock_data.address'),
+        ]);
+    }
+    
+    // public function createVoucher()
+    // {
+    //     return VoucherMaster::create([
+    //         'voucher_code'=> $thi // $response = $this->get('/');
+
+        // $respos->generateVoucherCode(),
+    //         'order_id'=> $request->orderId,
+    //         'customer_id' => $order->customer_id,
+    //         'vendor_id' =>$order->vendor_id,
+    //         'total_price'=> 0,
+    //         'discount_percent' => $request->discountPercent,
+    //         'discount_amount' => $request->discountAmount,
+    //         'net_amount'=> 0,
+    //         'status' => 0,
+    //         'date' => date('Y-m-d H:i:s'),
+    //         'remark' => $request->remark
+    //     ]);
+    // }
 }
