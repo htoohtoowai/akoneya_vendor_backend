@@ -9,8 +9,7 @@ use Illuminate\Support\Facades\Http;
 use App\User;
 use App\PersonalInformation;
 use JWTAuth;
-use App\Models\Service\ServiceCategory;
-use App\Models\Service\ServiceType;
+
 
 abstract class TestCase extends BaseTestCase
 {
@@ -74,5 +73,30 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
 
-    
+
+    public function successJson($result, $statusCode, $message)
+    {
+        return [
+            "result" => $result,
+            "statusCode" => $statusCode,
+            "message" =>  $message
+        ];
+    }
+
+    public function failedJson()
+    {
+        return [
+            "result" => null,
+            "statusCode" => $this->badRequestStatusCode,
+            "message" =>  $this->notFoundMsg
+        ];
+    }
+
+    public function failedJsonForValidation()
+    {
+        return [
+            "result" => null,
+            "statusCode" => $this->badRequestStatusCode,
+        ];
+    } 
 }
