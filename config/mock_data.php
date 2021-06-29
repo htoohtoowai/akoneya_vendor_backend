@@ -64,7 +64,7 @@ return [
         "activeStatus"=> 0,
         "cancelStatus"=> 1,
         "price"=> 1000,
-        "qty"=> 1000,
+        "qty"=> 10,
         "lineTotal"=> 55000,
         "description" => 'Voucher Description',
         "serviceTypeIdOne" => 1,

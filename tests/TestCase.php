@@ -173,8 +173,9 @@ abstract class TestCase extends BaseTestCase
             'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
             'net_amount'=> config('mock_data.voucherInfo.netAmount'),
             'status' => config('mock_data.voucherInfo.activeStatus'),
-            'date' => date('Y-m-d H:i:s'),
+            'date' => now(),
             'remark' => config('mock_data.remark'),
+            'sign' =>null,
         ]);
     }
     public function createVoucherDetail($voucher)

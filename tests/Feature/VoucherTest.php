@@ -10,36 +10,46 @@ use App\Models\Vouchers\VoucherDetail;
 
 class VoucherTest extends TestCase
 {
-    public function SuccessRecreateVoucher()
+    public function testSuccessRecreateVoucher()
     {
         $requestBody = [
             "orderId"=>131,
             "oldVoucherId"=>5,
-            "discountPercent"=>"",
-            "discountAmount"=>2000,
-            "remark"=>"Data Prepare",
+            "discountPercent"=>null,
+            "discountAmount"=>config('mock_data.voucherInfo.discountAmount'),
+            "remark"=>config('mock_data.remark'),
             "sign"=>null,
             "details"=>[
                 [
-                "serviceTypeId" => 4,
+                "serviceTypeId" => config('mock_data.voucherInfo.serviceTypeIdOne'),
                  "isFreeText" => false,
-                 "description"=>"",
+                 "description"=>null,
                  "isFoc"=>false,
-                 "price"=>5000,
-                 "qty"=>5,
-                 "discountPercent"=> "",
-                 "discountAmount"=>2000
+                 "price"=>config('mock_data.voucherInfo.price'),
+                 "qty"=>config('mock_data.voucherInfo.qty'),
+                 "discountPercent"=>null,
+                 "discountAmount"=>config('mock_data.voucherInfo.discountAmount'),
                 ],
                 [
-                "serviceTypeId" => 5,
-                 "isFreeText" => true,
-                 "description"=>"Testing",
+                "serviceTypeId" => config('mock_data.voucherInfo.serviceTypeIdTwo'),
+                 "isFreeText" => false,
+                 "description"=>null,
                  "isFoc"=>false,
-                 "price"=>5000,
-                 "qty"=>5,
-                 "discountPercent"=> "",
-                 "discountAmount"=>2000
-                ]
+                 "price"=>config('mock_data.voucherInfo.price'),
+                 "qty"=>config('mock_data.voucherInfo.qty'),
+                 "discountPercent"=>config('mock_data.voucherInfo.discountPercent'),
+                 "discountAmount"=>null,
+                ],
+                [
+                "serviceTypeId" => null,
+                "isFreeText" => true,
+                "description"=>config('mock_data.voucherInfo.description'),
+                "isFoc"=>false,
+                "price"=>config('mock_data.voucherInfo.price'),
+                "qty"=>config('mock_data.voucherInfo.qty'),
+                "discountPercent"=>config('mock_data.voucherInfo.discountPercent'),
+                "discountAmount"=>null,
+                ],
              ]
             ];
         $response = $this->json('POST', 'api/voucher', $requestBody, $this->headers);
