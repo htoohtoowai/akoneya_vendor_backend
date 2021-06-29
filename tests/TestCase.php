@@ -50,7 +50,8 @@ abstract class TestCase extends BaseTestCase
         $this->createHKCompanySubServiceCategory = $this->createHKCompanySubServiceCategory();
         $this->serviceCategory = $this->createServiceCategory();
         $this->createSuccessMsg = trans('message.createSuccessMsg');
-        // $this->serviceArea = $this->createServiceArea();
+        $this->township = $this->createTownship();
+        $this->updateSuccessMsg = trans('message.updateSuccessMsg');
     }
 
     public function setUaaAuthHttpFake()
@@ -156,8 +157,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     public function createHKCompanyServiceType($subServiceCategoryId)
-    {  
-
+    {
         return ServiceType::create([
             'service_category_id' => config('enums.serviceCategory.housekeeping'),
             'service_name' => "Hourly",
@@ -254,12 +254,8 @@ abstract class TestCase extends BaseTestCase
             ],
             [
                 'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdTwo'),
-                'price' =>  config('mock_data.voucherInfo.price'),
-                'qty' =>   config('mock_data.voucherInfo.qty'),
-                'discount_percent' =>  null,
-                'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
-                'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
+                'service_type_id'=> config('mock_dat  
+                ucherInfo.lineTotal'),
                 'description' => null
             ],
             [
@@ -277,7 +273,6 @@ abstract class TestCase extends BaseTestCase
 
     public function createServiceCategory()
     {
-    
         $datas = [
             [
             'name' => config('mock_data.airconServiceName')
@@ -294,7 +289,8 @@ abstract class TestCase extends BaseTestCase
     {
         $faker = new Faker\Generator();
         $faker->addProvider(new Faker\Provider\ne_NP\Address($faker));
-        return  Township::create(
+        Township::insert(
+            [
             [
                 'township_name' => $faker->cityName,
                 'zone_id' => config('zones.zoneSelections.1.id'),
@@ -355,16 +351,17 @@ abstract class TestCase extends BaseTestCase
                 'township_name' => $faker->cityName,
                 'zone_id' => config('zones.zoneSelections.15.id'),
             ]
+            ]
         );
     }
 
-    public function createServiceArea()
+    public function createServiceArea($serviceCategoryId)
     {
         return  ServiceArea::create([
-            "service_category_id"=>$this->serviceCategory->id,
+            "service_category_id"=>$serviceCategoryId,
             "vendor_id"=>$this->vendorInfo->id,
             "zone_id"=>config('mock_data.zoneId'),
-            "township_id"=>$this->township->id,
+            "township_id"=>1,
         ]);
     }
 }

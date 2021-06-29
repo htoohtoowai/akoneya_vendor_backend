@@ -87,7 +87,7 @@ class AirconOrderTest extends TestCase
         ]);
     }
 
-    public function ConfirmOrderSuccessfully()
+    public function testConfirmOrderSuccessfully()
     {
         $this->createAirConServiceOrder = $this->createAirConServiceOrderSuccessfully();
         $this->createOrderVendorsSuccessfully($this->createAirConServiceOrder);

@@ -6,17 +6,19 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\Models\Township;
+use App\Models\Service\ServiceArea;
 
 class ServiceAreaTest extends TestCase
 {
     public function testSuccessCreateServiceArea()
     {
-        $this->createVendorAvailableService($this->vendorInfo->id, $this->serviceCategory->id);
+        $serviceCategoryId = rand(config('mock_data.serviceRand.from'), config('mock_data.serviceRand.to'));
+        $this->createVendorAvailableService($this->vendorInfo->id, $serviceCategoryId);
         $requestBody = [
-            "zoneId"=>config('zones.zoneSelections.1.id'),
-            "townshipId"=>$this->township->id,
+            "zoneId"=>config('mock_data.zoneId'),
+            "townshipId"=> config('mock_data.townshipId'),
             ];
-        $response = $this->json('POST', 'api/services/'.$this->serviceCategory->id.'/areas', $requestBody, $this->headers);
+        $response = $this->json('POST', 'api/services/'.$serviceCategoryId.'/areas', $requestBody, $this->headers);
         $response->assertJson(
             $this->successJson(
                 null,
@@ -28,20 +30,22 @@ class ServiceAreaTest extends TestCase
 
     public function testSuccessUpdateServiceArea()
     {
-        $this->createVendorAvailableService($this->vendorInfo->id, $this->serviceCategory->id);
-        $this->serviceArea = $this->createServiceArea();
+        $serviceCategoryId = rand(config('mock_data.serviceRand.from'), config('mock_data.serviceRand.to'));
+        $this->createVendorAvailableService($this->vendorInfo->id, $serviceCategoryId);
+        $serviceArea = $this->createServiceArea($serviceCategoryId);
+        $townshipId = rand(config('mock_data.townshipRand.from'), config('mock_data.townshipRand.to'));
+        $township = Township::find($townshipId);
         $requestBody = [
-            "zoneId"=>config('mock_data.zoneId'),
-            "townshipId"=>1,
+            "zoneId"=>$township->zone_id,
+            "townshipId"=>$township->id,
             ];
-        $response = $this->json('PUT', 'api/services/'.$this->serviceCategory->id.'/areas'.'/'.$this->serviceArea->id, $requestBody, $this->headers);
-        dd($response);
+        $response = $this->json('PUT', 'api/services/'.$serviceCategoryId.'/areas'.'/'.$serviceArea->id, $requestBody, $this->headers);
         $response->assertOk();
         $response->assertJson(
             $this->successJson(
                 null,
-                $this->createStatusCode,
-                $this->createSuccessMsg
+                $this->successStatusCode,
+                $this->updateSuccessMsg
             )
         );
     }

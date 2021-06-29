@@ -21,7 +21,7 @@ return [
     "houseKeepingServiceId" => 2,
     "airconServiceName" => "Aircon Service",
     "hkServiceName" => "House Keeping Service",
-    "zoneId"=> '14',
+    "zoneId"=> '12',
     "zoneName"=> "Yangon Region",
 
     "townshipId"=> 12,
@@ -76,6 +76,14 @@ return [
         "serviceTypeIdTwo" => 2,
         "serviceTypeIdThree" => 3,
 
+    ],
+    'serviceRand'=>[
+        'from'=>1,
+        'to'=>2
+    ],
+    'townshipRand'=>[
+        'from'=>1,
+        'to'=>15
     ]
     
 
