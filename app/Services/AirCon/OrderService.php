@@ -101,6 +101,7 @@ class OrderService
         if (!$vendorUser) {
             throw new BadRequestException(trans('message.notFoundMsg'));
         }
+
         $order = $this->orderRepo->getInprogressOrderData($serviceCategoryId, $request->orderId, $vendorUser->vendor_id);
 
         if (!$order) {
@@ -108,10 +109,10 @@ class OrderService
         }
 
         $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $serviceCategoryId, $vendorUser->vendor_id);
+
         if (!$getTransaction) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-
         $pointSetting = $this->pointSettingRepo->getPointSetting($serviceCategoryId);
 
         if ($pointSetting) {

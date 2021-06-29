@@ -9,7 +9,8 @@ class AcceptedOrderServiceDetailResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
+     *
      * @return array
      */
     public function toArray($request)
@@ -21,7 +22,8 @@ class AcceptedOrderServiceDetailResource extends JsonResource
             'price' => $this->price,
             'airConType' => changeLanguage($request, $this->airConType->name, $this->airConType->mm_name, $this->airConType->zh_name),
             'airConPower' => changeLanguage($request, $this->airConPower->name, $this->airConPower->mm_name, $this->airConPower->zh_name),
-            'serviceType'=> changeLanguage($request, $this->serviceType->service_name, $this->serviceType->mm_service_name, $this->serviceType->zh_service_name)
+            'serviceTypeId' => $this->serviceType->id,
+            'serviceType' => changeLanguage($request, $this->serviceType->service_name, $this->serviceType->mm_service_name, $this->serviceType->zh_service_name),
         ];
     }
 }
