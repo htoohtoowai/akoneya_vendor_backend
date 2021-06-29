@@ -67,6 +67,23 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
 
+
+    public function setFirebaseHttpFake()
+    {
+        Http::fake([
+            // Stub a JSON response for Firebase FCM Service
+            config('services.fcm.url') => Http::response([
+                'multicast_id' => 6692833006585714998,
+                'success' => 1,
+                'failure' => 0,
+                'canonical_ids' => 0,
+                "results" => [
+                    "message_id" => "0:1610080661795997%8f12a3548f12a354"
+                ]
+            ],200,['Headers'])
+        ]);
+    }
+
     public function createVendorGroup()
     {
         return VendorGroup::create([
