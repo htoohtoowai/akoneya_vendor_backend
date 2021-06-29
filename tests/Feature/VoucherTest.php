@@ -8,12 +8,7 @@ use Tests\TestCase;
 
 class VoucherTest extends TestCase
 {
-    public function setUp(): void
-    {
-        parent::setUp();
-    }
-
-    public function successCreateVoucher()
+    public function testSuccessRecreateVoucher()
     {
         $requestBody = ["orderId"=>161,
                         "oldVoucherId"=>91,
@@ -41,19 +36,17 @@ class VoucherTest extends TestCase
                             "qty"=>5,
                             "discountPercent"=> "",
                             "discountAmount"=>2000
-                            ]
-                            ]
+                            ],
+                        ],
                         ];
         $response = $this->json('POST', 'api/voucher', $requestBody, $this->headers);
-        $response->assertCreated();
-        $response->assertJson($this->successJson(
-            [
-               [
-                  
-                ]
-            ],
-            $this->successStatusCode,
-            $this->successMsg
-        ));
+        $response->assertStatus(200);
+        $response->assertJson(
+            $this->successJson(
+                null,
+                $this->successStatusCode,
+                $this->successMsg
+            )
+        );
     }
 }
