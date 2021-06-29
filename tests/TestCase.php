@@ -18,7 +18,8 @@ use App\PersonalInformation;
 use App\Models\Vendors\VendorAvaliableService;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Service\ServiceType;
-
+use App\Models\Service\ServiceCategory;
+use App\Models\Township;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -45,6 +46,9 @@ abstract class TestCase extends BaseTestCase
         $this->voucher = $this->createVoucher();
         $this->createVoucherDetail = $this->createVoucherDetail($this->voucher);
         $this->createHKCompanySubServiceCategory = $this->createHKCompanySubServiceCategory();
+        $this->serviceCategory = $this->createServiceCategory();
+        $this->township = $this->createTownship();
+        $this->createSuccessMsg = trans('message.createSuccessMsg');
     }
 
     public function setUaaAuthHttpFake()
@@ -115,8 +119,8 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
 
-    public function createVendorAvailableService($vendorId,$serviceCategoryId)
-    {  
+    public function createVendorAvailableService($vendorId, $serviceCategoryId)
+    {
         return VendorAvaliableService::create([
             'vendor_id' => $vendorId,
             'service_category_id' => $serviceCategoryId,
@@ -124,7 +128,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     public function createHKCompanySubServiceCategory()
-    {  
+    {
         return SubServiceCategory::create([
             'name' => config('mock_data.hkCompanyServiceType.name'),
             'service_category_id' => config('enums.serviceCategory.housekeeping'),
@@ -133,7 +137,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     public function createHKCompanyServiceType()
-    {  
+    {
         return ServiceType::create([
             'service_category_id' => config('enums.serviceCategory.housekeeping'),
             'service_name' => config('enums.serviceCategory.housekeeping'),
@@ -250,4 +254,25 @@ abstract class TestCase extends BaseTestCase
             ]
         );
     }
+
+    public function createServiceCategory()
+    {
+        return  ServiceCategory::create(
+            [
+            'name' => config('mock_data.airconServiceName'),
+            ],
+            [
+            'name' => config('mock_data.hkServiceName'),
+            ]
+        );
+    }
+
+    public function createTownship()
+    {
+        return  Township::create([
+            'township_name' => 'Ahlone',
+            'zone_id' => config('mock_data.zoneId'),
+        ]);
+    }
+    
 }
