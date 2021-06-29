@@ -20,6 +20,8 @@ use App\Models\Service\SubServiceCategory;
 use App\Models\Service\ServiceType;
 use App\Models\Service\ServiceCategory;
 use App\Models\Township;
+use App\Models\Service\ServiceArea;
+use Faker;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -49,6 +51,7 @@ abstract class TestCase extends BaseTestCase
         $this->serviceCategory = $this->createServiceCategory();
         $this->township = $this->createTownship();
         $this->createSuccessMsg = trans('message.createSuccessMsg');
+        // $this->serviceArea = $this->createServiceArea();
     }
 
     public function setUaaAuthHttpFake()
@@ -80,7 +83,7 @@ abstract class TestCase extends BaseTestCase
                 "results" => [
                     "message_id" => "0:1610080661795997%8f12a3548f12a354"
                 ]
-            ],200,['Headers'])
+            ], 200, ['Headers'])
         ]);
     }
 
@@ -286,10 +289,79 @@ abstract class TestCase extends BaseTestCase
 
     public function createTownship()
     {
-        return  Township::create([
-            'township_name' => 'Ahlone',
-            'zone_id' => config('mock_data.zoneId'),
+        $faker = new Faker\Generator();
+        $faker->addProvider(new Faker\Provider\ne_NP\Address($faker));
+        return  Township::create(
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.1.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.2.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.3.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.4.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.5.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.6.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.7.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.8.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.9.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.10.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.11.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.12.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.13.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.14.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.15.id'),
+            ]
+        );
+    }
+
+    public function createServiceArea()
+    {
+        return  ServiceArea::create([
+            "service_category_id"=>$this->serviceCategory->id,
+            "vendor_id"=>$this->vendorInfo->id,
+            "zone_id"=>config('mock_data.zoneId'),
+            "township_id"=>$this->township->id,
         ]);
     }
-    
 }

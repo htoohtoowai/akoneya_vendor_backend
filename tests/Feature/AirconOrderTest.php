@@ -33,7 +33,7 @@ class AirconOrderTest extends TestCase
     public function createAirConServiceOrderSuccessfully()
     {
         return Order::create([
-            'order_code' => mt_rand(1001,9999),
+            'order_code' => mt_rand(1001, 9999),
             'vendor_id' => $this->vendorInfo->id,
             'customer_id' => 1,
             'service_category_id' => config('order_data.serviceCatId'),
@@ -67,7 +67,7 @@ class AirconOrderTest extends TestCase
     public function CreateHouseKeepingServiceOrderSuccessfully()
     {
         return Order::create([
-            'order_code' => mt_rand(1001,9999),
+            'order_code' => mt_rand(1001, 9999),
             'vendor_id' => $this->vendorInfo->id,
             'customer_id' => $this->customer->id,
             'service_category_id' => config('order_data.serviceCatId'),
@@ -87,7 +87,7 @@ class AirconOrderTest extends TestCase
         ]);
     }
 
-    public function testConfirmOrderSuccessfully()
+    public function ConfirmOrderSuccessfully()
     {
         $this->createAirConServiceOrder = $this->createAirConServiceOrderSuccessfully();
         $this->createOrderVendorsSuccessfully($this->createAirConServiceOrder);
@@ -108,5 +108,4 @@ class AirconOrderTest extends TestCase
             $this->createdMsg
         ));
     }
-
 }
