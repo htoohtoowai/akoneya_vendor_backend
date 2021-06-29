@@ -5,6 +5,7 @@ return [
     'email' => "test@gmail.com",
     'unknownEmail' => "unknown@gmail.com",
     'password' => 123456,
+    'newPassword' => 2123456,
     'emailLoginType' => "email",
     'quote' => "This is quote.",
     'phoneLoginType' => "phone",
@@ -40,5 +41,24 @@ return [
         "rejected"=>3,
         "cancelled"=>4
     ],
-    "totalPrice"=> 55000
+    "totalPrice"=> 55000,
+    "vendorInfo"=>[
+        'groupName' => 'Air Cleaner',
+        'name' => 'Cleaner Company',
+        'businessId' => '77777231',
+        'businessLogo' => config('mock_data.fakeProfile'),
+        'licensePhoto' =>config('mock_data.fakeProfile'),
+        'warranty' => '2',
+        'email' => 'vendor@gmail.com',
+        'phone' => '09234324',
+        'address' => 'Hlaing',
+    ],
+    "deviceId"=> "33333333",
+    "deviceToken"=> "v1231231232341234",
+    "updateDeviceToken"=> "update231231232341234",
+
+
+
+
+   
 ];

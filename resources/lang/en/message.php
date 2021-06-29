@@ -14,7 +14,6 @@ return [
     'notFoundZone' => "This zone was not found.",
     'notFoundTsp' => "This township was not found.",
     'notFoundArea' => "This area was not found.",
-
     'createSuccessMsg' => 'Created successfully.',
     'deleteSuccessMsg' => 'Deleted successfully.',
     'updateSuccessMsg' => 'Updated successfully.',
@@ -23,7 +22,6 @@ return [
     'successChangePassword' => 'Changed password successfully.',
     'otpExpired' => 'Your otp is expire.Try again.',
     'incorrectAccess' => 'Incorrect phone,email or password.',
-
     'phoneLoginFail' => 'Incorrect phone or password.',
     'EmailLoginFail' => 'Incorrect email or password.',
     'accountExist' => 'This account does not exist.',
@@ -60,7 +58,6 @@ return [
     'alreadyExistServiceArea' => 'This service area has already exist.',
     'alreadyExistServiceType' => 'This service type has already exist.',
     'alreadyUsedServiceType' => 'This service type has already used.',
-
     'servicePricenotFoundMsg' => 'Service price not found.',
     'orderIdNotFound' => 'Order id not found',
     'passwordNotMatch'=>'!The passwords you entered do not match.',

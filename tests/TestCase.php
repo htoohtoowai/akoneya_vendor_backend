@@ -61,22 +61,22 @@ abstract class TestCase extends BaseTestCase
     public function createVendorGroup()
     {
         return VendorGroup::create([
-        'name' => 'Air Cleaner'
+        'name' => config('mock_data.vendorInfo.groupName')
         ]);
     }
 
     public function createVendorInformation($vendorGroupId)
     {
         return VendorInformation::create([
-            'name' => 'Chan Chan in Hlaing',
+            'name' => config('mock_data.vendorInfo.name'),
             'vendor_group_id' => $vendorGroupId,
-            'business_id' => 'Demo Vendor',
-            'business_logo' => config('mock_data.fakeProfile'),
-            'license_photo' =>config('mock_data.fakeProfile'),
+            'business_id' => config('mock_data.vendorInfo.businessId'),
+            'business_logo' => config('mock_data.vendorInfo.businessLogo'),
+            'license_photo' => config('mock_data.vendorInfo.licensePhoto'),
             'warranty' => '2',
-            'email' => 'vendor@gmail.com',
-            'phone' => '09234324',
-            'address' => 'Hlaing',
+            'email' => config('mock_data.vendorInfo.email'),
+            'phone' => config('mock_data.vendorInfo.phone'),
+            'address' => config('mock_data.vendorInfo.address'),
         ]);
     }
 
@@ -101,8 +101,8 @@ abstract class TestCase extends BaseTestCase
     {
         VendorDeviceToken::create([
         'vendor_user_id' => $vendorUserId,
-        'device_id' => '33333333',
-        'device_token' => 'v1231231232341234',
+        'device_id' => config('mock_data.deviceId'),
+        'device_token' => config('mock_data.deviceToken'),
         'device_os_type' => 'ios',
         'last_actived_at' => now(),
         ]);
