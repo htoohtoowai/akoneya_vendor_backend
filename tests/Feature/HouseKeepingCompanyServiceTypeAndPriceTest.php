@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 use Tests\TestCase;
+use App\Models\Service\ServiceCategory;
+
 
 class HouseKeepingCompanyServiceTypeAndPriceTest extends TestCase
 {
@@ -13,6 +15,7 @@ class HouseKeepingCompanyServiceTypeAndPriceTest extends TestCase
 
     public function testCreateHkCompanyServiceTypeSuccessfully()
     {  
+
         $this->createVendorAvailableService($this->vendorInfo->id, config('enums.serviceCategory.housekeeping'));
 
         $requestBody = [

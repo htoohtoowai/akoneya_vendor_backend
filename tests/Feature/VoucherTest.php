@@ -5,12 +5,10 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
-use App\Models\Vouchers\VoucherMaster;
-use App\Models\Vouchers\VoucherDetail;
 
 class VoucherTest extends TestCase
 {
-    public function testSuccessRecreateVoucher()
+    public function SuccessRecreateVoucher()
     {
         $requestBody = [
             "orderId"=>131,
