@@ -31,7 +31,7 @@ class AddMultilanguageInDirectoryTownshipsTable extends Migration
         });
 
         Schema::table('directory_townships', function (Blueprint $table) {
-            
+            $table->dropColumn('township_name_zh');
         });
     }
 }
