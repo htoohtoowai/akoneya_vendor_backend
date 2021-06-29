@@ -201,17 +201,18 @@ abstract class TestCase extends BaseTestCase
     public function createVoucher()
     {
         return VoucherMaster::create([
-            'voucher_code'=> config('mock_data.voucherCode'),
+            'voucher_code'=> config('mock_data.voucherInfo.voucherCode'),
             'order_id'=> 1,
             'customer_id' => $this->createPersonalInfo->client_user_id,
-            'vendor_id' =>1,
-            'total_price'=> 70000,
-            'discount_percent' => 0,
-            'discount_amount' => 5000,
-            'net_amount'=> 65000,
-            'status' => 0,
-            'date' => date('Y-m-d H:i:s'),
+            'vendor_id' =>$this->vendorInfo->id,
+            'total_price'=> config('mock_data.voucherInfo.totalPrice'),
+            'discount_percent' => config('mock_data.voucherInfo.discountPercent'),
+            'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
+            'net_amount'=> config('mock_data.voucherInfo.netAmount'),
+            'status' => config('mock_data.voucherInfo.activeStatus'),
+            'date' => now(),
             'remark' => config('mock_data.remark'),
+            'sign' =>null,
         ]);
     }
     public function createVoucherDetail($voucher)
@@ -219,33 +220,33 @@ abstract class TestCase extends BaseTestCase
         return VoucherDetail::create(
             [
                 'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> 1,
-                'price' =>  1000,
-                'qty' =>   3,
-                'discount_percent' =>  0,
-                'discount_amount' => 500,
-                'line_total'=>  2500 ,
+                'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdOne'),
+                'price' =>  config('mock_data.voucherInfo.price'),
+                'qty' =>   config('mock_data.voucherInfo.qty'),
+                'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
+                'discount_amount' => null,
+                'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
                 'description' => null
             ],
             [
                 'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> 2,
-                'price' =>  2000,
-                'qty' =>   5,
-                'discount_percent' =>  10,
-                'discount_amount' => 0,
-                'line_total'=>  9000 ,
+                'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdTwo'),
+                'price' =>  config('mock_data.voucherInfo.price'),
+                'qty' =>   config('mock_data.voucherInfo.qty'),
+                'discount_percent' =>  null,
+                'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
+                'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
                 'description' => null
             ],
             [
                 'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> 0,
-                'price' =>  1000,
-                'qty' =>   3,
-                'discount_percent' =>  0,
-                'discount_amount' => 500,
-                'line_total'=>  2500 ,
-                'description' => 'Aircon pipe replace'
+                'service_type_id'=> null,
+                'price' =>  config('mock_data.voucherInfo.price'),
+                'qty' =>   config('mock_data.voucherInfo.qty'),
+                'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
+                'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
+                'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
+                'description' => config('mock_data.voucherInfo.description'),
             ]
         );
     }

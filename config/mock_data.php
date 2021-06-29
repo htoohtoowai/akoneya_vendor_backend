@@ -14,7 +14,6 @@ return [
     'address' => "This is address",
     "loginEmail" => "hninoowailwin@tamronnetwork.com",
     "fakeProfile" => "/public/storage/profile_images/fake-profile.png",
-    "voucherCode" => 1000,
     "remark" => 'This is remark',
     'gender' => 'male',
     'dateOfBirth' => '‎1996-01-09',
@@ -61,6 +60,24 @@ return [
     "deviceId"=> "33333333",
     "deviceToken"=> "v1231231232341234",
     "updateDeviceToken"=> "update231231232341234",
+    "voucherInfo"=>[
+        "voucherCode" => 1000,
+        "totalPrice"=> 55000,
+        "discountPercent"=> 10,
+        "discountAmount"=> 5000,
+        "netAmount"=> 55000,
+        "activeStatus"=> 0,
+        "cancelStatus"=> 1,
+        "price"=> 1000,
+        "qty"=> 10,
+        "lineTotal"=> 55000,
+        "description" => 'Voucher Description',
+        "serviceTypeIdOne" => 1,
+        "serviceTypeIdTwo" => 2,
+        "serviceTypeIdThree" => 3,
+
+    ]
+    
 
 
 
