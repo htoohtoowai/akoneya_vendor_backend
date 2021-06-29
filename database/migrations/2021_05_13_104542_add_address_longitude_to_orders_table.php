@@ -13,14 +13,8 @@ class AddAddressLongitudeToOrdersTable extends Migration
      */
     public function up()
     {
-        $driver = Schema::connection($this->getConnection())->getConnection()->getDriverName(); 
-        Schema::table('orders', function (Blueprint $table) use ($driver) {
-            if ('sqlite' === $driver) {
-                $table->double('address_longitude')->after('is_individual')->default('');
-            }
-            else{
-                $table->double('address_longitude')->nullable()->after('is_individual');
-            }
+        Schema::table('orders', function (Blueprint $table) {
+            $table->double('address_longitude')->after('is_individual')->nullable();
         });
     }
 
@@ -32,7 +26,7 @@ class AddAddressLongitudeToOrdersTable extends Migration
     public function down()
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn('address_latitude');
+            $table->dropColumn('address_longitude');
         });
     }
 }
