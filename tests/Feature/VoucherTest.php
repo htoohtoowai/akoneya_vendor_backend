@@ -5,14 +5,16 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
+use App\Models\Vouchers\VoucherMaster;
+use App\Models\Vouchers\VoucherDetail;
 
 class VoucherTest extends TestCase
 {
-    public function testSuccessRecreateVoucher()
+    public function SuccessRecreateVoucher()
     {
         $requestBody = [
             "orderId"=>131,
-            "oldVoucherId"=>4,
+            "oldVoucherId"=>5,
             "discountPercent"=>"",
             "discountAmount"=>2000,
             "remark"=>"Data Prepare",
@@ -41,7 +43,7 @@ class VoucherTest extends TestCase
              ]
             ];
         $response = $this->json('POST', 'api/voucher', $requestBody, $this->headers);
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertJson(
             $this->successJson(
                 null,
