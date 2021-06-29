@@ -52,6 +52,11 @@ return [
         'phone' => '09234324',
         'address' => 'Hlaing',
     ],
+    "hkCompanyServiceType"=>[
+        'name' => 'Cleaner Company',
+        'licensePhoto' =>config('mock_data.fakeProfile'),
+        'priceUnit' => 'hr'
+    ],
     "deviceId"=> "33333333",
     "deviceToken"=> "v1231231232341234",
     "updateDeviceToken"=> "update231231232341234",

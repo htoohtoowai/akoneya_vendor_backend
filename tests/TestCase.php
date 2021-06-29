@@ -15,6 +15,10 @@ use App\Models\Vouchers\VoucherMaster;
 use App\Models\Vouchers\VoucherDetail;
 use App\Customer;
 use App\PersonalInformation;
+use App\Models\Vendors\VendorAvaliableService;
+use App\Models\Service\SubServiceCategory;
+use App\Models\Service\ServiceType;
+
 
 abstract class TestCase extends BaseTestCase
 {
@@ -40,6 +44,7 @@ abstract class TestCase extends BaseTestCase
         $this->setUaaAuthHttpFake();
         $this->voucher = $this->createVoucher();
         $this->createVoucherDetail = $this->createVoucherDetail($this->voucher);
+        $this->createHKCompanySubServiceCategory = $this->createHKCompanySubServiceCategory();
     }
 
     public function setUaaAuthHttpFake()
@@ -77,6 +82,8 @@ abstract class TestCase extends BaseTestCase
             'email' => config('mock_data.vendorInfo.email'),
             'phone' => config('mock_data.vendorInfo.phone'),
             'address' => config('mock_data.vendorInfo.address'),
+            'is_individual' => null,
+
         ]);
     }
 
@@ -105,6 +112,36 @@ abstract class TestCase extends BaseTestCase
         'device_token' => config('mock_data.deviceToken'),
         'device_os_type' => 'ios',
         'last_actived_at' => now(),
+        ]);
+    }
+
+    public function createVendorAvailableService($vendorId,$serviceCategoryId)
+    {  
+        return VendorAvaliableService::create([
+            'vendor_id' => $vendorId,
+            'service_category_id' => $serviceCategoryId,
+        ]);
+    }
+
+    public function createHKCompanySubServiceCategory()
+    {  
+        return SubServiceCategory::create([
+            'name' => config('mock_data.hkCompanyServiceType.name'),
+            'service_category_id' => config('enums.serviceCategory.housekeeping'),
+            'price_unit' => config('mock_data.hkCompanyServiceType.priceUnit'),
+        ]);
+    }
+
+    public function createHKCompanyServiceType()
+    {  
+        return ServiceType::create([
+            'service_category_id' => config('enums.serviceCategory.housekeeping'),
+            'service_name' => config('enums.serviceCategory.housekeeping'),
+            'service_description' => config('enums.serviceCategory.housekeeping'),
+            'is_package' => config('enums.serviceCategory.housekeeping'),
+            'image' => config('enums.serviceCategory.housekeeping'),
+            'service_detail_description' => config('enums.serviceCategory.housekeeping'),
+            'sub_service_category' => config('mock_data.hkCompanyServiceType.priceUnit'),
         ]);
     }
 
