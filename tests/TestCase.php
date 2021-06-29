@@ -149,16 +149,16 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
 
-    public function createHKCompanyServiceType()
+    public function createHKCompanyServiceType($subServiceCategoryId)
     {  
         return ServiceType::create([
             'service_category_id' => config('enums.serviceCategory.housekeeping'),
-            'service_name' => config('enums.serviceCategory.housekeeping'),
-            'service_description' => config('enums.serviceCategory.housekeeping'),
-            'is_package' => config('enums.serviceCategory.housekeeping'),
+            'service_name' => "Hourly",
+            'service_description' => "Hire a Heavy Worker to load or unload and setting up heavy items and other general labor tasks in your house, business, and organization.",
+            'is_package' => 1,
             'image' => config('enums.serviceCategory.housekeeping'),
-            'service_detail_description' => config('enums.serviceCategory.housekeeping'),
-            'sub_service_category' => config('mock_data.hkCompanyServiceType.priceUnit'),
+            'service_details_description' => "Hire a Heavy Worker to load or unload and setting up heavy items and other general labor tasks in your house, business, and organization.",
+            'sub_service_category_id' => $subServiceCategoryId,
         ]);
     }
 
