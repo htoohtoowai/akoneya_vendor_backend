@@ -23,13 +23,14 @@ class AcceptedOrderTest extends TestCase
         $this->zones = config('zones.zoneSelections');
     }
 
-    //Accepted Aircon Order List
     public function testGetAcceptedAirconOrderListSuccessfully()
     {
-        $ariconServiceId = $this->createServiceCategory(config('mock_data.airconServiceName'))->id;
+        $ariconServiceId = $this->createAirconServiceCategory()->id;
         
         $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, $ariconServiceId);
-        $town = Township::where('zone_id', config('mock_data.zoneId'))->first();
+
+        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
+
         $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         
         $response = $this->get('api/services/'.$ariconServiceId.'/acceptedOrders?nextId=0', $headers);
@@ -43,8 +44,8 @@ class AcceptedOrderTest extends TestCase
                         "customer" => $this->customer->name,
                         "zone" => $this->zones[config('mock_data.zoneId')],
                         "township" => [
-                            "id"=>  $town->id,
-                            "name"=> $town->township_name
+                            "id"=>  $township->id,
+                            "name"=> $township->township_name
                         ],
                         "desireDate"=> config('mock_data.desireDate'),
                         "desireTime"=> config('mock_data.desireTime'),
@@ -61,218 +62,269 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    // //Accepted Housekeeping Freelancer Order List
-    // public function testGetAcceptedHousekeepingOrderListSuccessfully()
-    // {
-    //     $hkServiceId = $this->createServiceCategory(config('mock_data.hkServiceName'))->id;
+    public function testGetAcceptedHousekeepingOrderListSuccessfully()
+    {
+        $hkServiceId = $this->createAirconServiceCategory()->id;
         
-    //     $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, $hkServiceId);
+        $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, $hkServiceId);
 
-    //     $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
+
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         
-    //     $response = $this->get('api/services/'.$hkServiceId.'/acceptedOrders?nextId=0', $headers);
+        $response = $this->get('api/services/'.$hkServiceId.'/acceptedOrders?nextId=0', $headers);
     
-    //     $response->assertOk();
+        $response->assertOk();
      
-    //     $response->assertJson($this->successJson(
-    //         [
-    //             "acceptedOrders" => [
-    //                 [
-    //                     "id" => $hkOrder->id,
-    //                     "customer" => $this->customer->name,
-    //                     "zone" => $this->zones[config('mock_data.zoneId')],
-    //                     "township" => [
-    //                         "id"=>  $this->township->id,
-    //                         "name"=> $this->township->township_name
-    //                     ],
-    //                     "desireDate"=> config('mock_data.desireDate'),
-    //                     "desireTime"=> config('mock_data.desireTime'),
-    //                     "totalPrice" => $this->voucher->net_amount,
-    //                     "orderStatus" => config('mock_data.orderStatus.inProgress')
-    //                 ]
-    //             ],
-    //             "pagination" => [
-    //                 "nextId" => null
-    //             ]
-    //         ],
-    //         $this->successStatusCode,
-    //         $this->successMsg
-    //     ));
-    // }
+        $response->assertJson($this->successJson(
+            [
+                "acceptedOrders" => [
+                    [
+                        "id" => $hkOrder->id,
+                        "customer" => $this->customer->name,
+                        "zone" => $this->zones[config('mock_data.zoneId')],
+                        "township" => [
+                            "id"=>  $township->id,
+                            "name"=> $township->township_name
+                        ],
+                        "desireDate"=> config('mock_data.desireDate'),
+                        "desireTime"=> config('mock_data.desireTime'),
+                        "totalPrice" => $this->voucher->net_amount,
+                        "orderStatus" => config('mock_data.orderStatus.inProgress')
+                    ]
+                ],
+                "pagination" => [
+                    "nextId" => null
+                ]
+            ],
+            $this->successStatusCode,
+            $this->successMsg
+        ));
+    }
 
-    // //Accepted Aircon Order Details
-    // public function testGetAcceptedAirconOrderDetailsSuccessfully()
-    // {
-    //     $ariconServiceId = $this->createServiceCategory(config('mock_data.airconServiceName'))->id;
+    public function testGetAcceptedAirconOrderDetailsSuccessfully()
+    {
+        $ariconServiceId = $this->createAirconServiceCategory()->id;
         
-    //     $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, $ariconServiceId);
+        $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, $ariconServiceId);
 
-    //     $serviceType = $this->createAirconServiceType($ariconServiceId);
+        $serviceType = $this->createAirconServiceType($ariconServiceId);
 
-    //     $airconOrderDetails = $this->createAirconOrderDetails($airconOrder, $serviceType);
+        $airconOrderDetails = $this->createAirconOrderDetails($airconOrder, $serviceType);
 
-    //     $transaction = $this->createTransaction($airconOrder->id, $ariconServiceId, $this->customer->id, $this->vendorInfo->id, $this->user->id);
+        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
 
-    //     $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        $transaction = $this->createTransaction($airconOrder->id, $ariconServiceId, $this->customer->id, $this->vendorInfo->id, $this->user->id);
+
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         
-    //     $response = $this->get('api/airConServices/acceptedOrders/'.$airconOrder->id, $headers);
+        $response = $this->get('api/airConServices/acceptedOrders/'.$airconOrder->id, $headers);
 
-    //     $response->assertOk();
+        $response->assertOk();
      
-    //     $response->assertJson($this->successJson(
-    //         [
-    //             "id" => $airconOrder->id,
-    //             "customer" => [
-    //                 "id" => $this->customer->id,
-    //                 "name" => $this->customer->name,
-    //                 "phone" => config('mock_data.phone'),
-    //                 "address" => config('mock_data.address')
-    //             ],
-    //             "zone" => $this->zones[config('mock_data.zoneId')],
-    //             "township" => [
-    //                 "id"=>  $this->township->id,
-    //                 "name"=> $this->township->township_name
-    //             ],
-    //             "details" => [
-    //                 [
-    //                 "id"=>  $airconOrderDetails->id,
-    //                 'note' => config('mock_data.note'),
-    //                 'quantity' => config('mock_data.quantity'),
-    //                 'price' => config('mock_data.price'),
-    //                 "airConType" => config('mock_data.airconType'),
-    //                 "airConPower" => config('mock_data.airconPower'),
-    //                 "serviceTypeId"=> $serviceType->id,
-    //                 "serviceType"=> config('mock_data.airConserviceType')
-    //                 ]
-    //             ],
-    //             "point"=> config('mock_data.point'),
-    //             "pricePerPoint"=> config('point.airconservice.price_per_point'),
-    //             "desireDate"=> config('mock_data.desireDate'),
-    //             "desireTime"=> config('mock_data.desireTime'),
-    //             "priceDiscount"=> config('mock_data.point') * config('point.airconservice.price_per_point'),
-    //             "totalPrice" => $this->voucher->net_amount,
-    //             "orderCode" => config('mock_data.orderCode'),
-    //             "orderStatus" => config('mock_data.orderStatus.inProgress'),
-    //             "lat" => config('mock_data.latitude'),
-    //             "long" =>  config('mock_data.longitude'),
-    //             "orderConfirmationInfo" => [
-    //                 "arrivalTime"=>  config('mock_data.eta'),
-    //                 "manPower" => config('mock_data.manPower'),
-    //                 "vehicle" => config('mock_data.vehicle'),
-    //                 "estDuration" => config('mock_data.estDuration')
-    //             ],
-    //             "vouchers"=>[]
-    //         ],
-    //         $this->successStatusCode,
-    //         $this->successMsg
-    //     ));
-    // }
+        $response->assertJson($this->successJson(
+            [
+                "id" => $airconOrder->id,
+                "customer" => [
+                    "id" => $this->customer->id,
+                    "name" => $this->customer->name,
+                    "phone" => config('mock_data.phone'),
+                    "address" => config('mock_data.address')
+                ],
+                "zone" => $this->zones[config('mock_data.zoneId')],
+                "township" => [
+                    "id"=>  $township->id,
+                    "name"=> $township->township_name
+                ],
+                "details" => [
+                    [
+                    "id"=>  $airconOrderDetails->id,
+                    'note' => config('mock_data.note'),
+                    'quantity' => config('mock_data.quantity'),
+                    'price' => config('mock_data.price'),
+                    "airConType" => config('mock_data.airconType'),
+                    "airConPower" => config('mock_data.airconPower'),
+                    "serviceTypeId"=> $serviceType->id,
+                    "serviceType"=> config('mock_data.airConserviceType')
+                    ]
+                ],
+                "point"=> config('mock_data.point'),
+                "pricePerPoint"=> config('point.airconservice.price_per_point'),
+                "desireDate"=> config('mock_data.desireDate'),
+                "desireTime"=> config('mock_data.desireTime'),
+                "priceDiscount"=> config('mock_data.point') * config('point.airconservice.price_per_point'),
+                "totalPrice" => $this->voucher->net_amount,
+                "orderCode" => config('mock_data.orderCode'),
+                "orderStatus" => config('mock_data.orderStatus.inProgress'),
+                "lat" => config('mock_data.latitude'),
+                "long" =>  config('mock_data.longitude'),
+                "orderConfirmationInfo" => [
+                    "arrivalTime"=>  config('mock_data.eta'),
+                    "manPower" => config('mock_data.manPower'),
+                    "vehicle" => config('mock_data.vehicle'),
+                    "estDuration" => config('mock_data.estDuration')
+                ],
+                "vouchers"=>[]
+            ],
+            $this->successStatusCode,
+            $this->successMsg
+        ));
+    }
     
-    // // //Accepted Housekeeping Freelancer Order Details
-    // public function testGetAcceptedHousekeepingFreelancerOrderDetailsSuccessfully()
-    // {
-    //     $hkServiceId = $this->createHousekeepingServiceCategory(config('mock_data.hkServiceName'))->id;
+    public function testGetAcceptedHousekeepingFreelancerOrderDetailsSuccessfully()
+    {
+        $hkServiceId = $this->createHousekeepingServiceCategory()->id;
    
-    //     $serviceType = $this->createHouseKeepingServiceType($hkServiceId);
+        $serviceType = $this->createHouseKeepingServiceType($hkServiceId);
 
-    //     $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, $hkServiceId);
+        $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, $hkServiceId);
 
-    //     $hkOrderDetails = $this->createHouseKeepingFreelancerOrderDetails($hkOrder, $serviceType);
+        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
 
-    //     $transaction = $this->createTransaction($hkOrder->id, $hkServiceId, $this->customer->id, $this->vendorInfo->id, $this->user->id);
+        $hkOrderDetails = $this->createHouseKeepingFreelancerOrderDetails($hkOrder, $serviceType);
 
-    //     $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        $transaction = $this->createTransaction($hkOrder->id, $hkServiceId, $this->customer->id, $this->vendorInfo->id, $this->user->id);
+
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         
-    //     $response = $this->get('api/housekeepingServices/acceptedOrders/'.$hkOrder->id, $headers);
+        $response = $this->get('api/housekeepingServices/acceptedOrders/'.$hkOrder->id, $headers);
      
-    //     $response->assertOk();
+        $response->assertOk();
        
-    //     $response->assertJson($this->successJson(
-    //         [
-    //             "id" => $hkOrder->id,
-    //             "orderCode" => config('mock_data.hkOrderCode'),
-    //             "customerName" => $this->customer->name,
-    //             "desireDate"=> config('mock_data.desireDate'),
-    //             "desireTime"=> config('mock_data.desireTime'),
-    //             "desireTimeTo"=> config('mock_data.desireTimeTo'),
-    //             "phone" => config('mock_data.phone'),
-    //             "address" => config('mock_data.address'),
-    //             "category" => null,
-    //             "serviceName" => config('mock_data.hkServiceType'),
-    //             "duration" => config('mock_data.duration'),
-    //             "squareFeet" => null,
-    //             "eta" => config('mock_data.eta'),
-    //             "point" => config('mock_data.point'),
-    //             "pricePerPoint" => config('point.houseKeepingService.price_per_point'),
-    //             "orderStatus" => config('mock_data.orderStatus.inProgress'),
-    //             "lat" => config('mock_data.latitude'),
-    //             "long" =>  config('mock_data.longitude'),
-    //             "totalPrice" => $this->voucher->net_amount,
-    //             "zone" => $this->zones[config('mock_data.zoneId')],
-    //             "township" => [
-    //                 "id"=>  $this->township->id,
-    //                 "name"=> $this->township->township_name
-    //             ],
-    //             "vouchers"=>[]
-    //         ],
-    //         $this->successStatusCode,
-    //         $this->successMsg
-    //     ));
-    // }
+        $response->assertJson($this->successJson(
+            [
+                "id" => $hkOrder->id,
+                "orderCode" => config('mock_data.hkOrderCode'),
+                "customerName" => $this->customer->name,
+                "desireDate"=> config('mock_data.desireDate'),
+                "desireTime"=> config('mock_data.desireTime'),
+                "desireTimeTo"=> config('mock_data.desireTimeTo'),
+                "phone" => config('mock_data.phone'),
+                "address" => config('mock_data.address'),
+                "category" => null,
+                "serviceName" => config('mock_data.hkServiceType'),
+                "duration" => config('mock_data.duration'),
+                "squareFeet" => null,
+                "eta" => config('mock_data.eta'),
+                "point" => config('mock_data.point'),
+                "pricePerPoint" => config('point.houseKeepingService.price_per_point'),
+                "orderStatus" => config('mock_data.orderStatus.inProgress'),
+                "lat" => config('mock_data.latitude'),
+                "long" =>  config('mock_data.longitude'),
+                "totalPrice" => $this->voucher->net_amount,
+                "zone" => $this->zones[config('mock_data.zoneId')],
+                "township" => [
+                    "id"=>  $township->id,
+                    "name"=> $township->township_name
+                ],
+                "vouchers"=>[]
+            ],
+            $this->successStatusCode,
+            $this->successMsg
+        ));
+    }
 
-    // // //Accepted Housekeeping Company Order Details
-    // public function testGetAcceptedHousekeepingCompanyOrderDetailsSuccessfully()
-    // {
-    //     $hkServiceId = $this->createHousekeepingServiceCategory(config('mock_data.hkServiceName'))->id;
+    public function testGetAcceptedHousekeepingCompanyOrderDetailsSuccessfully()
+    {
+        $hkServiceId = $this->createHousekeepingServiceCategory(config('mock_data.hkServiceName'))->id;
 
-    //     $serviceType = $this->createHouseKeepingServiceType($hkServiceId);
+        $serviceType = $this->createHouseKeepingServiceType($hkServiceId);
 
-    //     $hkSubserviceId = $this->createHKCompanySubServiceCategory->id;
+        $hkSubserviceId = $this->createHKCompanySubServiceCategory->id;
 
-    //     $hkOrder = $this->createHouseKeepingCompanyOrder($this->customer, $this->vendorInfo, $hkServiceId, $hkSubserviceId);
+        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
 
-    //     $hkOrderDetails = $this->createHouseKeepingCompanyOrderDetails($hkOrder, $serviceType);
+        $hkOrder = $this->createHouseKeepingCompanyOrder($this->customer, $this->vendorInfo, $hkServiceId, $hkSubserviceId);
 
-    //     $transaction = $this->createTransaction($hkOrder->id, $hkServiceId, $this->customer->id, $this->vendorInfo->id, $this->user->id);
+        $hkOrderDetails = $this->createHouseKeepingCompanyOrderDetails($hkOrder, $serviceType);
 
-    //     $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        $transaction = $this->createTransaction($hkOrder->id, $hkServiceId, $this->customer->id, $this->vendorInfo->id, $this->user->id);
+
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         
-    //     $response = $this->get('api/housekeepingServices/acceptedOrders/'.$hkOrder->id, $headers);
+        $response = $this->get('api/housekeepingServices/acceptedOrders/'.$hkOrder->id, $headers);
     
-    //     $response->assertOk();
+        $response->assertOk();
     
-    //     $response->assertJson($this->successJson(
-    //         [
-    //             "id" => $hkOrder->id,
-    //             "orderCode" => config('mock_data.hkOrderCode'),
-    //             "customerName" => $this->customer->name,
-    //             "desireDate"=> config('mock_data.desireDate'),
-    //             "desireTime"=> config('mock_data.desireTime'),
-    //             "desireTimeTo"=> null,
-    //             "phone" => config('mock_data.phone'),
-    //             "address" => config('mock_data.address'),
-    //             "category" => config('mock_data.hkCompanyServiceType.name'),
-    //             "serviceName" => config('mock_data.hkServiceType'),
-    //             "duration" => null,
-    //             "squareFeet" => config('mock_data.squareFeet'),
-    //             "eta" => config('mock_data.eta'),
-    //             "point" => config('mock_data.point'),
-    //             "pricePerPoint" => config('point.houseKeepingService.price_per_point'),
-    //             "orderStatus" => config('mock_data.orderStatus.inProgress'),
-    //             "lat" => config('mock_data.latitude'),
-    //             "long" =>  config('mock_data.longitude'),
-    //             "totalPrice" => $this->voucher->net_amount,
-    //             "zone" => $this->zones[config('mock_data.zoneId')],
-    //             "township" => [
-    //                 "id"=>  $this->township->id,
-    //                 "name"=> $this->township->township_name
-    //             ],
-    //             "vouchers"=>[]
-    //         ],
-    //         $this->successStatusCode,
-    //         $this->successMsg
-    //     ));
-    // }
+        $response->assertJson($this->successJson(
+            [
+                "id" => $hkOrder->id,
+                "orderCode" => config('mock_data.hkOrderCode'),
+                "customerName" => $this->customer->name,
+                "desireDate"=> config('mock_data.desireDate'),
+                "desireTime"=> config('mock_data.desireTime'),
+                "desireTimeTo"=> null,
+                "phone" => config('mock_data.phone'),
+                "address" => config('mock_data.address'),
+                "category" => config('mock_data.hkCompanyServiceType.name'),
+                "serviceName" => config('mock_data.hkServiceType'),
+                "duration" => null,
+                "squareFeet" => config('mock_data.squareFeet'),
+                "eta" => config('mock_data.eta'),
+                "point" => config('mock_data.point'),
+                "pricePerPoint" => config('point.houseKeepingService.price_per_point'),
+                "orderStatus" => config('mock_data.orderStatus.inProgress'),
+                "lat" => config('mock_data.latitude'),
+                "long" =>  config('mock_data.longitude'),
+                "totalPrice" => $this->voucher->net_amount,
+                "zone" => $this->zones[config('mock_data.zoneId')],
+                "township" => [
+                    "id"=>  $township->id,
+                    "name"=> $township->township_name
+                ],
+                "vouchers"=>[]
+            ],
+            $this->successStatusCode,
+            $this->successMsg
+        ));
+    }
+
+    public function testGetAcceptedOrderListFailed_WhenServiceIdIsInvalid()
+    {
+        $this->createAirconOrder($this->customer, $this->vendorInfo,config('mock_data.ariconServiceId'));
+        
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        
+        $response = $this->get('api/services/111111/acceptedOrders?nextId=0', $headers);
+
+        $response->assertStatus($this->badRequestStatusCode);
+        
+        $response->assertJson($this->failedJson());
+    }
+
+     public function testGetAcceptedAirconOrderDetailsFailed_WhenOrderIdIsInvalid()
+    {
+        $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, config('mock_data.ariconServiceId'));
+
+        $serviceType = $this->createAirconServiceType(config('mock_data.ariconServiceId'));
+
+        $this->createAirconOrderDetails($airconOrder, $serviceType);
+
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        
+        $response = $this->get('api/airConServices/acceptedOrders/99999999', $headers);
+
+        $response->assertStatus($this->badRequestStatusCode);
+        
+        $response->assertJson($this->failedJson());
+    }
+
+    public function testGetAcceptedHousekeepingOrderDetailsFailed_WhenOrderIdIsInvalid()
+    {
+       $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, config('mock_data.houseKeepingServiceId'));
+
+       $serviceType = $this->createHouseKeepingServiceType(config('mock_data.houseKeepingServiceId'));
+
+       $this->createHouseKeepingFreelancerOrderDetails($hkOrder, $serviceType);
+
+       $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+       
+       $response = $this->get('api/housekeepingServices/acceptedOrders/99999999', $headers);
+
+       $response->assertStatus($this->badRequestStatusCode);
+       
+       $response->assertJson($this->failedJson());
+    }
 
     public function createAirconOrder($customer, $vendor, $serviceId)
     {
@@ -398,18 +450,18 @@ class AcceptedOrderTest extends TestCase
         ]);
     }
 
-    public function createServiceCategory($serviceName)
+    public function createAirconServiceCategory()
     {
         return ServiceCategory::create([
-            'name' => $serviceName
+            'name' => config('mock_data.airconServiceName')
         ]);
     }
 
-    public function createHousekeepingServiceCategory($serviceName)
+    public function createHousekeepingServiceCategory()
     {
         return ServiceCategory::create([
             'id' => 2,
-            'name' => $serviceName
+            'name' =>config('mock_data.hkServiceName')
         ]);
     }
 

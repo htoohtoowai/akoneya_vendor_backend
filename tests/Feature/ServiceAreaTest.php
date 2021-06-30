@@ -78,18 +78,6 @@ class ServiceAreaTest extends TestCase
         $serviceArea = $this->createServiceArea($serviceCategoryId);
         $town = Township::find($serviceArea->township_id);
         $response = $this->json('GET', 'api/services/'.$serviceCategoryId.'/areas?nextId=0', [], $this->headers);
-        $response->dump();
-        dd([
-            'id' => $serviceArea->id,
-            'zone' => [
-                'id'=> $serviceArea->zone_id,
-                'name'=>config('zones.zoneSelections.'.$serviceArea->zone_id.'.name')
-            ],
-            'township' => [
-                'id'=> $town->id,
-                'name'=>$town->township_name
-            ]
-        ]);
         $response->assertOk();
         $response->assertJson(
             $this->successJson(
