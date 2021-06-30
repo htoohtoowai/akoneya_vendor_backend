@@ -48,7 +48,6 @@ abstract class TestCase extends BaseTestCase
         $this->voucher = $this->createVoucher();
         $this->createVoucherDetail = $this->createVoucherDetail($this->voucher);
         $this->createHKCompanySubServiceCategory = $this->createHKCompanySubServiceCategory();
-        $this->serviceCategory = $this->createServiceCategory();
         $this->createSuccessMsg = trans('message.createSuccessMsg');
         $this->township = $this->createTownship();
         $this->updateSuccessMsg = trans('message.updateSuccessMsg');

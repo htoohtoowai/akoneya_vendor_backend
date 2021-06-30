@@ -10,7 +10,13 @@ use App\Models\Service\ServiceArea;
 
 class ServiceAreaTest extends TestCase
 {
-    public function testSuccessCreateServiceArea()
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->serviceCategory = $this->createServiceCategory();
+    }
+
+    public function testCreateServiceAreaSuccessfully()
     {
         $serviceCategoryId = rand(config('mock_data.serviceRand.from'), config('mock_data.serviceRand.to'));
         $this->createVendorAvailableService($this->vendorInfo->id, $serviceCategoryId);
@@ -28,7 +34,7 @@ class ServiceAreaTest extends TestCase
         );
     }
 
-    public function testSuccessUpdateServiceArea()
+    public function testUpdateServiceAreaSuccessfully()
     {
         $serviceCategoryId = rand(config('mock_data.serviceRand.from'), config('mock_data.serviceRand.to'));
         $this->createVendorAvailableService($this->vendorInfo->id, $serviceCategoryId);
@@ -46,6 +52,21 @@ class ServiceAreaTest extends TestCase
                 null,
                 $this->successStatusCode,
                 $this->updateSuccessMsg
+            )
+        );
+    }
+    public function testDeleteServiceAreaSuccessfully()
+    {
+        $serviceCategoryId = rand(config('mock_data.serviceRand.from'), config('mock_data.serviceRand.to'));
+        $this->createVendorAvailableService($this->vendorInfo->id, $serviceCategoryId);
+        $serviceArea = $this->createServiceArea($serviceCategoryId);
+        $response = $this->json('DELETE', 'api/services/'.$serviceCategoryId.'/areas'.'/'.$serviceArea->id, [], $this->headers);
+        $response->assertOk();
+        $response->assertJson(
+            $this->successJson(
+                null,
+                $this->successStatusCode,
+                $this->deletedMsg
             )
         );
     }
