@@ -63,7 +63,7 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    // //Accepted Housekeeping Freelancer Order List
+    //Accepted Housekeeping Freelancer Order List
     public function testGetAcceptedHousekeepingOrderListSuccessfully()
     {
         $hkServiceId = $this->createServiceCategory(config('mock_data.hkServiceName'))->id;
@@ -104,7 +104,7 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    // //Accepted Aircon Order Details
+    //Accepted Aircon Order Details
     public function testGetAcceptedAirconOrderDetailsSuccessfully()
     {
         $ariconServiceId = $this->createServiceCategory(config('mock_data.airconServiceName'))->id;
@@ -174,7 +174,7 @@ class AcceptedOrderTest extends TestCase
         ));
     }
     
-    // // //Accepted Housekeeping Freelancer Order Details
+    //Accepted Housekeeping Freelancer Order Details
     public function testGetAcceptedHousekeepingFreelancerOrderDetailsSuccessfully()
     {
         $hkServiceId = $this->createHousekeepingServiceCategory(config('mock_data.hkServiceName'))->id;
@@ -228,7 +228,7 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    // // //Accepted Housekeeping Company Order Details
+    //Accepted Housekeeping Company Order Details
     public function testGetAcceptedHousekeepingCompanyOrderDetailsSuccessfully()
     {
         $hkServiceId = $this->createHousekeepingServiceCategory(config('mock_data.hkServiceName'))->id;
@@ -282,6 +282,56 @@ class AcceptedOrderTest extends TestCase
             $this->successStatusCode,
             $this->successMsg
         ));
+    }
+
+    //Accepted Order List Failed
+    public function testGetAcceptedOrderListFail_WhenServiceIdIsInvalid()
+    {
+        $this->createAirconOrder($this->customer, $this->vendorInfo,config('mock_data.ariconServiceId'));
+        
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        
+        $response = $this->get('api/services/111111/acceptedOrders?nextId=0', $headers);
+
+        $response->assertStatus($this->badRequestStatusCode);
+        
+        $response->assertJson($this->failedJson());
+    }
+
+    //Accepted Aircon order details Failed
+     public function testGetAcceptedAirconOrderDetailsFail_WhenOrderIdIsInvalid()
+     {
+        $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, config('mock_data.ariconServiceId'));
+
+        $serviceType = $this->createAirconServiceType(config('mock_data.ariconServiceId'));
+
+        $this->createAirconOrderDetails($airconOrder, $serviceType);
+
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        
+        $response = $this->get('api/airConServices/acceptedOrders/99999999', $headers);
+
+        $response->assertStatus($this->badRequestStatusCode);
+        
+        $response->assertJson($this->failedJson());
+    }
+
+    //Accepted Housekeeping order details Failed
+    public function testGetAcceptedHousekeepingOrderDetailsFail_WhenOrderIdIsInvalid()
+    {
+       $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, config('mock_data.houseKeepingServiceId'));
+
+       $serviceType = $this->createHouseKeepingServiceType(config('mock_data.houseKeepingServiceId'));
+
+       $this->createHouseKeepingFreelancerOrderDetails($hkOrder, $serviceType);
+
+       $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+       
+       $response = $this->get('api/housekeepingServices/acceptedOrders/99999999', $headers);
+
+       $response->assertStatus($this->badRequestStatusCode);
+       
+       $response->assertJson($this->failedJson());
     }
 
     public function createAirconOrder($customer, $vendor, $serviceId)
