@@ -14,9 +14,8 @@ class AirconOrderTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->CreateHouseKeepingServiceOrder = $this->CreateHouseKeepingServiceOrderSuccessfully();
-        $this->createdStatusCode = config('http_status.created');
-        $this->createdMsg = trans('message.createSuccessMsg');
+        $this->createMsg = trans('message.createMsg');
+
     }
 
     public function createOrderVendorsSuccessfully($order)
@@ -30,23 +29,22 @@ class AirconOrderTest extends TestCase
         );
     }
 
-    public function createAirConServiceOrderSuccessfully()
+    public function createAirConServiceOrder($status)
     {
         return Order::create([
-            'order_code' => mt_rand(1001, 9999),
+            'order_code' => mt_rand(1001,9999),
             'vendor_id' => $this->vendorInfo->id,
             'customer_id' => 1,
             'service_category_id' => config('order_data.serviceCatId'),
             'sub_service_category_id'   => 1,
             'desire_date' => '2021-04-28',
             'desire_time' => '13:00:00',
-            'order_status' => 0,
             'phone' =>  config('mock_data.phone'),
             'address' =>  config('mock_data.address'),
             'zone_id' => 9,
             'township_id' => 1,
             'point' => 200,
-            'order_status' => 0 ,
+            'order_status' => $status ,
             'address_latitude'  => 33333.56,
             'address_longitude' => 33333.454,
 
@@ -67,7 +65,7 @@ class AirconOrderTest extends TestCase
     public function CreateHouseKeepingServiceOrderSuccessfully()
     {
         return Order::create([
-            'order_code' => mt_rand(1001, 9999),
+            'order_code' => mt_rand(1001,9999),
             'vendor_id' => $this->vendorInfo->id,
             'customer_id' => $this->customer->id,
             'service_category_id' => config('order_data.serviceCatId'),
@@ -89,13 +87,13 @@ class AirconOrderTest extends TestCase
 
     public function testConfirmOrderSuccessfully()
     {
-        $this->createAirConServiceOrder = $this->createAirConServiceOrderSuccessfully();
-        $this->createOrderVendorsSuccessfully($this->createAirConServiceOrder);
+        $this->pendingAirConServiceOrder = $this->createAirConServiceOrder(config('enums.orderStatus.pending'));
+        $this->createOrderVendorsSuccessfully($this->pendingAirConServiceOrder);
 
         $requestBody = [
-            'orderId' =>  $this->createAirConServiceOrder->id,
-            'serviceCategoryId' => $this->createAirConServiceOrder->service_category_id,
-            'arrivalTime' => $this->createAirConServiceOrder->desire_time,
+            'orderId' =>  $this->pendingAirConServiceOrder->id,
+            'serviceCategoryId' => $this->pendingAirConServiceOrder->service_category_id,
+            'arrivalTime' => $this->pendingAirConServiceOrder->desire_time,
             'manPower' => config('order_data.manPower'),
             'vehicle' => config('order_data.vehicle'),
             'estDuration' => config('order_data.estDuration'),
@@ -104,8 +102,22 @@ class AirconOrderTest extends TestCase
         $response = $this->json('POST', 'api/orders/confirm', $requestBody, $this->headers);
         $response->assertJson($this->successJson(
             null,
-            $this->createdStatusCode,
-            $this->createdMsg
+            $this->createStatusCode,
+            $this->createMsg
+        ));
+
+
+    }
+
+    public function testDoneAirConOrderSuccessfully()
+    {
+        $this->inProgressAirConServiceOrder = $this->createAirConServiceOrder(config('enums.orderStatus.inProgress'));
+        $response = $this->json('GET','api/services/'.config('order_data.serviceCatId').'/orders/'.$this->inProgressAirConServiceOrder->id.'/doneOrder',[], $this->headers);
+        $response->assertJson($this->successJson(
+            null,
+            $this->successStatusCode,
+            $this->successMsg
         ));
     }
+
 }
