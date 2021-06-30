@@ -39,7 +39,8 @@ class AirconOrderTest extends TestCase
         );
     }
 
-    public function createTransaction($order){
+    public function createTransaction($order)
+    {
         return Transaction::create([
             'reference_id' => $order->id,
             'service_id' => $order->service_category_id,
@@ -133,11 +134,11 @@ class AirconOrderTest extends TestCase
         ));
     }
 
-    public function DoneAirConOrderSuccessfully()
+    public function testDoneAirConOrderSuccessfully()
     {
         $this->inProgressAirConServiceOrder = $this->createAirConServiceOrder(config('enums.orderStatus.inProgress'));
         $this->createTransaction($this->inProgressAirConServiceOrder);
-        $response = $this->json('GET','api/services/'.$this->inProgressAirConServiceOrder->service_category_id.'/orders/'.$this->inProgressAirConServiceOrder->id.'/doneOrder',[], $this->headers);
+        $response = $this->json('GET', 'api/services/'.$this->inProgressAirConServiceOrder->service_category_id.'/orders/'.$this->inProgressAirConServiceOrder->id.'/doneOrder', [], $this->headers);
         $response->assertJson($this->successJson(
             null,
             $this->successStatusCode,

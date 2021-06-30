@@ -45,8 +45,6 @@ abstract class TestCase extends BaseTestCase
         $this->token = JWTAuth::fromUser($this->user);
         $this->headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         $this->setUaaAuthHttpFake();
-        $this->voucher = $this->createVoucher();
-        $this->createVoucherDetail = $this->createVoucherDetail($this->voucher);
         $this->createHKCompanySubServiceCategory = $this->createHKCompanySubServiceCategory();
         $this->createSuccessMsg = trans('message.createSuccessMsg');
         $this->township = $this->createTownship();
@@ -221,11 +219,11 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
     
-    public function createVoucher()
+    public function createVoucher($orderId)
     {
         return VoucherMaster::create([
             'voucher_code'=> config('mock_data.voucherInfo.voucherCode'),
-            'order_id'=> 1,
+            'order_id'=> $orderId,
             'customer_id' => $this->createPersonalInfo->client_user_id,
             'vendor_id' =>$this->vendorInfo->id,
             'total_price'=> config('mock_data.voucherInfo.totalPrice'),
