@@ -70,4 +70,20 @@ class ServiceAreaTest extends TestCase
             )
         );
     }
+
+    // public function testGetAreaByServiceCategoryIdSuccessfully()
+    // {
+    //     $serviceCategoryId = rand(config('mock_data.serviceRand.from'), config('mock_data.serviceRand.to'));
+    //     $this->createVendorAvailableService($this->vendorInfo->id, $serviceCategoryId);
+    //     $serviceArea = $this->createServiceArea($serviceCategoryId);
+    //     $response = $this->json('GET', 'api/services/'.$serviceCategoryId.'/areas?nextId=0', [], $this->headers);
+    //     $response->assertOk();
+    //     $response->assertJson(
+    //         $this->successJson(
+    //             null,
+    //             $this->successStatusCode,
+    //             $this->deletedMsg
+    //         )
+    //     );
+    // }
 }
