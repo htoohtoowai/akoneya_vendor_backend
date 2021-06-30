@@ -105,8 +105,8 @@ return [
         'manPower' => 5,
         'vehicle' => "8H/12345",
         'estDuration' => 2,
-        'arrivalTime' => '13:00',
-        'serviceCatId' => 1,
+        "eta"=>"13:00:00",
+        "desireTime"=> "18:14:00",
     ],
     "orderComment" =>"Is it okay?"
 ];
