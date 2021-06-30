@@ -23,10 +23,9 @@ class AcceptedOrderTest extends TestCase
         $this->zones = config('zones.zoneSelections');
     }
 
-    //Accepted Aircon Order List
     public function testGetAcceptedAirconOrderListSuccessfully()
     {
-        $ariconServiceId = $this->createServiceCategory(config('mock_data.airconServiceName'))->id;
+        $ariconServiceId = $this->createAirconServiceCategory()->id;
         
         $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, $ariconServiceId);
 
@@ -63,10 +62,9 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    //Accepted Housekeeping Freelancer Order List
     public function testGetAcceptedHousekeepingOrderListSuccessfully()
     {
-        $hkServiceId = $this->createServiceCategory(config('mock_data.hkServiceName'))->id;
+        $hkServiceId = $this->createAirconServiceCategory()->id;
         
         $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, $hkServiceId);
 
@@ -104,10 +102,9 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    //Accepted Aircon Order Details
     public function testGetAcceptedAirconOrderDetailsSuccessfully()
     {
-        $ariconServiceId = $this->createServiceCategory(config('mock_data.airconServiceName'))->id;
+        $ariconServiceId = $this->createAirconServiceCategory()->id;
         
         $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, $ariconServiceId);
 
@@ -174,10 +171,9 @@ class AcceptedOrderTest extends TestCase
         ));
     }
     
-    //Accepted Housekeeping Freelancer Order Details
     public function testGetAcceptedHousekeepingFreelancerOrderDetailsSuccessfully()
     {
-        $hkServiceId = $this->createHousekeepingServiceCategory(config('mock_data.hkServiceName'))->id;
+        $hkServiceId = $this->createHousekeepingServiceCategory()->id;
    
         $serviceType = $this->createHouseKeepingServiceType($hkServiceId);
 
@@ -228,7 +224,6 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    //Accepted Housekeeping Company Order Details
     public function testGetAcceptedHousekeepingCompanyOrderDetailsSuccessfully()
     {
         $hkServiceId = $this->createHousekeepingServiceCategory(config('mock_data.hkServiceName'))->id;
@@ -284,8 +279,7 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    //Accepted Order List Failed
-    public function testGetAcceptedOrderListFail_WhenServiceIdIsInvalid()
+    public function testGetAcceptedOrderListFailed_WhenServiceIdIsInvalid()
     {
         $this->createAirconOrder($this->customer, $this->vendorInfo,config('mock_data.ariconServiceId'));
         
@@ -298,8 +292,7 @@ class AcceptedOrderTest extends TestCase
         $response->assertJson($this->failedJson());
     }
 
-    //Accepted Aircon order details Failed
-     public function testGetAcceptedAirconOrderDetailsFail_WhenOrderIdIsInvalid()
+     public function testGetAcceptedAirconOrderDetailsFailed_WhenOrderIdIsInvalid()
     {
         $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, config('mock_data.ariconServiceId'));
 
@@ -316,8 +309,7 @@ class AcceptedOrderTest extends TestCase
         $response->assertJson($this->failedJson());
     }
 
-    //Accepted Housekeeping order details Failed
-    public function testGetAcceptedHousekeepingOrderDetailsFail_WhenOrderIdIsInvalid()
+    public function testGetAcceptedHousekeepingOrderDetailsFailed_WhenOrderIdIsInvalid()
     {
        $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, config('mock_data.houseKeepingServiceId'));
 
@@ -458,18 +450,18 @@ class AcceptedOrderTest extends TestCase
         ]);
     }
 
-    public function createServiceCategory($serviceName)
+    public function createAirconServiceCategory()
     {
         return ServiceCategory::create([
-            'name' => $serviceName
+            'name' => config('mock_data.airconServiceName')
         ]);
     }
 
-    public function createHousekeepingServiceCategory($serviceName)
+    public function createHousekeepingServiceCategory()
     {
         return ServiceCategory::create([
             'id' => 2,
-            'name' => $serviceName
+            'name' =>config('mock_data.hkServiceName')
         ]);
     }
 
