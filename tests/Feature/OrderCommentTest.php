@@ -8,12 +8,9 @@ use App\Models\OrderComment;
 
 class OrderCommentTest extends TestCase
 {
-    private $zones;
-
     public function setUp(): void
     {
         parent::setUp();
-        $this->zones = config('zones.zoneSelections');
     }
 
     public function testGetOrderCommentListSuccessfully()
