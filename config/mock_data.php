@@ -111,4 +111,8 @@ return [
 
     ],
     "orderComment" =>"Is it okay?",
+    "serviceCategory"=>[
+        "aircon" =>1,
+        "housekeeping" =>2,
+    ],
 ];
