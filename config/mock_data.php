@@ -13,7 +13,7 @@ return [
     'bio' => "This is bio.",
     'address' => "This is address",
     "loginEmail" => "hninoowailwin@tamronnetwork.com",
-    "fakeProfile" => "/public/storage/profile_images/fake-profile.png",
+    "fakeProfile" => "/vendors/userProfile/fake-profile.jpg",
     "remark" => 'This is remark',
     'gender' => 'male',
     'dateOfBirth' => '‎1996-01-09',
@@ -107,5 +107,6 @@ return [
         'estDuration' => 2,
         'arrivalTime' => '13:00',
         'serviceCatId' => 1,
-    ]
+    ],
+    "orderComment" =>"Is it okay?"
 ];

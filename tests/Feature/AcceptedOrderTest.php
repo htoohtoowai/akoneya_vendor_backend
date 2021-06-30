@@ -300,7 +300,7 @@ class AcceptedOrderTest extends TestCase
 
     //Accepted Aircon order details Failed
      public function testGetAcceptedAirconOrderDetailsFail_WhenOrderIdIsInvalid()
-     {
+    {
         $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, config('mock_data.ariconServiceId'));
 
         $serviceType = $this->createAirconServiceType(config('mock_data.ariconServiceId'));
