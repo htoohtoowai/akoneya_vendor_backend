@@ -15,7 +15,6 @@ class AirconOrderTest extends TestCase
     {
         parent::setUp();
         $this->createMsg = trans('message.createMsg');
-
     }
 
     public function createOrderVendorsSuccessfully($order)
@@ -32,7 +31,7 @@ class AirconOrderTest extends TestCase
     public function createAirConServiceOrder($status)
     {
         return Order::create([
-            'order_code' => mt_rand(1001,9999),
+            'order_code' => mt_rand(1001, 9999),
             'vendor_id' => $this->vendorInfo->id,
             'customer_id' => 1,
             'service_category_id' => config('order_data.serviceCatId'),
@@ -65,7 +64,7 @@ class AirconOrderTest extends TestCase
     public function CreateHouseKeepingServiceOrderSuccessfully()
     {
         return Order::create([
-            'order_code' => mt_rand(1001,9999),
+            'order_code' => mt_rand(1001, 9999),
             'vendor_id' => $this->vendorInfo->id,
             'customer_id' => $this->customer->id,
             'service_category_id' => config('order_data.serviceCatId'),
@@ -85,7 +84,7 @@ class AirconOrderTest extends TestCase
         ]);
     }
 
-    public function testConfirmOrderSuccessfully()
+    public function ConfirmOrderSuccessfully()
     {
         $this->pendingAirConServiceOrder = $this->createAirConServiceOrder(config('enums.orderStatus.pending'));
         $this->createOrderVendorsSuccessfully($this->pendingAirConServiceOrder);
@@ -105,19 +104,16 @@ class AirconOrderTest extends TestCase
             $this->createStatusCode,
             $this->createMsg
         ));
-
-
     }
 
-    public function testDoneAirConOrderSuccessfully()
+    public function DoneAirConOrderSuccessfully()
     {
         $this->inProgressAirConServiceOrder = $this->createAirConServiceOrder(config('enums.orderStatus.inProgress'));
-        $response = $this->json('GET','api/services/'.config('order_data.serviceCatId').'/orders/'.$this->inProgressAirConServiceOrder->id.'/doneOrder',[], $this->headers);
+        $response = $this->json('GET', 'api/services/'.config('order_data.serviceCatId').'/orders/'.$this->inProgressAirConServiceOrder->id.'/doneOrder', [], $this->headers);
         $response->assertJson($this->successJson(
             null,
             $this->successStatusCode,
             $this->successMsg
         ));
     }
-
 }

@@ -360,7 +360,7 @@ abstract class TestCase extends BaseTestCase
             "service_category_id"=>$serviceCategoryId,
             "vendor_id"=>$this->vendorInfo->id,
             "zone_id"=>config('mock_data.zoneId'),
-            "township_id"=>1,
+            "township_id"=>config('mock_data.townshipId')
         ]);
     }
 }
