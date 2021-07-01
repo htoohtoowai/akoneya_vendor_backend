@@ -15,5 +15,6 @@ class FoodShopPostController extends Controller
 
     public function create(FoodShopPostCreateRequest $request)
     {
+        $this->foodShopPostService->create($request);
     }
 }

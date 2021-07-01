@@ -10,4 +10,9 @@ class FoodShopPostService
     {
         $this->foodShopPostRepo = $foodShopPostRepo;
     }
+
+    public function create($request)
+    {
+        $this->foodShopPostRepo->create($request);
+    }
 }

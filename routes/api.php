@@ -90,7 +90,7 @@ Route::group(['middleware' => 'localization'], function () {
             Route::post('housekeeping/orders/done', 'API\HouseKeeping\OrderController@houseKeepingOrderDone');
         });
 
-        Route::group(['prefix' => 'food-shops', 'namespace' => 'API/Food'], function () {
+        Route::group(['prefix' => 'food-shops', 'namespace' => 'API\Food'], function () {
             Route::group(['prefix' => 'food-posts'], function () {
                 Route::post('/', 'FoodShopPostController@create');
             });
