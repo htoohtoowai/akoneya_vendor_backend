@@ -13,7 +13,7 @@ return [
     'bio' => "This is bio.",
     'address' => "This is address",
     "loginEmail" => "hninoowailwin@tamronnetwork.com",
-    "fakeProfile" => "/public/storage/profile_images/fake-profile.png",
+    "fakeProfile" => "/vendors/userProfile/fake-profile.jpg",
     "remark" => 'This is remark',
     'gender' => 'male',
     'dateOfBirth' => '‎1996-01-09',
@@ -21,18 +21,19 @@ return [
     "houseKeepingServiceId" => 2,
     "airconServiceName" => "Aircon Service",
     "hkServiceName" => "House Keeping Service",
-    "zoneId"=> '14',
+    "zoneId"=> 12,
     "zoneName"=> "Yangon Region",
-
     "townshipId"=> 12,
     "townshipName"=> "Hlaing Thar Yar",
     "latitude"=> 122332.4,
     "longitude"=> 3433.544,
     "desireDate"=> "2021-12-18",
     "desireTime"=> "18:14:00",
+    "desireTimeTo"=> "15:00:00",
     "airconType"=> "Split Type",
     "airconPower"=> "1.5hp",
-    "serviceName"=> "Aircon installing",
+    "airConserviceType"=> "Aircon installing",
+    "hkServiceType"=> "Deep Cleaning",
     "orderStatus"=>[
         "pending"=>0,
         "inProgress"=>1,
@@ -83,11 +84,42 @@ return [
         "serviceTypeIdTwo" => 2,
         "serviceTypeIdThree" => 3,
 
-    ]
-    
+    ],
+    'serviceRand'=>[
+        'from'=>1,
+        'to'=>2
+    ],
+    'townshipRand'=>[
+        'from'=>1,
+        'to'=>15
+    ],
+    "orderCode"=> "1064",
+    "hkOrderCode"=> "1065",
+        "quantity"=>1,
+    "point"=> 0,
+    "price"=> 55000,
+    "eta"=>"13:00:00",
+    "manPower"=>5,
+    "vehicle"=>"8H/12345",
+    'note' => "This is note.",
+    'estDuration' => "3",
+    'duration' => 3,
+    'squareFeet' => 15,
+    'hkfreelancer'=> 1,
+    'orderData' => [
+        'serviceCatId' => 1,
+        'airConServiceOrderCode' => 1,
+        'manPower' => 5,
+        'vehicle' => "8H/12345",
+        'estDuration' => 2,
+        'arrivalTime' => '13:00',
+        'serviceCatId' => 1,
+        "orderId"=>1
 
-
-
-
-   
+    ],
+    "orderComment" =>"Is it okay?",
+    "serviceCategory"=>[
+        "aircon" =>1,
+        "housekeeping" =>2,
+    ],
 ];

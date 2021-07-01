@@ -20,6 +20,8 @@ use App\Models\Service\SubServiceCategory;
 use App\Models\Service\ServiceType;
 use App\Models\Service\ServiceCategory;
 use App\Models\Township;
+use App\Models\Service\ServiceArea;
+use Faker;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -43,11 +45,10 @@ abstract class TestCase extends BaseTestCase
         $this->token = JWTAuth::fromUser($this->user);
         $this->headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         $this->setUaaAuthHttpFake();
-        $this->voucher = $this->createVoucher();
-        $this->createVoucherDetail = $this->createVoucherDetail($this->voucher);
         $this->createHKCompanySubServiceCategory = $this->createHKCompanySubServiceCategory();
-        $this->serviceCategory = $this->createServiceCategory();
         $this->createSuccessMsg = trans('message.createSuccessMsg');
+        $this->township = $this->createTownship();
+        $this->updateSuccessMsg = trans('message.updateSuccessMsg');
     }
 
     public function setUaaAuthHttpFake()
@@ -79,7 +80,7 @@ abstract class TestCase extends BaseTestCase
                 "results" => [
                     "message_id" => "0:1610080661795997%8f12a3548f12a354"
                 ]
-            ],200,['Headers'])
+            ], 200, ['Headers'])
         ]);
     }
 
@@ -153,8 +154,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     public function createHKCompanyServiceType($subServiceCategoryId)
-    {  
-
+    {
         return ServiceType::create([
             'service_category_id' => config('enums.serviceCategory.housekeeping'),
             'service_name' => "Hourly",
@@ -219,11 +219,11 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
     
-    public function createVoucher()
+    public function createVoucher($orderId)
     {
         return VoucherMaster::create([
             'voucher_code'=> config('mock_data.voucherInfo.voucherCode'),
-            'order_id'=> 1,
+            'order_id'=> $orderId,
             'customer_id' => $this->createPersonalInfo->client_user_id,
             'vendor_id' =>$this->vendorInfo->id,
             'total_price'=> config('mock_data.voucherInfo.totalPrice'),
@@ -238,43 +238,44 @@ abstract class TestCase extends BaseTestCase
     }
     public function createVoucherDetail($voucher)
     {
-        return VoucherDetail::create(
+        VoucherDetail::insert(
             [
-                'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdOne'),
-                'price' =>  config('mock_data.voucherInfo.price'),
-                'qty' =>   config('mock_data.voucherInfo.qty'),
-                'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
-                'discount_amount' => null,
-                'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
-                'description' => null
-            ],
-            [
-                'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdTwo'),
-                'price' =>  config('mock_data.voucherInfo.price'),
-                'qty' =>   config('mock_data.voucherInfo.qty'),
-                'discount_percent' =>  null,
-                'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
-                'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
-                'description' => null
-            ],
-            [
-                'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> null,
-                'price' =>  config('mock_data.voucherInfo.price'),
-                'qty' =>   config('mock_data.voucherInfo.qty'),
-                'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
-                'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
-                'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
-                'description' => config('mock_data.voucherInfo.description'),
+                [
+                    'voucher_master_id'=> $voucher->id,
+                    'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdOne'),
+                    'price' =>  config('mock_data.voucherInfo.price'),
+                    'qty' =>   config('mock_data.voucherInfo.qty'),
+                    'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
+                    'discount_amount' => null,
+                    'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
+                    'description' => null
+                ],
+                [
+                    'voucher_master_id'=> $voucher->id,
+                    'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdOne'),
+                    'price' =>  config('mock_data.voucherInfo.price'),
+                    'qty' =>   config('mock_data.voucherInfo.qty'),
+                    'discount_percent' =>  null,
+                    'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
+                    'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
+                    'description' => null
+                ],
+                [
+                    'voucher_master_id'=> $voucher->id,
+                    'service_type_id'=> null,
+                    'price' =>  config('mock_data.voucherInfo.price'),
+                    'qty' =>   config('mock_data.voucherInfo.qty'),
+                    'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
+                    'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
+                    'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
+                    'description' => config('mock_data.voucherInfo.description'),
+                ]
             ]
         );
     }
 
     public function createServiceCategory()
     {
-    
         $datas = [
             [
             'name' => config('mock_data.airconServiceName')
@@ -289,10 +290,81 @@ abstract class TestCase extends BaseTestCase
 
     public function createTownship()
     {
-        return  Township::create([
-            'township_name' => 'Ahlone',
-            'zone_id' => config('mock_data.zoneId'),
+        $faker = new Faker\Generator();
+        $faker->addProvider(new Faker\Provider\ne_NP\Address($faker));
+        Township::insert(
+            [
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.1.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.2.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.3.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.4.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.5.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.6.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.7.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.8.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.9.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.10.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.11.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.12.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.13.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.14.id'),
+            ],
+            [
+                'township_name' => $faker->cityName,
+                'zone_id' => config('zones.zoneSelections.15.id'),
+            ]
+            ]
+        );
+    }
+
+    public function createServiceArea($serviceCategoryId)
+    {
+        return  ServiceArea::create([
+            "service_category_id"=>$serviceCategoryId,
+            "vendor_id"=>$this->vendorInfo->id,
+            "zone_id"=>config('mock_data.zoneId'),
+            "township_id"=>config('mock_data.townshipId')
         ]);
     }
-    
 }
