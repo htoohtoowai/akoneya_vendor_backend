@@ -11,4 +11,9 @@ class FoodShopPost extends Model
     protected $guarded = [];
 
     public $timestamps = false;
+
+    public function media()
+    {
+        return $this->hasMany(FoodShopPostMedia::class, 'food_shop_post_id', 'id');
+    }
 }

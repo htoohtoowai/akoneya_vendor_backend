@@ -15,6 +15,7 @@ class CreateFoodMenusTable extends Migration
     {
         Schema::create('food_menus', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('vendor_id');
             $table->unsignedBigInteger('food_shop_id');
             $table->text('description');
             $table->string('image');

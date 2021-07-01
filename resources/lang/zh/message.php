@@ -1,7 +1,6 @@
 <?php
 
 return [
-    
     'alreadyRegister' => '您的帐户已经注册！',
     'successRegister' => '您的帐户已成功注册。',
     'successOtpSend' => 'Otp验证码已成功发送。',
@@ -11,9 +10,9 @@ return [
     'invalidOtp' => '无效的otp。',
     'successMsg' => '成功',
     'notFoundMsg' => '查无记录',
-    'notFoundZone' => "找不到区域。",
-    'notFoundTsp' => "找不到乡镇。",
-    'notFoundArea' => "“未找到该地区。",
+    'notFoundZone' => '找不到区域。',
+    'notFoundTsp' => '找不到乡镇。',
+    'notFoundArea' => '“未找到该地区。',
 
     'createSuccessMsg' => '创建成功。',
     'deleteSuccessMsg' => '删除成功。',
@@ -27,7 +26,7 @@ return [
     'EmailLoginFail' => '错误的邮箱帐号或密码。',
     'accountExist' => '此帐户不存在。',
     'successLogout' => '注销成功。',
-    'unauthorised'=>'未经授权',
+    'unauthorised' => '未经授权',
     'changePhoneFail' => '无法更改您的电话号码。',
     'changeEmailFail' => '无法更改您的电子邮件。',
     'mediaTypeRequired' => '媒体类型为必填项。',
@@ -35,15 +34,15 @@ return [
     'commentRequired' => '消息或媒体之一必须存在。',
     'mediaDataAndTypeRequired' => '需要媒体的值。',
     'mediaDataAndTypeKeyRequired' => '需要媒体密钥。',
-    'overCommentMediaUploadLimit' => "抱歉，上传的图片数超出限制。",
-    'overNewsfeedMediaUploadLimit' => "您最多只能上传4张图片。",
+    'overCommentMediaUploadLimit' => '抱歉，上传的图片数超出限制。',
+    'overNewsfeedMediaUploadLimit' => '您最多只能上传4张图片。',
     'contentRequired' => '内容或媒体之一必须存在。',
     'followFail' => '你不能关注自己。',
     'reportReasonNotFound' => '该报告原因不存在。',
     'profileReportFail' => '您无法举报自己。',
     'newsfeedReportFail' => '您无法举报新闻源。',
     'reportSuccessMsg' => '报告成功。',
-    'tokenInvalidOrExpire'=>'！令牌无效或已过期。',
+    'tokenInvalidOrExpire' => '！令牌无效或已过期。',
     'postShareSuccess' => '！帖子已成功分享。',
     'commentDeleteSuccess' => '该评论已成功删除。',
     'commentEditSuccess' => '该评论已成功编辑。',
@@ -52,14 +51,15 @@ return [
     'alreadyExistServiceType' => '此服务类型已经存在。',
     'alreadyUsedServiceType' => '此服务类型已使用。',
 
-    'passwordNotMatch'=>'！您输入的密码不匹配。',
+    'passwordNotMatch' => '！您输入的密码不匹配。',
     'avaServiceNotFound' => '找不到可用的服务。',
     'subServiceNotFound' => '找不到子服务类别。',
     'commentCreateSuccessMsg' => '評論已成功創建。',
     'vendorServicePermission' => '该供应商无权访问此服务。',
-    'areaNotFoundMsg'=> '找不到区域.',
-
-
-
-
+    'areaNotFoundMsg' => '找不到区域.',
+    'atLeastUploadLimit' => '您必须上传至少1张图片。',
+    'overMediaUploadLimit' => '您最多只能上传4张图片。',
+    'invalidFileType' => '无效的文件。',
+    'invalidFileSize' => '文件大小必须小于600 KB。',
+    'mediaNotFoundMsg' => '该deleteMediaId不存在。',
 ];

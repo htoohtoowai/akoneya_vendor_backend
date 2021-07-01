@@ -20,7 +20,7 @@ class CreateAddressesTable extends Migration
             $table->string('phone');
             $table->text('address');
             $table->integer('zone_id');
-            $table->integer('toenship_id');
+            $table->integer('township_id');
             $table->double('lat')->nullable();
             $table->double('long')->nullable();
         });

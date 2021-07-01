@@ -13,15 +13,15 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::group(['prefix' => 'v1.0'], function () {    
-    Route::get('checkServiceStatus',function(){
-        return  response()->json([
-            'result' => "",
+Route::group(['prefix' => 'v1.0'], function () {
+    Route::get('checkServiceStatus', function () {
+        return response()->json([
+            'result' => '',
             'statusCode' => 200,
-            'message' => "success"
-        ],200);
-    }); 
-}); 
+            'message' => 'success',
+        ], 200);
+    });
+});
 
 Route::post('login', 'API\Auth\LoginController@login');
 
@@ -89,14 +89,26 @@ Route::group(['middleware' => 'localization'], function () {
             Route::post('airconServices/orders/done', 'API\AirCon\OrderController@airConServiceOrderDone');
             Route::post('housekeeping/orders/done', 'API\HouseKeeping\OrderController@houseKeepingOrderDone');
         });
-
-        Route::group(['prefix' => 'food-shops','namespace'=>'API\Food'], function () {
-            Route::get('food-categories', 'FoodShopCategoryController@getAllFoodCategory');
-
-            Route::get('food-menu', 'FoodMenuController@getAllFoodMenu');
-            Route::post('food-menu', 'FoodMenuController@create');
-            Route::post('food-menu/{id}', 'FoodMenuController@update');
-            Route::delete('food-menu/{id}', 'FoodMenuController@delete');            
+                      
+        Route::group(['prefix' => 'food-shops', 'namespace' => 'API\Food'], function () {
+            Route::group(['prefix' => 'food-menu'], function () {
+                Route::get('/', 'FoodMenuController@getAllFoodMenu');
+                Route::post('/', 'FoodMenuController@create');
+                Route::post('/{id}', 'FoodMenuController@update');
+                Route::delete('/{id}', 'FoodMenuController@delete');  
+            });
+            Route::group(['prefix' => 'food-categories'], function () {
+                Route::get('/', 'FoodShopCategoryController@getAllFoodShopCategory');
+                Route::post('/', 'FoodShopCategoryController@createFoodShopCategory');
+                Route::put('{categoryId}', 'FoodShopCategoryController@updateFoodShopCategory');
+                Route::delete('{categoryId}', 'FoodShopCategoryController@deleteFoodShopCategory');
+            });
+            Route::group(['prefix' => 'food-posts'], function () {
+                Route::get('/', 'FoodShopPostController@getAllPostsWithPagination');
+                Route::post('/', 'FoodShopPostController@create');
+                Route::post('/{id}', 'FoodShopPostController@update');
+                Route::delete('/{id}', 'FoodShopPostController@delete');
+            });
         });
     });
 });

@@ -9,5 +9,12 @@ return [
         'serviceTypes' => 'vendors/serviceTypes',
     ],
     'voucherSignDirectory' => 'vouchers',
-    'foodDirectory' => 'foods'
+    'foodDirectory' => 'foods',
+    'foodShop' => [
+        'post' => [
+            'directory' => 'vendors/foodShop/posts',
+            'maxUploadLimit' => 4,
+            'minUploadLimit' => 1,
+        ],
+    ],
 ];

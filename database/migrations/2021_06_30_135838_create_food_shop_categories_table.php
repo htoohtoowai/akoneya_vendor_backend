@@ -15,6 +15,7 @@ class CreateFoodShopCategoriesTable extends Migration
     {
         Schema::create('food_shop_categories', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('vendor_id');
             $table->string('name');
         });
     }
