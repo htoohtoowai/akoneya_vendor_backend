@@ -7,14 +7,17 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\Models\Order;
+use App\User;
 use App\Models\Transaction;
 use App\Models\OrderVendor;
 use App\Models\Township;
 use App\Models\Service\ServiceCategory;
 use App\Models\Service\ServiceType;
+use App\Models\Service\ServiceArea;
 use App\Models\Aircon\AirconPower;
 use App\Models\Aircon\AirconType;
 use App\Models\Aircon\AirconOrderDetail;
+use App\Models\Vendors\VendorAvaliableService;
 
 class AirconOrderTest extends TestCase
 {
@@ -23,6 +26,185 @@ class AirconOrderTest extends TestCase
         parent::setUp();
         $this->createStatusCode = config('http_status.created');
         $this->createMsg = trans('message.createSuccessMsg');
+        $this->zones = config('zones.zoneSelections');
+    }
+
+
+    public function testConfirmAirConOrderSuccessfully()
+    {
+
+        $ariconServiceId = $this->createAirconServiceCategory()->id;
+        $this->pendingAirConServiceOrder = $this->createAirConServiceOrder($this->customer, $this->vendorInfo, $ariconServiceId, config('enums.orderStatus.pending'));
+        $this->createOrderVendorsSuccessfully($this->pendingAirConServiceOrder);
+
+        $requestBody = [
+            'orderId' =>  $this->pendingAirConServiceOrder->id,
+            'serviceCategoryId' => $this->pendingAirConServiceOrder->service_category_id,
+            'arrivalTime' => $this->pendingAirConServiceOrder->desire_time,
+            'manPower' => config('mock_data.orderData.manPower'),
+            'vehicle' => config('mock_data.orderData.vehicle'),
+            'estDuration' => config('mock_data.orderData.estDuration'),
+
+        ];
+        $response = $this->json('POST', 'api/orders/confirm', $requestBody, $this->headers);
+        $response->assertJson($this->successJson(
+            null,
+            $this->createStatusCode,
+            $this->createMsg
+        ));
+    }
+
+    public function testDoneAirConOrderSuccessfully()
+    {
+        $ariconServiceId = $this->createAirconServiceCategory()->id;
+        $this->inProgressAirConServiceOrder = $this->createAirConServiceOrder($this->customer, $this->vendorInfo, $ariconServiceId, config('enums.orderStatus.inProgress'));
+        $this->createTransaction($this->inProgressAirConServiceOrder);
+        $response = $this->json('GET', 'api/services/' . $this->inProgressAirConServiceOrder->service_category_id . '/orders/' . $this->inProgressAirConServiceOrder->id . '/doneOrder', [], $this->headers);
+        $response->assertJson($this->successJson(
+            null,
+            $this->successStatusCode,
+            $this->successMsg
+        ));
+    }
+
+    public function testGetAirconOrderListSuccessfully()
+    {
+        User::where('id',$this->user->id)->update([
+            'vendor_id' => 0,
+        ]);
+        $ariconServiceId = $this->createAirconServiceCategory()->id;
+        
+        $airconOrder = $this->createAirConServiceOrder($this->customer, null, $ariconServiceId, config('enums.orderStatus.pending'));
+
+        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
+
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+
+        $this->createVendorAvaliableService($ariconServiceId, $airconOrder);
+
+        $voucher = $this->createVoucher($airconOrder->id);
+
+        $this->createArea($ariconServiceId, $airconOrder);
+        
+        $this->createOrderVendorsSuccessfully($airconOrder);
+        $response = $this->get('api/airConServices/orders/?nextId=0', $headers);
+        $response->assertOk();
+        $response->assertJson($this->successJson(
+            [
+                "orders" => [
+                    [
+                        "id" => $airconOrder->id,
+                        "customer" => $this->customer->name,
+                        "zone" => $this->zones[config('mock_data.zoneId')],
+                        "township" => [
+                            "id"=>  $township->id,
+                            "name"=> $township->township_name
+                        ],
+                        "desireDate"=> config('mock_data.desireDate'),
+                        "desireTime"=> config('mock_data.desireTime'),
+                        "totalPrice" => $voucher->net_amount,
+                    ]
+                ],
+                "pagination" => [
+                    "nextId" => null
+                ]
+            ],
+            $this->successStatusCode,
+            $this->successMsg
+        ));
+    }
+
+    // public function testGetAirconOrderDetailsSuccessfully()
+    // {
+    //     $ariconServiceId = $this->createAirconServiceCategory()->id;
+
+    //     $airconOrder = $this->createAirConServiceOrder($this->customer, $this->vendorInfo, $ariconServiceId, config('enums.orderStatus.pending'));
+
+    //     $serviceType = $this->createAirconServiceType($ariconServiceId);
+
+    //     $airconOrderDetails = $this->createAirconOrderDetails($airconOrder, $serviceType);
+
+    //     $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
+
+    //     $this->createTransaction($airconOrder);
+
+    //     $this->createArea($ariconServiceId, $airconOrder);
+
+    //     $voucher = $this->createVoucher($airconOrder->id);
+
+    //     $response = $this->get('api/airconServices/orders/' . $airconOrder->id, $this->headers);
+        
+    //     $response->assertOk();
+        
+    //     dd($response->assertOk(), $township->id);
+
+    //     $response->assertJson($this->successJson(
+    //         [
+    //             "id" => $airconOrder->id,
+    //             "orderCode" => $airconOrder->order_code,
+    //             "customerName" => $this->customer->name,
+    //             "desireDate" => config('mock_data.desireDate'),
+    //             "desireTime" => config('mock_data.desireTime'),
+    //             "priceDiscount" => config('mock_data.point') * config('point.airconservice.price_per_point'),
+    //             "totalPrice" => $voucher->net_amount,
+    //             "zone" => $this->zones[config('mock_data.zoneId')],
+    //             "township" => [
+    //                 "id" =>  $township->id,
+    //                 "name" => $township->township_name
+    //             ],
+    //             "details" => [
+    //                 [
+    //                     "id" =>  $airconOrderDetails->id,
+    //                     'note' => config('mock_data.note'),
+    //                     'quantity' => config('mock_data.quantity'),
+    //                     'price' => config('mock_data.price'),
+    //                     "airConType" => config('mock_data.airconType'),
+    //                     "airConPower" => config('mock_data.airconPower'),
+    //                     "serviceType" => config('mock_data.airConserviceType')
+    //                 ]
+    //             ]
+    //         ],
+    //         $this->successStatusCode,
+    //         $this->successMsg
+    //     ));
+    // }
+
+    public function createAirconOrderDetails($order, $serviceType)
+    {
+        $airconType = AirconType::create([
+            'name' => config('mock_data.airconType')
+        ]);
+        $airconPower = AirconPower::create([
+            'name' => config('mock_data.airconPower')
+        ]);
+        return AirconOrderDetail::create([
+            'order_id' => $order->id,
+            'service_type_id' => $serviceType->id,
+            'aircon_type_id' => $airconType->id,
+            'aircon_power_id' => $airconPower->id,
+            'note' => config('mock_data.note'),
+            'quantity' => config('mock_data.quantity'),
+            'price' => config('mock_data.price'),
+            'total_price' => config('mock_data.totalPrice')
+        ]);
+    }
+
+    public function createArea($ariconServiceId, $order)
+    {
+        return ServiceArea::create([
+            'service_category_id' => $ariconServiceId,
+            'vendor_id' => $order->vendor_id,
+            'zone_id' => $order->zone_id,
+            'township_id' => $order->township_id,
+        ]);
+    }
+
+    public function createVendorAvaliableService($ariconServiceId,$order)
+    {
+        return VendorAvaliableService::create([
+            'service_category_id' => $ariconServiceId,
+            'vendor_id'     => $order->vendor_id,
+        ]);
     }
 
     public function createAirconServiceCategory()
@@ -51,7 +233,8 @@ class AirconOrderTest extends TestCase
         );
     }
 
-    public function createTransaction($order){
+    public function createTransaction($order)
+    {
         return Transaction::create([
             'reference_id' => $order->id,
             'service_id' => $order->service_category_id,
@@ -66,17 +249,17 @@ class AirconOrderTest extends TestCase
         ]);
     }
 
-    public function createAirConServiceOrder($customer, $vendor, $serviceId,$status)
+    public function createAirConServiceOrder($customer, $vendor, $serviceId, $status)
     {
         return Order::create([
             'order_code' => mt_rand(1001, 9999),
-            'vendor_id' =>  $vendor->id,
+            'vendor_id' => $vendor ? $vendor->id : 0,
             'customer_id' => $customer->id,
             'service_category_id' => $serviceId,
             'sub_service_category_id'   => 1,
             'desire_date' => config('mock_data.desireDate'),
             'desire_time' => config('mock_data.desireTime'),
-            'order_status' => $status ,
+            'order_status' => $status,
             'phone' =>  config('mock_data.phone'),
             'address' =>  config('mock_data.address'),
             'zone_id' => config('mock_data.zoneId'),
@@ -115,132 +298,11 @@ class AirconOrderTest extends TestCase
             'zone_id' => 9,
             'township_id' => 1,
             'point' => 200,
-            'order_status' => 0 ,
+            'order_status' => 0,
             'address_latitude'  => 33333.56,
             'address_longitude' => 33333.454,
 
         ]);
     }
-
-    public function testConfirmAirConOrderSuccessfully()
-    {
-        $ariconServiceId = $this->createAirconServiceCategory()->id;
-        $this->pendingAirConServiceOrder = $this->createAirConServiceOrder($this->customer, $this->vendorInfo, $ariconServiceId,config('enums.orderStatus.pending'));
-        $this->createOrderVendorsSuccessfully($this->pendingAirConServiceOrder);
-        
-        $requestBody = [
-            'orderId' =>  $this->pendingAirConServiceOrder->id,
-            'serviceCategoryId' => $this->pendingAirConServiceOrder->service_category_id,
-            'arrivalTime' => $this->pendingAirConServiceOrder->desire_time,
-            'manPower' => config('mock_data.orderData.manPower'),
-            'vehicle' => config('mock_data.orderData.vehicle'),
-            'estDuration' => config('mock_data.orderData.estDuration'),
-            
-        ];
-        $response = $this->json('POST', 'api/orders/confirm', $requestBody, $this->headers);
-        $response->assertJson($this->successJson(
-            null,
-            $this->createStatusCode,
-            $this->createMsg
-        ));
-    }
-
-    public function testDoneAirConOrderSuccessfully()
-    {
-        $ariconServiceId = $this->createAirconServiceCategory()->id;
-        $this->inProgressAirConServiceOrder = $this->createAirConServiceOrder($this->customer, $this->vendorInfo, $ariconServiceId,config('enums.orderStatus.inProgress'));
-        $this->createTransaction($this->inProgressAirConServiceOrder);
-        $response = $this->json('GET','api/services/'.$this->inProgressAirConServiceOrder->service_category_id.'/orders/'.$this->inProgressAirConServiceOrder->id.'/doneOrder',[], $this->headers);
-        $response->assertJson($this->successJson(
-            null,
-            $this->successStatusCode,
-            $this->successMsg
-        ));
-    }
-
-    public function testGetAirconOrderDetailsSuccessfully()
-    {
-        $ariconServiceId = $this->createAirconServiceCategory()->id;
-        
-        $airconOrder = $this->createAirConServiceOrder($this->customer, $this->vendorInfo, $ariconServiceId,config('enums.orderStatus.pending'));
-
-        $serviceType = $this->createAirconServiceType($ariconServiceId);
-
-        $airconOrderDetails = $this->createAirconOrderDetails($airconOrder, $serviceType);
-
-        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
-        
-        $this->createTransaction($airconOrder);
-        $response = $this->get('api/airconServices/orders/'.$airconOrder->id, $this->headers);
-        dd($response);
-        $response->assertOk();
-     
-        $response->assertJson($this->successJson(
-            [
-                "id" => $airconOrder->id,
-                "customer" => [
-                    "id" => $this->customer->id,
-                    "name" => $this->customer->name,
-                    "phone" => config('mock_data.phone'),
-                    "address" => config('mock_data.address')
-                ],
-                "zone" => $this->zones[config('mock_data.zoneId')],
-                "township" => [
-                    "id"=>  $township->id,
-                    "name"=> $township->township_name
-                ],
-                "details" => [
-                    [
-                    "id"=>  $airconOrderDetails->id,
-                    'note' => config('mock_data.note'),
-                    'quantity' => config('mock_data.quantity'),
-                    'price' => config('mock_data.price'),
-                    "airConType" => config('mock_data.airconType'),
-                    "airConPower" => config('mock_data.airconPower'),
-                    "serviceTypeId"=> $serviceType->id,
-                    "serviceType"=> config('mock_data.airConserviceType')
-                    ]
-                ],
-                "point"=> config('mock_data.point'),
-                "pricePerPoint"=> config('point.airconservice.price_per_point'),
-                "desireDate"=> config('mock_data.desireDate'),
-                "desireTime"=> config('mock_data.desireTime'),
-                "priceDiscount"=> config('mock_data.point') * config('point.airconservice.price_per_point'),
-                "totalPrice" => $this->voucher->net_amount,
-                "orderCode" => config('mock_data.orderCode'),
-                "orderStatus" => config('mock_data.orderStatus.inProgress'),
-                "lat" => config('mock_data.latitude'),
-                "long" =>  config('mock_data.longitude'),
-                "orderConfirmationInfo" => [
-                    "arrivalTime"=>  config('mock_data.eta'),
-                    "manPower" => config('mock_data.manPower'),
-                    "vehicle" => config('mock_data.vehicle'),
-                    "estDuration" => config('mock_data.estDuration')
-                ],
-                "vouchers"=>[]
-            ],
-            $this->successStatusCode,
-            $this->successMsg
-        ));
-    }
-
-    public function createAirconOrderDetails($order, $serviceType)
-    {
-        $airconType = AirconType::create([
-                'name' => config('mock_data.airconType')
-            ]);
-        $airconPower = AirconPower::create([
-                'name' => config('mock_data.airconPower')
-            ]);
-        return AirconOrderDetail::create([
-            'order_id' => $order->id,
-            'service_type_id' => $serviceType->id,
-            'aircon_type_id' => $airconType->id,
-            'aircon_power_id' => $airconPower->id,
-            'note' => config('mock_data.note'),
-            'quantity' => config('mock_data.quantity'),
-            'price' => config('mock_data.price'),
-            'total_price' => config('mock_data.totalPrice')
-        ]);
-    }
+    
 }

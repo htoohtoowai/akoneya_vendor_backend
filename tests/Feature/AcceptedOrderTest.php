@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\Models\Order;
 use App\Models\Township;
@@ -21,6 +23,8 @@ class AcceptedOrderTest extends TestCase
     {
         parent::setUp();
         $this->zones = config('zones.zoneSelections');
+        $this->voucher = $this->createVoucher(config('mock_data.orderData.orderId'));
+        $this->createVoucherDetail = $this->createVoucherDetail($this->voucher);
     }
 
     public function testGetAcceptedAirconOrderListSuccessfully()
@@ -102,74 +106,7 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    public function testGetAcceptedAirconOrderDetailsSuccessfully()
-    {
-        $ariconServiceId = $this->createAirconServiceCategory()->id;
-        
-        $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, $ariconServiceId);
-
-        $serviceType = $this->createAirconServiceType($ariconServiceId);
-
-        $airconOrderDetails = $this->createAirconOrderDetails($airconOrder, $serviceType);
-
-        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
-
-        $transaction = $this->createTransaction($airconOrder->id, $ariconServiceId, $this->customer->id, $this->vendorInfo->id, $this->user->id);
-
-        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
-        
-        $response = $this->get('api/airConServices/acceptedOrders/'.$airconOrder->id, $headers);
-
-        $response->assertOk();
-     
-        $response->assertJson($this->successJson(
-            [
-                "id" => $airconOrder->id,
-                "customer" => [
-                    "id" => $this->customer->id,
-                    "name" => $this->customer->name,
-                    "phone" => config('mock_data.phone'),
-                    "address" => config('mock_data.address')
-                ],
-                "zone" => $this->zones[config('mock_data.zoneId')],
-                "township" => [
-                    "id"=>  $township->id,
-                    "name"=> $township->township_name
-                ],
-                "details" => [
-                    [
-                    "id"=>  $airconOrderDetails->id,
-                    'note' => config('mock_data.note'),
-                    'quantity' => config('mock_data.quantity'),
-                    'price' => config('mock_data.price'),
-                    "airConType" => config('mock_data.airconType'),
-                    "airConPower" => config('mock_data.airconPower'),
-                    "serviceTypeId"=> $serviceType->id,
-                    "serviceType"=> config('mock_data.airConserviceType')
-                    ]
-                ],
-                "point"=> config('mock_data.point'),
-                "pricePerPoint"=> config('point.airconservice.price_per_point'),
-                "desireDate"=> config('mock_data.desireDate'),
-                "desireTime"=> config('mock_data.desireTime'),
-                "priceDiscount"=> config('mock_data.point') * config('point.airconservice.price_per_point'),
-                "totalPrice" => $this->voucher->net_amount,
-                "orderCode" => config('mock_data.orderCode'),
-                "orderStatus" => config('mock_data.orderStatus.inProgress'),
-                "lat" => config('mock_data.latitude'),
-                "long" =>  config('mock_data.longitude'),
-                "orderConfirmationInfo" => [
-                    "arrivalTime"=>  config('mock_data.eta'),
-                    "manPower" => config('mock_data.manPower'),
-                    "vehicle" => config('mock_data.vehicle'),
-                    "estDuration" => config('mock_data.estDuration')
-                ],
-                "vouchers"=>[]
-            ],
-            $this->successStatusCode,
-            $this->successMsg
-        ));
-    }
+   
     
     public function testGetAcceptedHousekeepingFreelancerOrderDetailsSuccessfully()
     {
@@ -281,7 +218,7 @@ class AcceptedOrderTest extends TestCase
 
     public function testGetAcceptedOrderListFailed_WhenServiceIdIsInvalid()
     {
-        $this->createAirconOrder($this->customer, $this->vendorInfo,config('mock_data.ariconServiceId'));
+        $this->createAirconOrder($this->customer, $this->vendorInfo, config('mock_data.ariconServiceId'));
         
         $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         
@@ -292,7 +229,7 @@ class AcceptedOrderTest extends TestCase
         $response->assertJson($this->failedJson());
     }
 
-     public function testGetAcceptedAirconOrderDetailsFailed_WhenOrderIdIsInvalid()
+    public function testGetAcceptedAirconOrderDetailsFailed_WhenOrderIdIsInvalid()
     {
         $airconOrder = $this->createAirconOrder($this->customer, $this->vendorInfo, config('mock_data.ariconServiceId'));
 
@@ -311,19 +248,19 @@ class AcceptedOrderTest extends TestCase
 
     public function testGetAcceptedHousekeepingOrderDetailsFailed_WhenOrderIdIsInvalid()
     {
-       $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, config('mock_data.houseKeepingServiceId'));
+        $hkOrder = $this->createHouseKeepingFreelancerOrder($this->customer, $this->vendorInfo, config('mock_data.houseKeepingServiceId'));
 
-       $serviceType = $this->createHouseKeepingServiceType(config('mock_data.houseKeepingServiceId'));
+        $serviceType = $this->createHouseKeepingServiceType(config('mock_data.houseKeepingServiceId'));
 
-       $this->createHouseKeepingFreelancerOrderDetails($hkOrder, $serviceType);
+        $this->createHouseKeepingFreelancerOrderDetails($hkOrder, $serviceType);
 
-       $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
        
-       $response = $this->get('api/housekeepingServices/acceptedOrders/99999999', $headers);
+        $response = $this->get('api/housekeepingServices/acceptedOrders/99999999', $headers);
 
-       $response->assertStatus($this->badRequestStatusCode);
+        $response->assertStatus($this->badRequestStatusCode);
        
-       $response->assertJson($this->failedJson());
+        $response->assertJson($this->failedJson());
     }
 
     public function createAirconOrder($customer, $vendor, $serviceId)

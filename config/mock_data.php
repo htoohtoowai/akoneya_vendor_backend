@@ -107,6 +107,10 @@ return [
         'estDuration' => 2,
         "eta"=>"13:00:00",
         "desireTime"=> "18:14:00",
+        'arrivalTime' => '13:00',
+        'serviceCatId' => 1,
+        "orderId"=>1
+
     ],
-    "orderComment" =>"Is it okay?"
+    "orderComment" =>"Is it okay?",
 ];
