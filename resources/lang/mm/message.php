@@ -60,4 +60,5 @@ return [
     'overMediaUploadLimit' => 'သင်သည်အများဆုံးပုံ ၄ ပုံသာတင်နိုင်သည်။',
     'invalidFileType' => 'ဖိုင်အမျိုးအစား မမှန်ကန်ပါ။',
     'invalidFileSize' => 'ဖိုင်အရွယ်အစားသည် ၆၀၀ KB ထက်နည်းရမည်။',
+    'mediaNotFoundMsg' => 'ဖျက်လိုသော အချက်အလက်ရှာမတွေ့ပါ။',
 ];

@@ -10,6 +10,10 @@ return [
     ],
     'voucherSignDirectory' => 'vouchers',
     'foodShop' => [
-        'postDirectory' => 'vendors/foodShop/posts',
+        'post' => [
+            'directory' => 'vendors/foodShop/posts',
+            'maxUploadLimit' => 4,
+            'minUploadLimit' => 1,
+        ],
     ],
 ];

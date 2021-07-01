@@ -61,4 +61,5 @@ return [
     'overMediaUploadLimit' => '您最多只能上传4张图片。',
     'invalidFileType' => '无效的文件。',
     'invalidFileSize' => '文件大小必须小于600 KB。',
+    'mediaNotFoundMsg' => '该deleteMediaId不存在。',
 ];

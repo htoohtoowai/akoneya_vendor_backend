@@ -72,4 +72,5 @@ return [
     'overMediaUploadLimit' => 'You can only upload a maximum of 4 images.',
     'invalidFileType' => 'Invalid file.',
     'invalidFileSize' => 'File size must be less than 600 KB.',
+    'mediaNotFoundMsg' => 'This deleteMediaId does not exist.',
 ];

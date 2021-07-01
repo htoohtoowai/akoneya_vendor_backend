@@ -11,8 +11,23 @@ class FoodShopPostService
         $this->foodShopPostRepo = $foodShopPostRepo;
     }
 
+    public function getAllPostsWithPagination($authId, $nextId)
+    {
+        return $this->foodShopPostRepo->getAllPostsWithPagination($authId, $nextId);
+    }
+
     public function create($request)
     {
         return $this->foodShopPostRepo->create($request);
+    }
+
+    public function update($request, $id)
+    {
+        return $this->foodShopPostRepo->update($request, $id);
+    }
+
+    public function delete($authId, $id)
+    {
+        return $this->foodShopPostRepo->deletePost($authId, $id);
     }
 }
