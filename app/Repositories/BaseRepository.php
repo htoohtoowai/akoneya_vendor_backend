@@ -86,7 +86,7 @@ abstract class BaseRepository
 
     public function getBypriceIdAndAuthId($priceId, $vendorId)
     {
-        return $this->model::where('id', $priceId)->where('vendor_id', $vendorId)->first();
+        return $this->model->where('id', $priceId)->where('vendor_id', $vendorId)->first();
     }
 
     public function getPaginatedByFilterAndNextId($filter, $nextId)

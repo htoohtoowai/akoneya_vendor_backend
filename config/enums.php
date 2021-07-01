@@ -44,6 +44,7 @@ return [
     'serviceCategory' => [
         'aircon' => 1,
         'housekeeping' => 2,
+        'foodshop' => 3
     ],
     'housekeepingVendorType' => [
         'freelancer' => 1,

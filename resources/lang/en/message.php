@@ -59,7 +59,7 @@ return [
     'alreadyExistServiceArea' => 'This service area has already exist.',
     'alreadyExistServiceType' => 'This service type has already exist.',
     'alreadyUsedServiceType' => 'This service type has already used.',
-
+    'alreadyExistFoodshopCategory' => 'This name has already exist.',
     'servicePricenotFoundMsg' => 'Service price not found.',
     'orderIdNotFound' => 'Order id not found',
     'passwordNotMatch' => '!The passwords you entered do not match.',
