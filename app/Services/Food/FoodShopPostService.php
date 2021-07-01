@@ -13,6 +13,6 @@ class FoodShopPostService
 
     public function create($request)
     {
-        $this->foodShopPostRepo->create($request);
+        return $this->foodShopPostRepo->create($request);
     }
 }
