@@ -146,9 +146,9 @@ abstract class TestCase extends BaseTestCase
     public function createHKCompanySubServiceCategory()
     {
         return SubServiceCategory::create([
-            'name' => config('mock_data.hkCompanyServiceType.name'),
+            'name' => config('mock_data.hkCompanySubServiceType.name'),
             'service_category_id' => config('enums.serviceCategory.housekeeping'),
-            'price_unit' => config('mock_data.hkCompanyServiceType.priceUnit'),
+            'price_unit' => config('mock_data.hkCompanySubServiceType.priceUnit'),
         ]);
     }
 
