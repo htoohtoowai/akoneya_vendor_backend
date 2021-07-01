@@ -148,9 +148,9 @@ abstract class TestCase extends BaseTestCase
     public function createHKCompanySubServiceCategory()
     {
         return SubServiceCategory::create([
-            'name' => config('mock_data.hkCompanyServiceType.name'),
+            'name' => config('mock_data.hkCompanySubServiceType.name'),
             'service_category_id' => config('enums.serviceCategory.housekeeping'),
-            'price_unit' => config('mock_data.hkCompanyServiceType.priceUnit'),
+            'price_unit' => config('mock_data.hkCompanySubServiceType.priceUnit'),
         ]);
     }
 
@@ -239,32 +239,38 @@ abstract class TestCase extends BaseTestCase
     }
     public function createVoucherDetail($voucher)
     {
-        return VoucherDetail::create(
+        VoucherDetail::insert(
             [
-                'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdOne'),
-                'price' =>  config('mock_data.voucherInfo.price'),
-                'qty' =>   config('mock_data.voucherInfo.qty'),
-                'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
-                'discount_amount' => null,
-                'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
-                'description' => null
-            ],
-            [
-                'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> config('mock_dat  
-                ucherInfo.lineTotal'),
-                'description' => null
-            ],
-            [
-                'voucher_master_id'=> $voucher->id,
-                'service_type_id'=> null,
-                'price' =>  config('mock_data.voucherInfo.price'),
-                'qty' =>   config('mock_data.voucherInfo.qty'),
-                'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
-                'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
-                'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
-                'description' => config('mock_data.voucherInfo.description'),
+                [
+                    'voucher_master_id'=> $voucher->id,
+                    'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdOne'),
+                    'price' =>  config('mock_data.voucherInfo.price'),
+                    'qty' =>   config('mock_data.voucherInfo.qty'),
+                    'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
+                    'discount_amount' => null,
+                    'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
+                    'description' => null
+                ],
+                [
+                    'voucher_master_id'=> $voucher->id,
+                    'service_type_id'=> config('mock_data.voucherInfo.serviceTypeIdOne'),
+                    'price' =>  config('mock_data.voucherInfo.price'),
+                    'qty' =>   config('mock_data.voucherInfo.qty'),
+                    'discount_percent' =>  null,
+                    'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
+                    'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
+                    'description' => null
+                ],
+                [
+                    'voucher_master_id'=> $voucher->id,
+                    'service_type_id'=> null,
+                    'price' =>  config('mock_data.voucherInfo.price'),
+                    'qty' =>   config('mock_data.voucherInfo.qty'),
+                    'discount_percent' =>  config('mock_data.voucherInfo.discountPercent'),
+                    'discount_amount' => config('mock_data.voucherInfo.discountAmount'),
+                    'line_total'=>  config('mock_data.voucherInfo.lineTotal'),
+                    'description' => config('mock_data.voucherInfo.description'),
+                ]
             ]
         );
     }

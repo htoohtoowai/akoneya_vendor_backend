@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 use Tests\TestCase;
-use App\Models\Service\ServiceCategory;
 
-
-class HouseKeepingCompanyServiceTypeAndPriceTest extends TestCase
+class HKCompanyServiceTypeAndPriceTest extends TestCase
 {
 
     public function setUp(): void
@@ -13,20 +11,23 @@ class HouseKeepingCompanyServiceTypeAndPriceTest extends TestCase
         parent::setUp();
     }
 
+    public function prepareRequestBody($subSeviceCategoryId)
+    {  
+        return [
+            "serviceName"=>config('mock_data.hkCompanyServiceType.serviceName'),
+            "description"=>config('mock_data.hkCompanyServiceType.description'),
+            "price"=>config('mock_data.hkCompanyServiceType.price'),
+            "subServiceCategoryId" => $subSeviceCategoryId,
+            "detailDescription"=>config('mock_data.hkCompanyServiceType.detailDesc')
+        ];
+    }
+
     public function testCreateHkCompanyServiceTypeSuccessfully()
     {  
 
         $this->createVendorAvailableService($this->vendorInfo->id, config('enums.serviceCategory.housekeeping'));
 
-        $requestBody = [
-            "serviceName"=>"12hr cleaning",
-            "description"=>"required",
-            "price"=>"400",
-            "subServiceCategoryId" => $this->createHKCompanySubServiceCategory->id,
-            "detailDescription"=>"Cleaning, stocking and supplying designated facility areas (dusting, sweeping, vacuuming, mopping, cleaning ceiling vents, restroom cleaning etc) Performing and documenting routine inspection and maintenance activities. Carry out heavy cleaning tasks and special projects."
-        ];
-
-        $response = $this->json('POST', 'api/houseKeepingCompanyServiceType', $requestBody, $this->headers);
+        $response = $this->json('POST', 'api/houseKeepingCompanyServiceType',$this->prepareRequestBody($this->createHKCompanySubServiceCategory->id), $this->headers);
 
         $response->assertJson($this->successJson(
             null,
@@ -39,19 +40,12 @@ class HouseKeepingCompanyServiceTypeAndPriceTest extends TestCase
     {  
 
         $this->createVendorAvailableService($this->vendorInfo->id, config('enums.serviceCategory.housekeeping'));
+
         $subSeviceCategoryId = $this->createHKCompanySubServiceCategory()->id;
 
         $serviceTypeId =$this->createHKCompanyServiceType($subSeviceCategoryId)->id;
 
-        $requestBody = [
-                "serviceName"=>"8hr cleaning",
-                "description"=>"required",
-                "price"=>"350",
-                "subServiceCategoryId"=> $subSeviceCategoryId,
-                "detailDescription"=>"Cleaning, stocking and supplying designated facility areas (dusting, sweeping, vacuuming, mopping, cleaning ceiling vents, restroom cleaning etc) Performing and documenting routine inspection and maintenance activities. Carry out heavy cleaning tasks and special projects."
-        ];
-
-        $response = $this->json('PUT', 'api/houseKeepingCompanyServiceType/'.$serviceTypeId, $requestBody,$this->headers);
+        $response = $this->json('PUT', 'api/houseKeepingCompanyServiceType/'.$serviceTypeId, $this->prepareRequestBody($subSeviceCategoryId),$this->headers);
          
         $response->assertOk();
 
