@@ -89,5 +89,14 @@ Route::group(['middleware' => 'localization'], function () {
             Route::post('airconServices/orders/done', 'API\AirCon\OrderController@airConServiceOrderDone');
             Route::post('housekeeping/orders/done', 'API\HouseKeeping\OrderController@houseKeepingOrderDone');
         });
+
+        Route::group(['prefix' => 'food-shops','namespace'=>'API\Food'], function () {
+            Route::get('food-categories', 'FoodShopCategoryController@getAllFoodCategory');
+
+            Route::get('food-menu', 'FoodMenuController@getAllFoodMenu');
+            Route::post('food-menu', 'FoodMenuController@create');
+            Route::post('food-menu/{id}', 'FoodMenuController@update');
+            Route::delete('food-menu/{id}', 'FoodMenuController@delete');            
+        });
     });
 });

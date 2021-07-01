@@ -9,4 +9,5 @@ return [
         'serviceTypes' => 'vendors/serviceTypes',
     ],
     'voucherSignDirectory' => 'vouchers',
+    'foodDirectory' => 'foods'
 ];

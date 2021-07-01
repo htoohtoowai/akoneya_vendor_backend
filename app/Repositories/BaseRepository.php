@@ -141,5 +141,4 @@ abstract class BaseRepository
         return VendorInformation::where('id',$vendorId)->where('is_individual',1)->first();
     }
 
-
 }
