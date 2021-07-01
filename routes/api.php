@@ -13,15 +13,15 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::group(['prefix' => 'v1.0'], function () {    
-    Route::get('checkServiceStatus',function(){
-        return  response()->json([
-            'result' => "",
+Route::group(['prefix' => 'v1.0'], function () {
+    Route::get('checkServiceStatus', function () {
+        return response()->json([
+            'result' => '',
             'statusCode' => 200,
-            'message' => "success"
-        ],200);
-    }); 
-}); 
+            'message' => 'success',
+        ], 200);
+    });
+});
 
 Route::post('login', 'API\Auth\LoginController@login');
 
@@ -96,6 +96,9 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/', 'FoodShopCategoryController@createFoodShopCategory');
                 Route::put('{categoryId}', 'FoodShopCategoryController@updateFoodShopCategory');
                 Route::delete('{categoryId}', 'FoodShopCategoryController@deleteFoodShopCategory');
+            });
+            Route::group(['prefix' => 'food-posts'], function () {
+                Route::post('/', 'FoodShopPostController@create');
             });
         });
     });

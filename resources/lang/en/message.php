@@ -1,7 +1,6 @@
 <?php
 
 return [
-    
     'alreadyRegister' => 'Your account is already registered!',
     'successRegister' => 'Your account is succefully registered.',
     'successOtpSend' => 'Otp code is successfully sent.',
@@ -10,10 +9,10 @@ return [
     'otpSuccess' => 'Verified successfully.',
     'invalidOtp' => 'Invalid your otp.',
     'successMsg' => 'Success',
-    'notFoundMsg' => "Not Found.",
-    'notFoundZone' => "This zone was not found.",
-    'notFoundTsp' => "This township was not found.",
-    'notFoundArea' => "This area was not found.",
+    'notFoundMsg' => 'Not Found.',
+    'notFoundZone' => 'This zone was not found.',
+    'notFoundTsp' => 'This township was not found.',
+    'notFoundArea' => 'This area was not found.',
 
     'createSuccessMsg' => 'Created successfully.',
     'deleteSuccessMsg' => 'Deleted successfully.',
@@ -28,7 +27,7 @@ return [
     'EmailLoginFail' => 'Incorrect email or password.',
     'accountExist' => 'This account does not exist.',
     'successLogout' => 'Logout successfully.',
-    'unauthorised'=>'Unauthorized',
+    'unauthorised' => 'Unauthorized',
     'changePhoneFail' => 'Can not change your phone number.',
     'changeEmailFail' => 'Can not change your email.',
     'mediaTypeRequired' => 'Media type is required.',
@@ -36,8 +35,8 @@ return [
     'commentRequired' => 'One of message or media must be present.',
     'mediaDataAndTypeRequired' => 'Media value is requred.',
     'mediaDataAndTypeKeyRequired' => 'Media key is requred.',
-    'overCommentMediaUploadLimit' => "Sorry, Uploaded image count are over the limit.",
-    'overNewsfeedMediaUploadLimit' => "You can only upload a maximum of 4 images.",
+    'overCommentMediaUploadLimit' => 'Sorry, Uploaded image count are over the limit.',
+    'overNewsfeedMediaUploadLimit' => 'You can only upload a maximum of 4 images.',
     'contentRequired' => 'One of content or media must be present.',
     'followFail' => 'You can not follow yourself.',
     'reportReasonNotFound' => 'This report reason does not exist.',
@@ -47,7 +46,7 @@ return [
     'reportSuccessMsg' => 'Reported successfully.',
     'profileReportFail' => 'You can not report yourself.',
     'newsfeedReportFail' => 'You can not report own post.',
-    'tokenInvalidOrExpire'=>'!The token is either invalid or expired.',
+    'tokenInvalidOrExpire' => '!The token is either invalid or expired.',
     'postShareSuccess' => '!The post was successfully shared.',
     'commentDeleteSuccess' => 'The comment was successfullly deleted.',
     'commentEditSuccess' => 'The comment was successfullly edited.',
@@ -63,12 +62,14 @@ return [
     'alreadyExistFoodshopCategory' => 'This name has already exist.',
     'servicePricenotFoundMsg' => 'Service price not found.',
     'orderIdNotFound' => 'Order id not found',
-    'passwordNotMatch'=>'!The passwords you entered do not match.',
+    'passwordNotMatch' => '!The passwords you entered do not match.',
     'avaServiceNotFound' => 'Available service was not found.',
     'subServiceNotFound' => 'Sub-service category was not found.',
     'commentCreateSuccessMsg' => 'Comment have been created successfully.',
     'vendorServicePermission' => 'This vendor does not have permission to access this service.',
     'areaNotFoundMsg' => 'Area not found.',
-
-
+    'atLeastUploadLimit' => 'You must upload at least 1 image.',
+    'overMediaUploadLimit' => 'You can only upload a maximum of 4 images.',
+    'invalidFileType' => 'Invalid file.',
+    'invalidFileSize' => 'File size must be less than 600 KB.',
 ];
