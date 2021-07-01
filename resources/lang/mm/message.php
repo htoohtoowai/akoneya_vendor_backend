@@ -1,7 +1,6 @@
 <?php
 
 return [
-    
     'alreadyRegister' => 'သင့်အကောင့်ကိုမှတ်ပုံတင်ပြီးဖြစ်သည်။',
     'successRegister' => 'သင်၏အကောင့်ကိုအောင်မြင်စွာမှတ်ပုံတင်ထားပါသည်။',
     'successOtpSend' => 'Otp ကုဒ်ကိုအောင်မြင်စွာပို့ပြီးပါပြီ။',
@@ -11,9 +10,9 @@ return [
     'invalidOtp' => 'သင့်ရဲ့ otp မမှန်ကန်ပါ။',
     'successMsg' => 'အောင်မြင်သည်။',
     'notFoundMsg' => 'အချက်အလက်ရှာမတွေ့ပါ။',
-    'notFoundZone' => "ဇုန် အချက်အလက်ရှာမတွေ့ပါ။",
-    'notFoundTsp' => "မြို့နယ် အချက်အလက်ရှာမတွေ့ပါ။",
-    'notFoundArea' => "Area အချက်အလက်ရှာမတွေ့ပါ။",
+    'notFoundZone' => 'ဇုန် အချက်အလက်ရှာမတွေ့ပါ။',
+    'notFoundTsp' => 'မြို့နယ် အချက်အလက်ရှာမတွေ့ပါ။',
+    'notFoundArea' => 'Area အချက်အလက်ရှာမတွေ့ပါ။',
 
     'createSuccessMsg' => 'အောင်မြင်စွာဖန်တီးလိုက်ပြီ။',
     'deleteSuccessMsg' => 'အောင်မြင်စွာဖျက်ပြီးပါပြီ။',
@@ -27,7 +26,7 @@ return [
     'EmailLoginFail' => 'အီးမေးလ်သို့မဟုတ်စကားဝှက်မမှန်ပါ။',
     'accountExist' => 'ဒီအကောင့်မရှိပါ။',
     'successLogout' => 'အောင်မြင်စွာထွက်ပြီးပါပြ။',
-    'unauthorised'=>'ခွင့်ပြုချက်မရှိပါ။',
+    'unauthorised' => 'ခွင့်ပြုချက်မရှိပါ။',
     'changePhoneFail' => 'သင့်ဖုန်းနံပါတ်ကိုပြောင်းလို့မရပါ။',
     'changeEmailFail' => 'သင့်အီးမေးလ်ကို ပြောင်းလဲ၍ မရပါ။',
     'mediaTypeRequired' => 'မီဒီယာအမျိုးအစားလိုအပ်ပါသည်။',
@@ -35,15 +34,15 @@ return [
     'commentRequired' => 'မက်ဆေ့ခ်ျတစ်ခုသို့မဟုတ်မီဒီယာတစ်ခုရှိရမည်။',
     'mediaDataAndTypeRequired' => 'မီဒီယာတန်ဖိုးကိုလိုအပ်သည်။',
     'mediaDataAndTypeKeyRequired' => 'မီဒီယာသော့ချက်လိုအပ်သည်။',
-    'overCommentMediaUploadLimit' => "စိတ်မကောင်းပါ၊ တင်ထားသောပုံရေတွက်သည်ကန့်သတ်ချက်ကျော်ပါပြီ။",
-    'overNewsfeedMediaUploadLimit' => "သင်သည်အများဆုံးပုံ ၄ ပုံသာတင်နိုင်သည်။",
+    'overCommentMediaUploadLimit' => 'စိတ်မကောင်းပါ၊ တင်ထားသောပုံရေတွက်သည်ကန့်သတ်ချက်ကျော်ပါပြီ။',
+    'overNewsfeedMediaUploadLimit' => 'သင်သည်အများဆုံးပုံ ၄ ပုံသာတင်နိုင်သည်။',
     'contentRequired' => 'အကြောင်းအရာတစ်ခုသို့မဟုတ်မီဒီယာတစ်ခုရှိရမည်။',
     'followFail' => 'သင်ကိုယ်တိုင်မလိုက်နာနိုင်ပါ။',
     'reportReasonNotFound' => 'ဤအစီရင်ခံစာအကြောင်းပြချက်မရှိပါ။',
     'profileReportFail' => 'သင့်ကိုယ်သင်သတင်းပို့လို့မရပါ။',
     'newsfeedReportFail' => 'သင့်ကိုယ်ပိုင်သတင်းလွှာကိုသတင်းပို့လို့မရပါ။',
     'reportSuccessMsg' => 'အောင်မြင်စွာအစီရင်ခံတင်ပြခဲ့သည်။',
-    'tokenInvalidOrExpire'=>'တုံကင် မှားနေပါသည် (သို့) သက်တမ်းကုန်ဆုံးသွားပါသည်။',
+    'tokenInvalidOrExpire' => 'တုံကင် မှားနေပါသည် (သို့) သက်တမ်းကုန်ဆုံးသွားပါသည်။',
     'postShareSuccess' => 'ပို့စ် မျှဝေခြင်းအောင်မြင်ပါသည်။',
     'commentDeleteSuccess' => 'မှတ်ချက် အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။',
     'commentEditSuccess' => 'မှတ်ချက်အောင်မြင်စွာ ပြင်ပြီးပါပြီ။',
@@ -51,14 +50,14 @@ return [
     'alreadyExistServiceArea' => 'ဒီဝန်ဆောင်မှု ရိယာရှိပြီးသားဖြစ်ပါတယ်။',
     'alreadyExistServiceType' => 'ဒီဝန်ဆောင်မှု အမျိုးအစားရှိပြီးသားဖြစ်ပါတယ်',
     'alreadyUsedServiceType' => 'ဒီဝန်ဆောင်မှုအမျိုးအစားကိုအသုံးပြုထားပြီးဖြစ်သည်',
-    'passwordNotMatch'=>'သင်ရိုက်ထည့်သော လျှို့ဝှက်နံပါတ်နှင့် မကိုက်ညီပါ။',
+    'passwordNotMatch' => 'သင်ရိုက်ထည့်သော လျှို့ဝှက်နံပါတ်နှင့် မကိုက်ညီပါ။',
     'avaServiceNotFound' => 'ရရှိနိုင်သည့်ဝန်ဆောင်မှုကိုရှာမတွေ့ပါ။',
     'subServiceNotFound' => 'ဝန်ဆောင်မှုအမျိုးအစားကိုရှာမတွေ့ပါ။',
     'commentCreateSuccessMsg' => 'မှတ်ချက်ကိုအောင်မြင်စွာဖန်တီးပြီးဖြစ်သည်။',
     'vendorServicePermission' => 'ဤရောင်းချသူသည်ဤဝန်ဆောင်မှုကိုရယူရန်ခွင့်ပြုချက်မရှိပါ။',
     'areaNotFoundMsg' => 'ရိယာမတွေ့ပါ',
-
-
-
-
+    'atLeastUploadLimit' => 'အနည်းဆုံးပုံ ၁ ပုံတင်ရမည်။',
+    'overMediaUploadLimit' => 'သင်သည်အများဆုံးပုံ ၄ ပုံသာတင်နိုင်သည်။',
+    'invalidFileType' => 'ဖိုင်အမျိုးအစား မမှန်ကန်ပါ။',
+    'invalidFileSize' => 'ဖိုင်အရွယ်အစားသည် ၆၀၀ KB ထက်နည်းရမည်။',
 ];

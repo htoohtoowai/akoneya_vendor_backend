@@ -1,7 +1,6 @@
 <?php
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Default Filesystem Disk
@@ -42,7 +41,6 @@ return [
     */
 
     'disks' => [
-
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app'),
@@ -67,7 +65,7 @@ return [
         'akoneya' => [
             'driver' => 'local',
             'root' => env('AKONEYA_MEDIA_STORAGE_PATH', '/media/akoneya'),
-            'url' => env('AKONEYA_MEDIA_STORAGE_URL')
+            'url' => env('AKONEYA_MEDIA_STORAGE_URL'),
         ],
 
         'alibaba-oss' => [
@@ -79,8 +77,7 @@ return [
             'endpoint' => env('ALIBABA_OSS_ENDPOINT'),
             'url' => env('ALIBABA_OSS_URL'),
             'visibility' => 'public',
-        ]
-
+        ],
     ],
 
     /*
@@ -97,5 +94,5 @@ return [
     'links' => [
         public_path('storage') => storage_path('app/public'),
     ],
-
+    'imageSizeLimit' => env('IMAGE_SIZE_LIMIT_IN_KB', 600),
 ];
