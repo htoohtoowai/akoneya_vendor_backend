@@ -109,6 +109,9 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/{id}', 'FoodShopPostController@update');
                 Route::delete('/{id}', 'FoodShopPostController@delete');
             });
+            Route::group(['prefix' => 'orders'], function () {
+                Route::get('/', 'FoodOrderController@getAllFoodOrder');
+            });
         });
     });
 });
