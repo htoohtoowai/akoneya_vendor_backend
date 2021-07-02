@@ -61,4 +61,6 @@ return [
     'invalidFileType' => 'ဖိုင်အမျိုးအစား မမှန်ကန်ပါ။',
     'invalidFileSize' => 'ဖိုင်အရွယ်အစားသည် ၆၀၀ KB ထက်နည်းရမည်။',
     'mediaNotFoundMsg' => 'ဖျက်လိုသော အချက်အလက်ရှာမတွေ့ပါ။',
+    'foodShopNotFound' => 'စားအသောက်ဆိုင်ရှာမတွေ့ပါ။',
+    'foodShopCategoryNotFound' => 'အမျိုးအစားမတွေ့ပါ။',
 ];

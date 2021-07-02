@@ -30,6 +30,7 @@ class FoodMenuRepository extends BaseRepository
         return $this->model->create([
                 'vendor_id' => $userInfo->vendor_id,
                 'food_shop_id' => $request->foodShopId,
+                'name' => $request->name,
                 'food_shop_category_id' => $request->foodShopCategoryId,
                 'price' => $request->price,
                 'description' => $request->description,
@@ -60,6 +61,7 @@ class FoodMenuRepository extends BaseRepository
         $foodMenu->update([
             'vendor_id' => $userInfo->vendor_id,
             'food_shop_id' => $request->foodShopId,
+            'name' => $request->name,
             'food_shop_category_id' => $request->foodShopCategoryId,
             'price' => $request->price,
             'description' => $request->description,

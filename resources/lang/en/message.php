@@ -73,4 +73,6 @@ return [
     'invalidFileType' => 'Invalid file.',
     'invalidFileSize' => 'File size must be less than 600 KB.',
     'mediaNotFoundMsg' => 'This deleteMediaId does not exist.',
+    'foodShopNotFound' => 'Food Shop not found.',
+    'foodShopCategoryNotFound' => 'Food Shop Category not found.',
 ];

@@ -19,6 +19,7 @@ class FoodMenuResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'name' => $this->name,
             'description' => $this->description,
             'image' => getFileUrlFromAkoneyaMedia($this->image),
             'price' => $this->price,

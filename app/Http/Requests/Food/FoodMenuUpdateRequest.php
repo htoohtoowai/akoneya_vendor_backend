@@ -24,6 +24,7 @@ class FoodMenuUpdateRequest extends BaseRequest
     public function rules()
     {
         return [
+            'name' => 'required',
             'foodShopId' => 'required',
             'description' => 'required',
             'image' => 'required',

@@ -69,13 +69,13 @@ class FoodMenuService
         $foodShopCategory = $this->foodMenuRepo->checkFoodShopCategory($request->foodShopCategoryId);
 
         if(!$foodShop){
-            throw new BadRequestException(trans('message.serviceCategoryNotFound'));
+            throw new BadRequestException(trans('message.foodShopNotFound'));
         }
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
         if (!$foodShopCategory) {
-            throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+            throw new NotFoundException(trans('message.foodShopCategoryNotFound'));
         }
         
     }

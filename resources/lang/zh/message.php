@@ -62,4 +62,6 @@ return [
     'invalidFileType' => '无效的文件。',
     'invalidFileSize' => '文件大小必须小于600 KB。',
     'mediaNotFoundMsg' => '该deleteMediaId不存在。',
+    'foodShopNotFound' => '没有找到食品店。',
+    'foodShopCategoryNotFound' => '未找到类别。',
 ];
