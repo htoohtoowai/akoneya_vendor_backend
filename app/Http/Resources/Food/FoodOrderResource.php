@@ -25,7 +25,6 @@ class FoodOrderResource extends JsonResource
                 'phone' => optional($this->customerAddress)->phone,
                 'address' => optional($this->customerAddress)->address,
             ],
-
             'details' => FoodOrderDetailResource::collection(optional($this->foodOrderDetails)),
         ];
     }

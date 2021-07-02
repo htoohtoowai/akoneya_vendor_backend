@@ -40,8 +40,6 @@ class FoodShopPostRepository extends BaseRepository
         }
 
         return ['result' => $getAll, 'nextId' => $this->nextId];
-
-        return $getAll;
     }
 
     public function create($request)
