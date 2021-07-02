@@ -11,4 +11,9 @@ class FoodOrderDetail extends Model
     protected $guarded = [];
 
     public $timestamps = false;
+
+    public function foodMenu()
+    {
+        return $this->belongsTo(FoodMenu::class, 'food_menu_id', 'id');
+    }
 }

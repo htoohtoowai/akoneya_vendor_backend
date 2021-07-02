@@ -44,7 +44,7 @@ return [
     'serviceCategory' => [
         'aircon' => 1,
         'housekeeping' => 2,
-        'foodshop' => 3
+        'foodshop' => 3,
     ],
     'housekeepingVendorType' => [
         'freelancer' => 1,
@@ -59,4 +59,5 @@ return [
         'success' => 0,
         'cancle' => 1,
     ],
+    'deliveryFee' => '2500',
 ];

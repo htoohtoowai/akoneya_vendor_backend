@@ -23,26 +23,24 @@ class FoodShopPostRepository extends BaseRepository
     public function getAllPostsWithPagination($authId, $nextId)
     {
         $vendorUser = $this->getUserInfo($authId);
-        $getAll = [];
-        if ($nextId != '' && $nextId != 'null') {
-            $getAll = $this->model->where('vendor_id', $vendorUser->vendor_id)
+        $getAll = $this->model->where('vendor_id', $vendorUser->vendor_id)
                                 ->where(function ($query) use ($nextId) {
                                     if ($nextId != 0) {
                                         $query->where('id', '<=', $nextId);
                                     }
                                 })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
 
-            $totalCount = $getAll->count();
+        $totalCount = $getAll->count();
 
-            if ($totalCount > $this->perPage) {
-                $this->nextId = $getAll[$this->perPage]->id;
-                unset($getAll[$totalCount - 1]);
-            } else {
-                $this->nextId = null;
-            }
-
-            return ['result' => $getAll, 'nextId' => $this->nextId];
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
         }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
+
         return $getAll;
     }
 

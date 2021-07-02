@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\API\Food;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Resources\Food\FoodOrderListResourceCollection;
+use App\Http\Resources\Food\FoodOrderResource;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodOrderService;
-use App\Http\Resources\HouseKeeping\HkCompanyServiceListResource;
-use App\Http\Resources\Food\FoodOrderListResourceCollection;
-
+use Illuminate\Http\Request;
 
 class FoodOrderController extends Controller
 {
@@ -19,7 +18,6 @@ class FoodOrderController extends Controller
         $this->badRequestStatusCode = config('http_status.badRequest');
         $this->successMsg = config('message.successMsg');
         $this->httpResponseUtility = $httpResponseUtility;
-
     }
 
     public function getAllFoodOrder(Request $request)
@@ -30,6 +28,12 @@ class FoodOrderController extends Controller
         } else {
             $foodOrder = new FoodOrderListResourceCollection($data['result'], $data['nextId']);
         }
+
         return $this->httpResponseUtility->successResponse($foodOrder);
+    }
+
+    public function getOrderDeatil(Request $request, $id)
+    {
+        return $this->httpResponseUtility->successResponse(new FoodOrderResource($this->foodOrderService->getOrderDeatil($id, $request->auth_user_id)));
     }
 }
