@@ -23,6 +23,7 @@ class CreateFoodShopsTable extends Migration
             $table->integer('township_id');
             $table->time('available_from');
             $table->time('available_to');
+            $table->string('available_day');
         });
     }
 
