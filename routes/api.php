@@ -105,9 +105,13 @@ Route::group(['middleware' => 'localization'], function () {
             });
             Route::group(['prefix' => 'food-posts'], function () {
                 Route::get('/', 'FoodShopPostController@getAllPostsWithPagination');
+                Route::get('/{id}', 'FoodShopPostController@show');
                 Route::post('/', 'FoodShopPostController@create');
                 Route::post('/{id}', 'FoodShopPostController@update');
                 Route::delete('/{id}', 'FoodShopPostController@delete');
+
+                Route::get('/{id}/comments', 'FoodShopPostCommentController@getCommentList');
+                Route::get('/{id}/likes', 'FoodShopPostLikeController@getLikeList');
             });
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'FoodOrderController@getAllFoodOrder');

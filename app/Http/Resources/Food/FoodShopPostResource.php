@@ -20,7 +20,7 @@ class FoodShopPostResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'price' => $this->price,
-            'createdAt' => $this->created_at,
+            'createdAt' => strTo24hrFormat($this->created_at),
             'mediaList' => FoodShopPostMediaResource::collection($this->media),
         ];
     }

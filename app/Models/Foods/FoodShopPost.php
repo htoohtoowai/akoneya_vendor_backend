@@ -10,7 +10,7 @@ class FoodShopPost extends Model
 
     protected $guarded = [];
 
-    public $timestamps = false;
+    const UPDATED_AT = null;
 
     public function media()
     {

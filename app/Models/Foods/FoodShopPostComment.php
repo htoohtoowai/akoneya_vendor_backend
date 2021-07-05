@@ -2,6 +2,7 @@
 
 namespace App\Models\Foods;
 
+use App\PersonalInformation;
 use Illuminate\Database\Eloquent\Model;
 
 class FoodShopPostComment extends Model
@@ -10,5 +11,10 @@ class FoodShopPostComment extends Model
 
     protected $guarded = [];
 
-    public $timestamps = false;
+    const UPDATED_AT = null;
+
+    public function customer()
+    {
+        return $this->belongsTo(PersonalInformation::class, 'customer_id', 'client_user_id');
+    }
 }

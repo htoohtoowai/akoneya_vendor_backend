@@ -4,6 +4,8 @@ namespace App\Repositories\Food;
 
 use App\Exceptions\NotFoundException;
 use App\Models\Foods\FoodShopPost;
+use App\Models\Foods\FoodShopPostLike;
+use App\Models\Foods\FoodShopPostComment;
 use App\Models\Foods\FoodShopPostMedia;
 use App\Repositories\BaseRepository;
 
@@ -47,7 +49,7 @@ class FoodShopPostRepository extends BaseRepository
         $vendorUser = $this->getUserInfo($request->auth_user_id);
 
         $foodShopPost = $this->model->create([
-            'vendor_id' => $vendorUser->vendor_id,
+            'vendor_id' => $vendorUser->vendor_id,  
             'title' => $request->title,
             'description' => $request->description,
             'price' => $request->price,
@@ -78,6 +80,15 @@ class FoodShopPostRepository extends BaseRepository
             'description' => $request->description,
             'price' => $request->price,
         ]);
+    }
+
+    public function getPostDetails($post)
+    {
+        $post->likes = FoodShopPostLike::where('food_shop_post_id', $post->id)->count();
+
+        $post->comments  = FoodShopPostComment::where('food_shop_post_id', $post->id)->count();
+        
+        return $post;
     }
 
     public function deletePost($authId, $id)

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Food;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Food\FoodShopPostCreateRequest;
 use App\Http\Requests\Food\FoodShopPostUpdateRequest;
+use App\Http\Resources\Food\FoodShopPostDetailsResource;
 use App\Http\Resources\Food\FoodShopPostResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodShopPostService;
@@ -42,6 +43,13 @@ class FoodShopPostController extends Controller
         $this->foodShopPostService->update($request, $id);
 
         return $this->httpResponseUtility->updateResponse();
+    }
+
+    public function show(Request $request, $id)
+    {
+       $post = $this->foodShopPostService->show($request, $id);
+
+       return  $this->httpResponseUtility->successResponse(new FoodShopPostDetailsResource($post));
     }
 
     public function delete(Request $request, $id)
