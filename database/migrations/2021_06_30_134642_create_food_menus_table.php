@@ -21,8 +21,7 @@ class CreateFoodMenusTable extends Migration
             $table->string('image');
             $table->double('price');
             $table->unsignedBigInteger('food_shop_category_id');
-            $table->integer('meal_type');
-            $table->json('option');
+            $table->json('meal_type');
         });
     }
 

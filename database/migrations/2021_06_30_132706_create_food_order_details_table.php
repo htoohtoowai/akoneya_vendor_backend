@@ -17,7 +17,7 @@ class CreateFoodOrderDetailsTable extends Migration
             $table->id();
             $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('food_menu_id');
-            $table->string('option');
+            $table->unsignedBigInteger('option_id');
             $table->double('price');
             $table->integer('qty');
             $table->double('total_price');
