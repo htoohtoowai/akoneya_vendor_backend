@@ -27,7 +27,7 @@ class OrderListResource extends JsonResource
             ],
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
-            'totalPrice' => $this->total_price
+            'totalPrice' => $this->getTotalPrice(),//$this->total_price
         ];
     }
 }

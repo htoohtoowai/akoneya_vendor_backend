@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\AirCon;
 
 use App\Filters\AirCon\DateFilter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Order\DoneOrderRequest;
 use App\Http\Requests\VendorServices\OrderConfirmRequest;
 use App\Http\Requests\VendorServices\UpdateTransactionRequest;
 use App\Http\Resources\AirCon\AirConServiceOrderResource;
@@ -22,6 +23,7 @@ class OrderController extends Controller
         $this->successMsg = config('message.successMsg');
         $this->httpResponseUtility = $httpResponseUtility;
         $this->dateFilter = $dateFilter;
+        $this->serviceCategoryId = config('enums.serviceCategory.aircon');
     }
 
     public function getAirConServiceOrderLists(Request $request)
@@ -43,6 +45,13 @@ class OrderController extends Controller
         $servicePrice = $this->orderService->orderConfirm($request);
 
         return $this->httpResponseUtility->createResponse();
+    }
+
+    public function airConServiceOrderDone(DoneOrderRequest $request)
+    {
+        $this->orderService->airConServiceOrderDone($this->serviceCategoryId, $request);
+
+        return $this->httpResponseUtility->successResponse();
     }
 
     public function doneOrder($serviceCategoryId, $orderId, Request $request)

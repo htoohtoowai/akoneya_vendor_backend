@@ -162,7 +162,6 @@ class OrderRepository extends BaseRepository
             $vendorOrderAvaliable = $this->orderVendorModel->where('order_id', $request->orderId)->where('vendor_id', $vendorUser->vendor_id)->first();
 
             $vendorOrderExist = $this->orderVendorModel->where('order_id', $request->orderId)->first();
-
             if (!$vendorOrderValidate && !$vendorOrderValidate && !$vendorOrderExist || ($vendorOrderValidate && !$vendorOrderAvaliable && $vendorOrderExist)) {
                 throw new NotFoundException(trans('message.orderIdNotFound'));
             }

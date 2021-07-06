@@ -2,18 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Aircon\AirconOrderDetail;
-use App\Models\Township;
-use App\Models\Customer;
-use App\Models\Transaction;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
-use App\Models\Service\SubServiceCategory;
 use App\Models\Service\ServicePrice;
+use App\Models\Service\SubServiceCategory;
+use App\Models\Vouchers\VoucherMaster;
+use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    protected $table = "orders";
+    protected $table = 'orders';
 
     protected $guarded = [];
 
@@ -31,6 +29,7 @@ class Order extends Model
     {
         return $this->belongsTo(VendorInformation::class, 'vendor_id', 'id');
     }
+
     public function scopeFilter($query, $filters)
     {
         $filters->apply($query);
@@ -69,5 +68,20 @@ class Order extends Model
     public function getServicePrice($serviceCategoryId, $serviceTypeId, $vendorId)
     {
         return ServicePrice::where('service_category_id', $serviceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId)->pluck('price')->first();
+    }
+
+    public function voucherMasters()
+    {
+        return $this->hasMany(VoucherMaster::class, 'order_id');
+    }
+
+    public function lastVoucher()
+    {
+        return $this->voucherMasters()->orderBy('id','desc')->first();
+    }
+
+    public function getTotalPrice()
+    {
+        return $this->lastVoucher() ? $this->lastVoucher()->net_amount : $this->total_price;
     }
 }

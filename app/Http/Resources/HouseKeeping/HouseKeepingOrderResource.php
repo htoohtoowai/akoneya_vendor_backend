@@ -32,7 +32,7 @@ class HouseKeepingOrderResource extends JsonResource
             'point' => $this->point,
             'pricePerPoint' => config('point.houseKeepingService.price_per_point'),
             'orderStatus' => $this->order_status,
-            'totalPrice' => $this->total_price,
+            'totalPrice' => $this->getTotalPrice(),//$this->total_price,
             'zone' => config('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
         ];
