@@ -64,4 +64,6 @@ return [
     'mediaNotFoundMsg' => '该deleteMediaId不存在。',
     'foodShopNotFound' => '没有找到食品店。',
     'foodShopCategoryNotFound' => '未找到类别。',
+    'optionNotFound' => '此deletedOptionId 不存在。',
+    'optionRequired' => '您必须至少有 1 个选项。',
 ];

@@ -16,10 +16,10 @@ class CreateFoodMenusTable extends Migration
         Schema::create('food_menus', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('vendor_id');
+            $table->string('name');
             $table->unsignedBigInteger('food_shop_id');
             $table->text('description');
             $table->string('image');
-            $table->double('price');
             $table->unsignedBigInteger('food_shop_category_id');
             $table->json('meal_type');
         });

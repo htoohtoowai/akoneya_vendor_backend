@@ -11,4 +11,9 @@ class FoodMenu extends Model
     protected $guarded = [];
 
     public $timestamps = false;
+
+    public function option()
+    {
+        return $this->hasMany(FoodMenuOption::class, 'food_menu_id');
+    }
 }

@@ -16,7 +16,7 @@ class CreateFoodMenuOptionsTable extends Migration
         Schema::create('food_menu_options', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('food_menu_id');
-            $table->string('size');
+            $table->string('name');
             $table->double('price');
         });
     }

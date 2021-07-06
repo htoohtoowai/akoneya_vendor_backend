@@ -1,12 +1,12 @@
 <?php
+
 namespace App\Repositories\Food;
-use App\Repositories\BaseRepository;
-use App\Exceptions\BadRequestException;
-use App\Exceptions\NotFoundException;
-use App\User;
+
 use App\Models\Foods\FoodMenu;
 use App\Models\Foods\FoodShop;
 use App\Models\Foods\FoodShopCategory;
+use App\Repositories\BaseRepository;
+use App\User;
 
 class FoodMenuRepository extends BaseRepository
 {
@@ -19,69 +19,36 @@ class FoodMenuRepository extends BaseRepository
 
     public function createFoodMenu($request)
     {
-        $userInfo = $this->getUserInfo($request->auth_user_id); 
+        $userInfo = $this->getUserInfo($request->auth_user_id);
 
-        if( !empty($request->option)){
-            $option = explode(',', $request->option);
-            $request->option = json_encode($option);
-        }else{
-            $request->option = null;
-        }
+        $mealType = explode(',', $request->mealType);
+        $request->mealType = json_encode($mealType);
+
         return $this->model->create([
                 'vendor_id' => $userInfo->vendor_id,
                 'food_shop_id' => $request->foodShopId,
                 'name' => $request->name,
                 'food_shop_category_id' => $request->foodShopCategoryId,
-                'price' => $request->price,
                 'description' => $request->description,
                 'meal_type' => $request->mealType,
                 'image' => base64ImageUploadToAkoneyaMedia($request->image, $this->foodDirectory),
-                'option' => $request->option,
         ]);
-
     }
 
-    public function updateFoodMenu($request,$foodMenuId)
+    public function updateFoodMenu($request, $data, $foodMenuId, $authVendorId)
     {
-        $userInfo = $this->getUserInfo($request->auth_user_id); 
+        $mealType = explode(',', $request->mealType);
+        $request->mealType = json_encode($mealType);
 
-        if( !empty($request->option)){
-            $option = explode(',', $request->option);
-            $request->option = json_encode($option);
-        }else{
-            $request->option = null;
-        }
-
-        $foodMenu = $this->model->where('id',$foodMenuId)->where('vendor_id',$userInfo->vendor_id)->first();
-
-        if (!$foodMenu) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-        
-        $foodMenu->update([
-            'vendor_id' => $userInfo->vendor_id,
+        $data->update([
+            'vendor_id' => $authVendorId,
             'food_shop_id' => $request->foodShopId,
             'name' => $request->name,
             'food_shop_category_id' => $request->foodShopCategoryId,
-            'price' => $request->price,
             'description' => $request->description,
             'meal_type' => $request->mealType,
             'image' => base64ImageUploadToAkoneyaMedia($request->image, $this->foodDirectory),
-            'option' => $request->option,
         ]);
-    }
-
-    public function deleteFoodMenu($request,$foodMenuId)
-    {   
-        $userInfo = $this->getUserInfo($request->auth_user_id); 
-
-        $foodMenu = $this->model->where('id',$foodMenuId)->where('vendor_id',$userInfo->vendor_id)->first();
-
-        if (!$foodMenu) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-    
-        $foodMenu->delete();
     }
 
     public function checkFoodShop($foodShopId)
@@ -93,5 +60,4 @@ class FoodMenuRepository extends BaseRepository
     {
         return FoodShopCategory::where('id', $foodShopCategoryId)->first();
     }
-
 }

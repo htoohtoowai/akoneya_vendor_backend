@@ -60,4 +60,12 @@ return [
         'cancle' => 1,
     ],
     'deliveryFee' => '2500',
+    'foodShop' => [
+        'mealTypes' => [
+            '1' => 'breakfast',
+            '2' => 'lunch',
+            '3' => 'dinner',
+            '4' => 'snack',
+        ],
+    ],
 ];
