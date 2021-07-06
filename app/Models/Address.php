@@ -16,4 +16,8 @@ class Address extends Model
     {
         return $this->belongsTo(Customer::class, 'customer_id', 'id');
     }
+    public function township()
+    {
+        return $this->belongsTo(Township::class, 'township_id', 'id');
+    }
 }

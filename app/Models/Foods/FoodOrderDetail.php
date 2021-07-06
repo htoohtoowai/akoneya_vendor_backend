@@ -16,4 +16,8 @@ class FoodOrderDetail extends Model
     {
         return $this->belongsTo(FoodMenu::class, 'food_menu_id', 'id');
     }
+    public function menuOption()
+    {
+        return $this->belongsTo(FoodMenuOption::class, 'option_id', 'id');
+    }
 }
