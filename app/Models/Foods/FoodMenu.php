@@ -12,8 +12,8 @@ class FoodMenu extends Model
 
     public $timestamps = false;
 
-    public function option()
+    public function menuOption()
     {
-        return $this->hasMany(FoodMenuOption::class, 'food_menu_id');
+        return $this->hasMany(FoodMenuOption::class, 'food_menu_id', 'id');
     }
 }

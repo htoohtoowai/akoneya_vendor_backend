@@ -24,7 +24,7 @@ class FoodMenuResource extends JsonResource
             'image' => getFileUrlFromAkoneyaMedia($this->image),
             'price' => $this->price,
             'mealType' => json_decode($this->meal_type),
-            'option' => FoodMenuOptionResource::collection($this->option),
+            'option' => FoodMenuOptionResource::collection($this->menuOption),
         ];
     }
 }
