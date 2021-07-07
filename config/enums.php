@@ -44,6 +44,7 @@ return [
     'serviceCategory' => [
         'aircon' => 1,
         'housekeeping' => 2,
+        'foodshop' => 3,
     ],
     'housekeepingVendorType' => [
         'freelancer' => 1,
@@ -57,5 +58,14 @@ return [
     'voucherStatus' => [
         'success' => 0,
         'cancle' => 1,
+    ],
+    'deliveryFee' => '2500',
+    'foodShop' => [
+        'mealTypes' => [
+            '1' => 'breakfast',
+            '2' => 'lunch',
+            '3' => 'dinner',
+            '4' => 'snack',
+        ],
     ],
 ];

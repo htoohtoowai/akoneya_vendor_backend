@@ -106,7 +106,11 @@ class VendorRepository extends BaseRepository
     public function getHKCompanyServiceTypeList($request)
     {
         $avaService = $this->checkAvailableServiceWithAuthId($this->hkServiceCategory,$request->auth_user_id);
-        
+
+        if (!$avaService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
         $individual = $this->isIndividual($avaService->vendor_id);
 
         if(!$avaService || $individual) {

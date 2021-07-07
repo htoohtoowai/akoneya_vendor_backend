@@ -8,7 +8,7 @@ use App\Models\Service\ServicePrice;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Vouchers\VoucherMaster;
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\Foods\FoodOrderDetail;
 class Order extends Model
 {
     protected $table = 'orders';
@@ -77,11 +77,21 @@ class Order extends Model
 
     public function lastVoucher()
     {
-        return $this->voucherMasters()->orderBy('id','desc')->first();
+        return $this->voucherMasters()->orderBy('id', 'desc')->first();
     }
 
     public function getTotalPrice()
     {
         return $this->lastVoucher() ? $this->lastVoucher()->net_amount : $this->total_price;
+    }
+
+    public function customerAddress()
+    {
+        return $this->belongsTo(Address::class, 'address_id', 'id');
+    }
+
+    public function foodOrderDetails()
+    {
+        return $this->hasMany(FoodOrderDetail::class, 'order_id');
     }
 }
