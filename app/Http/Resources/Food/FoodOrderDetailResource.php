@@ -29,7 +29,9 @@ class FoodOrderDetailResource extends JsonResource
             ],
             'quantity' => $this->qty,
             'price' => $this->price,
-            'totalPrice' => $this->total_price
+            'totalPrice' => $this->total_price,
+            'reviews' =>  $this->Order->getOrderReviews,
+
 
         ];
     }
