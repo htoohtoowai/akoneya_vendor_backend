@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\PersonalInformation;
 use  App\Models\Vendors\VendorInformation;
-use App\User;
+use App\Models\Customer;
 
 class Rating extends Model
 {
@@ -19,6 +19,6 @@ class Rating extends Model
     
     public function customer()
     {
-        return $this->belongsTo(User::class, 'customer_id', 'id');
+        return $this->belongsTo(Customer::class, 'customer_id', 'id');
     }
 }

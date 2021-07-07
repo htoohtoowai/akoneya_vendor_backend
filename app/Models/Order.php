@@ -97,9 +97,9 @@ class Order extends Model
         return $this->hasMany(FoodOrderDetail::class, 'order_id');
     }
 
-    public function getOrderReviews()
+    public function orderReview()
     {
-        return $this->hasMany(Rating::class, 'order_id');
+        return $this->hasOne(Rating::class);
 
     }
 }
