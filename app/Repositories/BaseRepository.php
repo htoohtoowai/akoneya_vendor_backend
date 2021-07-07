@@ -2,13 +2,13 @@
 
 namespace App\Repositories;
 
-use Illuminate\Database\Eloquent\Model;
-use App\User;
-use App\Models\Service\ServiceCategory;
-use App\Models\Service\ServiceArea;
 use App\Models\Customer;
+use App\Models\Service\ServiceArea;
+use App\Models\Service\ServiceCategory;
 use App\Models\Vendors\VendorAvaliableService;
 use App\Models\Vendors\VendorInformation;
+use App\User;
+use Illuminate\Database\Eloquent\Model;
 
 abstract class BaseRepository
 {
@@ -36,10 +36,10 @@ abstract class BaseRepository
     public function getPaginatedByNextId($nextId)
     {
         $getAll = $this->model->where(function ($query) use ($nextId) {
-                                    if ($nextId != 0) {
-                                        $query->where('id', '<=', $nextId);
-                                    }
-                                })
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })
                             ->orderBy('id', 'DESC')->limit(10 + 1)->get();
 
         $totalCount = $getAll->count();
@@ -47,14 +47,13 @@ abstract class BaseRepository
         if ($totalCount > 10) {
             $this->nextId = $getAll[10]->id;
             unset($getAll[$totalCount - 1]);
-        }
-        else{
+        } else {
             $this->nextId = null;
         }
-        
-        return ["result"=>$getAll,"nextId"=>$this->nextId];
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
-    
+
     public function getById($id)
     {
         return $this->model->where('id', $id)->first();
@@ -69,9 +68,10 @@ abstract class BaseRepository
     {
         $getData = $this->getById($id);
         $getData->fill($data);
+
         return $getData->push();
     }
-    
+
     public function delete($id)
     {
         return $this->model->destroy($id);
@@ -81,12 +81,13 @@ abstract class BaseRepository
     {
         $getData = $this->getById($id);
         $getData['deleted_status'] = $this->enableDeletedStatus;
+
         return $getData->push();
     }
 
     public function getBypriceIdAndAuthId($priceId, $vendorId)
     {
-        return $this->model::where('id', $priceId)->where('vendor_id', $vendorId)->first();
+        return $this->model->where('id', $priceId)->where('vendor_id', $vendorId)->first();
     }
 
     public function getPaginatedByFilterAndNextId($filter, $nextId)
@@ -95,7 +96,6 @@ abstract class BaseRepository
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
-
         })->orderBy('id', 'DESC')->limit(10 + 1)->get();
         $totalCount = $getAll->count();
 
@@ -105,41 +105,44 @@ abstract class BaseRepository
         } else {
             $this->nextId = null;
         }
-        return ["result"=>$getAll,"nextId"=>$this->nextId];
 
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
     public function getUserInfo($id)
-    {   
+    {
         return User::where('id', $id)->first();
     }
 
     public function customerInfo($id)
-    {   
+    {
         return Customer::where('id', $id)->first();
     }
 
     public function getServiceCategoryById($id)
-    {   
+    {
         return ServiceCategory::where('id', $id)->first();
     }
 
-    public function getSerivceArealistByVendorIdAndServiceId($vendorId,$serviceId)
-    {  
-        return ServiceArea::where('vendor_id',$vendorId)->where('service_category_id',$serviceId)->get();
+    public function getSerivceArealistByVendorIdAndServiceId($vendorId, $serviceId)
+    {
+        return ServiceArea::where('vendor_id', $vendorId)->where('service_category_id', $serviceId)->get();
     }
 
-    public function checkAvailableServiceWithAuthId($categoryId,$authId)
-    {   
+    public function checkAvailableServiceWithAuthId($categoryId, $authId)
+    {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
 
-        return VendorAvaliableService::where('service_category_id', $categoryId)->where('vendor_id',$vendorId)->first();
+        return VendorAvaliableService::where('service_category_id', $categoryId)->where('vendor_id', $vendorId)->first();
     }
 
     public function isIndividual($vendorId)
-    {   
-        return VendorInformation::where('id',$vendorId)->where('is_individual',1)->first();
+    {
+        return VendorInformation::where('id', $vendorId)->where('is_individual', 1)->first();
     }
 
-
+    public function getBypostIdAndAuthId($postId, $authId)
+    {
+        return $this->model->where('id', $postId)->where('vendor_id', $authId)->first();
+    }
 }
