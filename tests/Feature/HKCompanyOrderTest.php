@@ -7,6 +7,7 @@ use App\Models\OrderVendor;
 use App\Models\ClientDeviceToken;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\Service\ServicePrice;
+use App\Models\Transaction;
 
 
 
@@ -43,7 +44,6 @@ class HKCompanyOrderTest extends TestCase
 
     public function createHKCompanyOrder($orderStatus)
     {
-
         $this->createVendorAvailableService($this->vendorInfo->id,$this->hkId);
 
         $order = Order::create([
@@ -60,12 +60,13 @@ class HKCompanyOrderTest extends TestCase
             'zone_id' => 9,
             'township_id' => 1,
             'point' => 200,
-            'order_status' => 0 ,
             'address_latitude'  => 33333.56,
             'address_longitude' => 33333.454,
         ]);
 
         $serviceTypeId = $this->createHKCompanyOrderDetail($order->id);
+        
+        if ($orderStatus !== 0) $transaction = $this->createHKCompanyOrderConfirmTransaction($order->id);
 
         $this->createHKCompanyServicePrice($this->vendorInfo->id, $this->hkId, $serviceTypeId);
 
@@ -116,6 +117,18 @@ class HKCompanyOrderTest extends TestCase
         ]);
     }
 
+    public function createHKCompanyOrderConfirmTransaction(int $orderId = 0)
+    {
+        return Transaction::create([
+            'reference_id' => $orderId,
+            'service_id' => $this->hkId,
+            'customer_id' => $this->customer->id,
+            'vendor_id' => $this->vendorInfo->id,
+            'status' => 1,
+            'vendor_user_id' => $this->user->id
+        ]);
+    }
+
 
     public function testConfirmHKComOrderSuccessfully()
     {  
@@ -139,6 +152,37 @@ class HKCompanyOrderTest extends TestCase
                 $this->createStatusCode,
                 $this->createSuccessMsg
             ));    
+    }
+
+    public function testDoneHouseKeepingCompanyOrderSuccessfully()
+    {
+        $orderId = $this->createHKCompanyOrder($this->inProgressOrderStatus)->id;
+
+        $response = $this->json('GET', 'api/services/'.$this->hkId.'/orders/'.$orderId.'/doneHousekeepingOrder', [], $this->headers);
+
+        $response->assertOk();
+        $response->assertJson(
+            $this->successJson(
+                null,
+                $this->successStatusCode,
+                $this->successMsg
+            )); 
+    }
+
+    public function testRejectHouseKeepingCompanyOrderSuccessfully()
+    {
+        $orderId = $this->createHKCompanyOrder($this->inProgressOrderStatus)->id;
+
+        $response = $this->json('GET', 'api/services/'.$this->hkId.'/orders/'.$orderId.'/cancelOrder', [], $this->headers);
+        dd($response);
+
+        $response->assertOk();
+        $response->assertJson(
+            $this->successJson(
+                null,
+                $this->successStatusCode,
+                $this->successMsg
+            )); 
     }
 
    
