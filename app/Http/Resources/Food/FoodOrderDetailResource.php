@@ -18,19 +18,18 @@ class FoodOrderDetailResource extends JsonResource
         return [
             'id' => $this->id,
             'foodMenu' => [
-                'id'=>optional($this->foodMenu)->id,
-                'name'=>optional($this->foodMenu)->name,
-                'description'=>optional($this->foodMenu)->description
+                'id' => optional($this->foodMenu)->id,
+                'name' => optional($this->foodMenu)->name,
+                'description' => optional($this->foodMenu)->description
             ],
             'option' => [
-                'id'=>optional($this->menuOption)->id,
-                'name'=>optional($this->menuOption)->name,
-                'price'=>optional($this->menuOption)->price
+                'id' => optional($this->menuOption)->id,
+                'name' => optional($this->menuOption)->name,
+                'price' => optional($this->menuOption)->price
             ],
             'quantity' => $this->qty,
             'price' => $this->price,
-            'totalPrice' => $this->total_price
-
+            'totalPrice' => $this->total_price,
         ];
     }
 }
