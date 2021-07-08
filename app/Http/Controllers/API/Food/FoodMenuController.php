@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API\Food;
 
+use App\Filters\Food\FoodCategoryFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Food\FoodMenuCreateRequest;
 use App\Http\Requests\Food\FoodMenuUpdateRequest;
@@ -28,9 +29,9 @@ class FoodMenuController extends Controller
         return $this->httpResponseUtility->createResponse();
     }
 
-    public function getAllFoodMenu(Request $request)
+    public function getAllFoodMenu(FoodCategoryFilter $filter, Request $request)
     {
-        $data = $this->foodMenuService->getAllFoodMenu($request);
+        $data = $this->foodMenuService->getAllFoodMenu($filter, $request);
 
         return $this->httpResponseUtility->successResponse(new FoodMenuResourceCollection($data['result'], $data['nextId']));
     }

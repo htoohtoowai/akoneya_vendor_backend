@@ -15,6 +15,7 @@ class FoodMenuRepository extends BaseRepository
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
         $this->foodDirectory = config('media.foodDirectory');
+        $this->perPage = config('enums.perPage');
     }
 
     public function createFoodMenu($request, $foodShopId, $authVendorId)
@@ -26,9 +27,10 @@ class FoodMenuRepository extends BaseRepository
 
         return $this->model->create([
                 'vendor_id' => $authVendorId,
-                'food_shop_id' => $foodShopId,
                 'name' => $request->name,
-                'food_shop_category_id' => $request->foodShopCategoryId,
+                'food_shop_id' => $foodShopId,
+                'price' => $request->price,
+                'food_shop_category_id' => $request->foodCategoryId,
                 'description' => $request->description,
                 'meal_type' => $request->mealType,
                 'image' => base64ImageUploadToAkoneyaMedia($request->image, $this->foodDirectory),
@@ -42,9 +44,10 @@ class FoodMenuRepository extends BaseRepository
 
         $data->update([
             'vendor_id' => $authVendorId,
-            'food_shop_id' => $foodShopId,
             'name' => $request->name,
-            'food_shop_category_id' => $request->foodShopCategoryId,
+            'food_shop_id' => $foodShopId,
+            'price' => $request->price,
+            'food_shop_category_id' => $request->foodCategoryId,
             'description' => $request->description,
             'meal_type' => $request->mealType,
             'image' => base64ImageUploadToAkoneyaMedia($request->image, $this->foodDirectory),

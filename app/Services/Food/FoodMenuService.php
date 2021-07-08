@@ -38,7 +38,7 @@ class FoodMenuService
         return $this->foodMenuOptionRepo->createFoodMenuOption($request->options, $foodMenu->id);
     }
 
-    public function getAllFoodMenu($request)
+    public function getAllFoodMenu($filter, $request)
     {
         $avaService = $this->foodMenuRepo->checkAvailableServiceWithAuthId($this->foodShopServiceCategoryId, $request->auth_user_id);
 
@@ -46,7 +46,7 @@ class FoodMenuService
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        return $this->foodMenuRepo->getPaginatedByNextId($request->nextId);
+        return $this->foodMenuRepo->getPaginatedByFilterAndNextId($filter, $request->nextId);
     }
 
     public function updateFoodMenu($request, $foodmenuId)
@@ -70,8 +70,6 @@ class FoodMenuService
         if (!$foodShop) {
             throw new BadRequestException(trans('message.foodShopNotFound'));
         }
-
-        $this->validationForMenuOptionCount($request->options, $request->deleteOptionIds, $foodmenuId);
 
         if ($request->deleteOptionIds) {
             $optionData = $this->foodMenuOptionRepo->getByIdsAndFoodMenuId($request->deleteOptionIds, $foodmenuId);
@@ -111,29 +109,13 @@ class FoodMenuService
     {
         $serviceCategory = $this->foodMenuRepo->getServiceCategoryById($this->foodShopServiceCategoryId);
 
-        $foodShopCategory = $this->foodMenuRepo->checkFoodShopCategory($request->foodShopCategoryId);
+        $foodShopCategory = $this->foodMenuRepo->checkFoodShopCategory($request->foodCategoryId);
 
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
         if (!$foodShopCategory) {
             throw new NotFoundException(trans('message.foodShopCategoryNotFound'));
-        }
-    }
-
-    public function validationForMenuOptionCount($options = null, $deleteOptionIds = null, $foodmenuId)
-    {
-        $totalOptionCount = $this->foodMenuOptionRepo->getByFoodMenuId($foodmenuId)->count();
-
-        if ($options) {
-            $totalOptionCount = $totalOptionCount + count($options);
-        }
-        if ($deleteOptionIds) {
-            $totalOptionCount = $totalOptionCount - count($deleteOptionIds);
-        }
-
-        if ($totalOptionCount < 1) {
-            throw new BadRequestException(trans('message.optionRequired'));
         }
     }
 }
