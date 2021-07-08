@@ -25,9 +25,10 @@ class FoodMenuUpdateRequest extends BaseRequest
     {
         return [
             'name' => 'required',
+            'price' => 'required|numeric|min:0',
             'description' => 'required',
             'image' => 'required',
-            'foodShopCategoryId' => 'required',
+            'foodCategoryId' => 'required',
             'mealType' => 'required',
             'options' => 'nullable|array',
             'options.*.name' => 'required',

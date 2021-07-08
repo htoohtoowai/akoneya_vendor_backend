@@ -13,15 +13,13 @@ class AddServiceCategoryIdToRatingsTable extends Migration
      */
     public function up()
     {
-        $driver = Schema::connection($this->getConnection())->getConnection()->getDriverName(); 
-        Schema::table('ratings', function (Blueprint $table) use ($driver){
+        $driver = Schema::connection($this->getConnection())->getConnection()->getDriverName();
+        Schema::table('ratings', function (Blueprint $table) use ($driver) {
             if ('sqlite' === $driver) {
-            $table->unsignedBigInteger('service_category_id')->after('id');
-            }
-            else{
+                $table->unsignedBigInteger('service_category_id')->default(0)->after('id');
+            } else {
                 $table->unsignedBigInteger('service_category_id')->default(0)->after('id');
             }
-
         });
     }
 
