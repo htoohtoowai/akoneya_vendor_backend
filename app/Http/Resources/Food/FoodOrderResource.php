@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Food;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\AddressResource;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 class FoodOrderResource extends JsonResource
 {
@@ -21,9 +21,10 @@ class FoodOrderResource extends JsonResource
             'orderStatus' => $this->order_status,
             'deliveryFee' => config('enums.deliveryFee'),
             'totalPrice' => $this->total_price,
-            'customer' =>  optional($this->customer->personalInfo)->name,
-            'orderedAddress'=>new AddressResource($this->customerAddress),
+            'customer' => optional($this->customer->personalInfo)->name,
+            'orderedAddress' => new AddressResource($this->customerAddress),
             'details' => FoodOrderDetailResource::collection(optional($this->foodOrderDetails)),
+            'review' => new FoodOrderReviewResource($this->orderReview),
         ];
     }
 }

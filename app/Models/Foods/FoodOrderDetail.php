@@ -2,6 +2,8 @@
 
 namespace App\Models\Foods;
 
+use App\Models\Order;
+
 use Illuminate\Database\Eloquent\Model;
 
 class FoodOrderDetail extends Model
@@ -19,5 +21,10 @@ class FoodOrderDetail extends Model
     public function menuOption()
     {
         return $this->belongsTo(FoodMenuOption::class, 'option_id', 'id');
+    }
+
+    public function Order()
+    {
+        return $this->belongsTo(Order::class, 'order_id', 'id');
     }
 }

@@ -14,7 +14,7 @@ class AddSquareFeetToHousekeepingServiceOrderDetailsTable extends Migration
     public function up()
     {
         Schema::table('housekeeping_service_order_details', function (Blueprint $table) {
-            $table->integer('square_feet')->after('duration');
+            $table->integer('square_feet')->nullable()->after('duration');
         });
     }
 

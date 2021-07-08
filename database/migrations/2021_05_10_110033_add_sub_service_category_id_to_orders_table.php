@@ -14,7 +14,7 @@ class AddSubServiceCategoryIdToOrdersTable extends Migration
     public function up()
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->unsignedBigInteger('sub_service_category_id')->after('service_category_id');
+            $table->unsignedBigInteger('sub_service_category_id')->nullable()->after('service_category_id');
         });
     }
 

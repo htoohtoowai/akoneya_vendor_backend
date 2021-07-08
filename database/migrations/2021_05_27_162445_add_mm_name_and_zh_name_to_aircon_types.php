@@ -28,9 +28,11 @@ class AddMmNameAndZhNameToAirconTypes extends Migration
     public function down()
     {
         Schema::table('aircon_types', function (Blueprint $table) {
-            // $table->dropColumn('mm_name');
-            // $table->dropColumn('zh_name');
+            $table->dropColumn('mm_name');
+        });
 
+        Schema::table('aircon_types', function (Blueprint $table) {
+            $table->dropColumn('zh_name');
         });
     }
 }
