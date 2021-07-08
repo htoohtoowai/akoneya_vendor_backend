@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Repositories\Voucher;
 
 use App\Models\Vouchers\VoucherDetail;

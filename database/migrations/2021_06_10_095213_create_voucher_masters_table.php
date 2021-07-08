@@ -15,7 +15,7 @@ class CreateVoucherMastersTable extends Migration
     {
         Schema::create('voucher_masters', function (Blueprint $table) {
             $table->id();
-            $table->string('voucher_code')->unique();
+            $table->string('voucher_code')->unique()->nullable();
             $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('customer_id');
             $table->unsignedBigInteger('vendor_id');
