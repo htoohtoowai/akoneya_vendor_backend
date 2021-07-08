@@ -17,7 +17,7 @@ class FoodMenuRepository extends BaseRepository
         $this->foodDirectory = config('media.foodDirectory');
     }
 
-    public function createFoodMenu($request)
+    public function createFoodMenu($request, $foodShopId, $authVendorId)
     {
         $userInfo = $this->getUserInfo($request->auth_user_id);
 
@@ -25,8 +25,8 @@ class FoodMenuRepository extends BaseRepository
         $request->mealType = json_encode($mealType);
 
         return $this->model->create([
-                'vendor_id' => $userInfo->vendor_id,
-                'food_shop_id' => $request->foodShopId,
+                'vendor_id' => $authVendorId,
+                'food_shop_id' => $foodShopId,
                 'name' => $request->name,
                 'food_shop_category_id' => $request->foodShopCategoryId,
                 'description' => $request->description,
@@ -35,14 +35,14 @@ class FoodMenuRepository extends BaseRepository
         ]);
     }
 
-    public function updateFoodMenu($request, $data, $foodMenuId, $authVendorId)
+    public function updateFoodMenu($request, $data, $foodMenuId, $authVendorId, $foodShopId)
     {
         $mealType = explode(',', $request->mealType);
         $request->mealType = json_encode($mealType);
 
         $data->update([
             'vendor_id' => $authVendorId,
-            'food_shop_id' => $request->foodShopId,
+            'food_shop_id' => $foodShopId,
             'name' => $request->name,
             'food_shop_category_id' => $request->foodShopCategoryId,
             'description' => $request->description,
@@ -59,5 +59,10 @@ class FoodMenuRepository extends BaseRepository
     public function checkFoodShopCategory($foodShopCategoryId)
     {
         return FoodShopCategory::where('id', $foodShopCategoryId)->first();
+    }
+
+    public function getFoodShopByAuthId($authId)
+    {
+        return FoodShop::where('vendor_id', $authId)->first();
     }
 }

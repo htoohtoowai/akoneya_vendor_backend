@@ -25,7 +25,6 @@ class FoodMenuCreateRequest extends BaseRequest
     {
         return [
             'name' => 'required',
-            'foodShopId' => 'required',
             'description' => 'required',
             'image' => 'required',
             'foodShopCategoryId' => 'required',

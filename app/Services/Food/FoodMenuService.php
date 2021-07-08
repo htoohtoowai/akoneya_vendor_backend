@@ -20,13 +20,20 @@ class FoodMenuService
     {
         $this->checkValidation($request);
 
+        $vendorUser = $this->foodMenuRepo->getUserInfo($request->auth_user_id);
+
+        $foodShop = $this->foodMenuRepo->getFoodShopByAuthId($vendorUser->vendor_id);
+
+        if (!$foodShop) {
+            throw new BadRequestException(trans('message.foodShopNotFound'));
+        }
         $avaService = $this->foodMenuRepo->checkAvailableServiceWithAuthId($this->foodShopServiceCategoryId, $request->auth_user_id);
 
         if (!$avaService) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        $foodMenu = $this->foodMenuRepo->createFoodMenu($request);
+        $foodMenu = $this->foodMenuRepo->createFoodMenu($request, $foodShop->id, $vendorUser->vendor_id);
 
         return $this->foodMenuOptionRepo->createFoodMenuOption($request->options, $foodMenu->id);
     }
@@ -51,11 +58,17 @@ class FoodMenuService
         if (!$avaService) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        $userInfo = $this->foodMenuRepo->getUserInfo($request->auth_user_id);
-        $data = $this->foodMenuRepo->getBypostIdAndAuthId($foodmenuId, $userInfo->vendor_id);
+        $vendorUser = $this->foodMenuRepo->getUserInfo($request->auth_user_id);
+        $data = $this->foodMenuRepo->getBypostIdAndAuthId($foodmenuId, $vendorUser->vendor_id);
 
         if (!$data) {
             throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $foodShop = $this->foodMenuRepo->getFoodShopByAuthId($vendorUser->vendor_id);
+
+        if (!$foodShop) {
+            throw new BadRequestException(trans('message.foodShopNotFound'));
         }
 
         $this->validationForMenuOptionCount($request->options, $request->deleteOptionIds, $foodmenuId);
@@ -70,7 +83,7 @@ class FoodMenuService
             $this->foodMenuOptionRepo->deleteOption($request->deleteOptionIds, $foodmenuId);
         }
 
-        $this->foodMenuRepo->updateFoodMenu($request, $data, $foodmenuId, $userInfo->vendor_id);
+        $this->foodMenuRepo->updateFoodMenu($request, $data, $foodmenuId, $vendorUser->vendor_id, $foodShop->id);
 
         return $this->foodMenuOptionRepo->createFoodMenuOption($request->options, $foodmenuId);
     }
@@ -91,7 +104,6 @@ class FoodMenuService
         }
 
         $data->delete();
-        // $this->foodMenuRepo->deleteFoodMenu($request, $foodmenuId);
         $this->foodMenuOptionRepo->deleteOptionByFoodMenuId($foodmenuId);
     }
 
@@ -99,13 +111,8 @@ class FoodMenuService
     {
         $serviceCategory = $this->foodMenuRepo->getServiceCategoryById($this->foodShopServiceCategoryId);
 
-        $foodShop = $this->foodMenuRepo->checkFoodShop($request->foodShopId);
-
         $foodShopCategory = $this->foodMenuRepo->checkFoodShopCategory($request->foodShopCategoryId);
 
-        if (!$foodShop) {
-            throw new BadRequestException(trans('message.foodShopNotFound'));
-        }
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
