@@ -22,6 +22,8 @@ class FoodShopPostResource extends JsonResource
             'price' => $this->price,
             'createdAt' => strTo24hrFormat($this->created_at),
             'mediaList' => FoodShopPostMediaResource::collection($this->media),
+            'likeCount' => $this->likes->count(),
+            'commentCount' => $this->comments->count(),
         ];
     }
 }
