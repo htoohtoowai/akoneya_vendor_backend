@@ -6,14 +6,14 @@ use App\Filters\BaseFilter;
 
 class AcceptedOrderFilter extends BaseFilter
 {
-    protected $filters = ['orderStatus','customer','fromDate','toDate'];
+    protected $filters = ['orderStatus','name','fromDate','toDate'];
 
     public function orderStatus($value)
     {
         return $this->builder->where('order_status',$value);
     }
 
-    public function customer($value)
+    public function name($value)
     {
         return $this->builder->where('name', 'LIKE', "%{$value}%");
     }

@@ -43,6 +43,12 @@ class AcceptedOrderResource extends JsonResource
             'orderStatus' => $this->order_status,
             'lat' => $this->address_latitude,
             'long' => $this->address_longitude,
+            'orderConfirmationInfo' => [
+                'arrivalTime' => $this->orderConfirmationInfo->eta ?? null,
+                'manPower' => $this->orderConfirmationInfo->man_power ?? null,
+                'vehicle' => $this->orderConfirmationInfo->vehicle ?? null,
+                'estDuration' => $this->orderConfirmationInfo->desire_time ?? null,
+            ],
             'vouchers' => VoucherMasterResouce::collection($this->voucherMasters),
         ];
     }

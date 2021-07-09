@@ -8,6 +8,7 @@ use App\Http\Utilities\HttpResponseUtility;
 use App\Services\ElectricalService\AcceptedOrderService;
 use App\Filters\ElectricalService\AcceptedOrderFilter;
 use App\Http\Resources\ElectricalService\AcceptedOrderResource;
+use App\Http\Resources\ElectricalService\AcceptedOrderListResourceCollection;
 
 class AcceptedOrderController extends Controller
 {
@@ -23,6 +24,13 @@ class AcceptedOrderController extends Controller
         $this->electricalServiceCategoryId = config('enums.serviceCategory.electrical');
         $this->acceptedOrderFilter = $acceptedOrderFilter;
     }
+
+    public function orderListsByServiceCategoryId(Request $request)
+    {
+        $acceptedOrders =  $this->acceptedOrderService->getAcceptedOrderList($this->acceptedOrderFilter, $request, $this->electricalServiceCategoryId);
+        return $this->httpResponseUtility->successResponse(new AcceptedOrderListResourceCollection($acceptedOrders['result'], $acceptedOrders['nextId']));
+    }
+
 
     public function orderDetails(Request $request)
     {
