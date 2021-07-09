@@ -2,29 +2,29 @@
 
 namespace App\Http\Controllers\API\Food;
 
+use App\Filters\Food\FoodShopOrderFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Food\FoodOrderListResourceCollection;
 use App\Http\Resources\Food\FoodOrderResource;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodOrderService;
 use Illuminate\Http\Request;
-use App\Filters\Food\FoodShopOrderFilter;
 
 class FoodOrderController extends Controller
 {
-    public function __construct(FoodOrderService $foodOrderService, HttpResponseUtility $httpResponseUtility, FoodShopOrderFilter $foodShopOrderFilter)
+    public function __construct(FoodOrderService $foodOrderService, HttpResponseUtility $httpResponseUtility)
     {
         $this->foodOrderService = $foodOrderService;
         $this->successStatusCode = config('http_status.success');
         $this->badRequestStatusCode = config('http_status.badRequest');
         $this->successMsg = config('message.successMsg');
         $this->httpResponseUtility = $httpResponseUtility;
-        $this->foodShopOrderFilter = $foodShopOrderFilter;
     }
 
-    public function getAllFoodOrder(Request $request)
+    public function getAllFoodOrder(FoodShopOrderFilter $filter, Request $request)
     {
-        $data = $this->foodOrderService->getAllFoodOrder($this->foodShopOrderFilter, $request, $request->nextId);
+        $data = $this->foodOrderService->getAllFoodOrder($filter, $request, $request->nextId);
+
         if (empty($data)) {
             $foodOrder = new FoodOrderListResourceCollection($data, $this->nextId);
         } else {
