@@ -14,7 +14,7 @@ class FoodOrderService
         $this->foodShopCategoryId = config('enums.serviceCategory.foodshop');
     }
 
-    public function getAllFoodOrder($request, $nextId)
+    public function getAllFoodOrder($foodOrderFilter, $request, $nextId)
     {
         $avaService = $this->foodOrderRepo->checkAvailableServiceWithAuthId($this->foodShopCategoryId, $request->auth_user_id);
 
@@ -22,7 +22,7 @@ class FoodOrderService
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        return $this->foodOrderRepo->getAllFoodOrder($request, $nextId);
+        return $this->foodOrderRepo->getAllFoodOrder($foodOrderFilter, $request, $nextId);
     }
 
     public function getOrderDeatil($id, $authId)

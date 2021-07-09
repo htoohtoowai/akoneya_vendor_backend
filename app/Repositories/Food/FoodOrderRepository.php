@@ -15,7 +15,7 @@ class FoodOrderRepository extends BaseRepository
         $this->foodShopCategoryId = config('enums.serviceCategory.foodshop');
     }
 
-    public function getAllFoodOrder($request, $nextId)
+    public function getAllFoodOrder($foodOrderFilter, $request, $nextId)
     {
         $userInfo = $this->getUserInfo($request->auth_user_id); 
         $getAll = $this->model->where(function ($query) use ($nextId) {
@@ -25,6 +25,7 @@ class FoodOrderRepository extends BaseRepository
         })
         ->where('vendor_id',$userInfo->vendor_id)
         ->where('service_category_id',$this->foodShopCategoryId)
+        ->filter($foodOrderFilter)
         ->orderBy('id', 'DESC')->limit(10 + 1)->get();
 
         $totalCount = $getAll->count();

@@ -8,21 +8,23 @@ use App\Http\Resources\Food\FoodOrderResource;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodOrderService;
 use Illuminate\Http\Request;
+use App\Filters\Food\FoodShopOrderFilter;
 
 class FoodOrderController extends Controller
 {
-    public function __construct(FoodOrderService $foodOrderService, HttpResponseUtility $httpResponseUtility)
+    public function __construct(FoodOrderService $foodOrderService, HttpResponseUtility $httpResponseUtility, FoodShopOrderFilter $foodShopOrderFilter)
     {
         $this->foodOrderService = $foodOrderService;
         $this->successStatusCode = config('http_status.success');
         $this->badRequestStatusCode = config('http_status.badRequest');
         $this->successMsg = config('message.successMsg');
         $this->httpResponseUtility = $httpResponseUtility;
+        $this->foodShopOrderFilter = $foodShopOrderFilter;
     }
 
     public function getAllFoodOrder(Request $request)
     {
-        $data = $this->foodOrderService->getAllFoodOrder($request, $request->nextId);
+        $data = $this->foodOrderService->getAllFoodOrder($this->foodShopOrderFilter, $request, $request->nextId);
         if (empty($data)) {
             $foodOrder = new FoodOrderListResourceCollection($data, $this->nextId);
         } else {
