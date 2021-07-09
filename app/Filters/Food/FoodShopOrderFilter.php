@@ -13,15 +13,6 @@ class FoodShopOrderFilter extends BaseFilter
         return $this->builder->where('order_status', $value);
     }
 
-    public function keyword($value)
-    {
-        return $this->builder->where('order_code', $value)
-                ->join('client_users', 'client_users.id', '=', 'orders.customer_id')
-                ->join('personal_information', 'personal_information.client_user_id', '=', 'client_users.id')
-                ->orwhere('personal_information.name', 'LIKE', "%$value%")
-                ->select('orders.*');
-    }
-
     public function fromDate($value)
     {
         return $this->builder->whereDate('desire_date', '>=', $value);
@@ -30,5 +21,15 @@ class FoodShopOrderFilter extends BaseFilter
     public function toDate($value)
     {
         return $this->builder->whereDate('desire_date', '<=', $value);
+    }
+
+    public function keyword($value)
+    {
+        return $this->builder->select('orders.*')
+                            ->join('personal_information', 'personal_information.client_user_id', '=', 'orders.customer_id')
+                            ->where(function ($query) use ($value) {
+                                $query->where('order_code', $value);
+                                $query->orwhere('personal_information.name', 'LIKE', "%$value%");
+                            });
     }
 }
