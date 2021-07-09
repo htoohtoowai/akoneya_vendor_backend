@@ -120,11 +120,12 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::get('/{id}', 'FoodOrderController@getOrderDeatil');
             });
         });
+
         Route::group(['prefix' => 'electrical-services', 'namespace' => 'API\ElectricalService'], function () {
     
             Route::group(['prefix' => 'orders'], function () {
-                // Route::get('/', 'ElectricalServiceOrderController@getAllOrder');
                 Route::get('/{id}', 'ElectricalServiceOrderController@getOrderDetails');
+                Route::post('/confirm', 'ElectricalServiceOrderController@orderConfirm');
             });
         });
     });
