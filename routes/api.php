@@ -122,6 +122,7 @@ Route::group(['middleware' => 'localization'], function () {
         });
 
         Route::group(['prefix' => 'electrical-services', 'namespace' => 'API\ElectricalService'], function () {
+            Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@orderDetails');
     
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/{id}', 'ElectricalServiceOrderController@getOrderDetails');
