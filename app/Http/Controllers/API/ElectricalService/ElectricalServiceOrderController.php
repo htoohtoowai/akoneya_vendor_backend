@@ -26,7 +26,6 @@ class ElectricalServiceOrderController extends Controller
     public function getOrderList(Request $request)
     {
         $orders = $this->orderService->getOrderList($this->filter, $request);
-        return $orders;
         return $this->httpResponseUtility->successResponse(new OrderListResourceCollection($orders['result'], $orders['nextId']));
     }
    

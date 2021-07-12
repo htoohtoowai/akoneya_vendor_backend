@@ -28,7 +28,7 @@ class AccptedOrderListResource extends JsonResource
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'totalPrice' => $this->getTotalPrice(),
-            // 'orderStatus'=> $this->order_status
+            'orderStatus'=> $this->order_status
         ];
     }
 }
