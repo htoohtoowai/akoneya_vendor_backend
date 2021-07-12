@@ -42,6 +42,13 @@ class FoodMenuRepository extends BaseRepository
         $mealType = explode(',', $request->mealType);
         $request->mealType = json_encode($mealType);
 
+        if ($request->image) {
+            $image = fileUploadToAkoneyaMedia($request->image, $this->foodMenuDirectory);
+            deleteFileFromAkoneyaMedia($data->image);
+        } else {
+            $image = $data->image;
+        }
+
         $data->update([
             'vendor_id' => $authVendorId,
             'name' => $request->name,
@@ -50,7 +57,7 @@ class FoodMenuRepository extends BaseRepository
             'food_shop_category_id' => $request->foodCategoryId,
             'description' => $request->description,
             'meal_type' => $request->mealType,
-            'image' => fileUploadToAkoneyaMedia($request->image, $this->foodMenuDirectory),
+            'image' => $image,
         ]);
     }
 
