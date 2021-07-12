@@ -14,7 +14,7 @@ class AddSubServiceCategoryIdToServiceTypesTable extends Migration
     public function up()
     {
         Schema::table('service_types', function (Blueprint $table) {
-            $table->unsignedBigInteger('sub_service_category_id')->nullable();
+            $table->unsignedBigInteger('sub_service_category_id')->after('service_category_id')->nullable();
         });
     }
 
