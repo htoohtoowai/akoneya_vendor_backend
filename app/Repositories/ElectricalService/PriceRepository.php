@@ -23,6 +23,11 @@ class PriceRepository extends BaseRepository
         return $this->subServiceCategoryModel->find($serviceCategoryId);
     }
 
+    public function checkVendorType($userId)
+    {
+        return $this->isIndividual($this->getUserInfo($userId)->vendor_id);
+    }
+
     public function checkAvailableServiceTypeWithServiceCategory($serviceCategoryId , $serviceTypeId)
     {
         return $this->serviceTypeModel->where('sub_service_category_id',$serviceCategoryId)->where('id',$serviceTypeId)->first();

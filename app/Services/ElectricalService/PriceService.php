@@ -45,6 +45,20 @@ class PriceService
         $availabeServiceCategory = $this->priceRepo->checkAvailableServiceCategoryId($serviceCategoryId,$auth_user_id);
         if (!$availabeServiceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+        } 
+
+        $vendorType = $this->priceRepo->checkVendorType($auth_user_id);
+        if($vendorType == null)
+        {
+            if($availabeServiceCategory->is_individual == 1)
+            {
+                throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+            }
+        } else {
+            if($availabeServiceCategory->is_individual == null)
+            {
+                throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+            }
         }
 
         $availabeServiceType = $this->priceRepo->checkAvailableServiceTypeWithServiceCategory($serviceCategoryId,$serviceTypeId);
@@ -69,6 +83,20 @@ class PriceService
         $availabeServiceCategory = $this->priceRepo->checkAvailableServiceCategoryId($serviceCategoryId,$auth_user_id);
         if (!$availabeServiceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+        }
+
+        $vendorType = $this->priceRepo->checkVendorType($auth_user_id);
+        if($vendorType == null)
+        {
+            if($availabeServiceCategory->is_individual == 1)
+            {
+                throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+            }
+        } else {
+            if($availabeServiceCategory->is_individual == null)
+            {
+                throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+            }
         }
 
         $availabeServiceType = $this->priceRepo->checkAvailableServiceTypeWithServiceCategory($serviceCategoryId,$serviceTypeId);

@@ -132,12 +132,15 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::get('/{id}', 'ElectricalServiceOrderController@getOrderDetails');
                 Route::post('/confirm', 'ElectricalServiceOrderController@orderConfirm');
                 Route::get('/{id}/cancelOrder','ElectricalServiceOrderController@cancelOrder');
+                Route::post('/done', 'ElectricalServiceOrderController@doneOrder');
             });
 
-            Route::get('prices', 'ElectricalServicePriceController@getAllServicePrice');
-            Route::post('prices', 'ElectricalServicePriceController@create');
-            Route::put('prices/{id}', 'ElectricalServicePriceController@update');
-            Route::delete('prices/{id}', 'ElectricalServicePriceController@delete');
+            Route::group(['prefix' => 'prices'], function () {
+                Route::get('/', 'ElectricalServicePriceController@getAllServicePrice');
+                Route::post('/', 'ElectricalServicePriceController@create');
+                Route::put('/{id}', 'ElectricalServicePriceController@update');
+                Route::delete('/{id}', 'ElectricalServicePriceController@delete');
+            });
         });
     });
 });
