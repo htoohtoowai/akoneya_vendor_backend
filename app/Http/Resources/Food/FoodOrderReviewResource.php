@@ -16,10 +16,11 @@ class FoodOrderReviewResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'customerName' => optional($this->customer)->name,
-            'rate'         => $this->rating,
-            'comment'      => $this->comment
-            
+            'customerName' => optional($this->customer->personalInfo)->name,
+            'profile' => getFileUrlFromAkoneyaMedia(optional($this->customer->personalInfo)->image),
+            'rate' => $this->rating,
+            'comment' => $this->comment,
+            'commentedAt' => strTo24hrFormat($this->created_at),
         ];
     }
 }
