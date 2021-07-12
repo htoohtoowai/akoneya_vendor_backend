@@ -6,6 +6,8 @@ use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Repositories\ElectricalService\OrderRepository;
 use App\Repositories\VendorServices\VendorRepository;
+use App\Filters\ElectricalService\DateFilter;
+use Illuminate\Http\Request;
 
 class OrderService 
 {
@@ -14,6 +16,44 @@ class OrderService
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
         $this->houseKeepingId = config('enums.houseKeepingId');
+    }
+
+    public function getOrderList(DateFilter $filter, Request $request)
+    {
+        $userInfo = $this->orderRepo->getUserInfoByAuthId($request->auth_user_id);
+
+        $availableService = $this->orderRepo->checkAvailableServiceByAuthId($request->auth_user_id);
+
+        if (!$availableService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+        $areas = $this->orderRepo->getServiceAreaList($userInfo->vendor_id);
+
+        if ($areas->isEmpty()) {
+            return ['result' => [], 'nextId' => null];
+        }
+
+        foreach ($areas as $area) {
+            $zones[] = $area->zone_id;
+            $township[] = $area->township_id;
+        }
+
+        $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
+
+        $nextId = $request->nextId;
+
+        $orders = $this->orderRepo->getOrderList($filter,(int) $nextId, $zones, $township, $orderVendorInfo);
+
+        $totalCount = $orders->count();
+        if ($totalCount > 10) {
+            $this->nextId = $orders[10]->id;
+            unset($orders[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $orders, 'nextId' => $this->nextId];
     }
     
     public function getOrderDetails($id, $authUserId)

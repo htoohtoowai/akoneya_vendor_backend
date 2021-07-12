@@ -126,6 +126,7 @@ Route::group(['middleware' => 'localization'], function () {
             Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@orderDetails');
     
             Route::group(['prefix' => 'orders'], function () {
+                Route::get('/', 'ElectricalServiceOrderController@getOrderList');
                 Route::get('/{id}', 'ElectricalServiceOrderController@getOrderDetails');
                 Route::post('/confirm', 'ElectricalServiceOrderController@orderConfirm');
             });
