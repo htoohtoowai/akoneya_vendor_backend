@@ -19,7 +19,7 @@ class CreateElectricalServiceOrderDetailsTable extends Migration
             $table->unsignedBigInteger('service_type_id');
             $table->unsignedBigInteger('sub_service_category_id');
             $table->unsignedBigInteger('building_type_id');
-            $table->unsignedBigInteger('electrical_service_category_id');
+            $table->unsignedBigInteger('electrical_service_category_id')->nullable();
             $table->text('note')->nullable();
             $table->integer('quantity');
             $table->double('price')->nullable();
