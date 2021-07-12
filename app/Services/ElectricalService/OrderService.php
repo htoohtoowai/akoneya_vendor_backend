@@ -114,4 +114,9 @@ class OrderService
             }
         }
     }
+
+    public function cancelOrder($orderId, $request)
+    {
+        return $this->orderRepo->cancelOrder( $orderId, $request);
+    }
 }

@@ -40,4 +40,10 @@ class ElectricalServiceOrderController extends Controller
         $this->orderService->confirmOrder($request);
         return $this->httpResponseUtility->createResponse();
     }
+
+    public function cancelOrder($orderId, Request $request)
+    {
+        $this->orderService->cancelOrder($orderId, $request);
+        return $this->httpResponseUtility->successResponse();
+    }
 }
