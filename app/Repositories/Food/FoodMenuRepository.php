@@ -14,10 +14,11 @@ class FoodMenuRepository extends BaseRepository
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
-        $this->foodDirectory = config('media.foodDirectory');
+        $this->foodMenuDirectory = config('media.foodShop.menu.directory');
+        $this->perPage = config('enums.perPage');
     }
 
-    public function createFoodMenu($request)
+    public function createFoodMenu($request, $foodShopId, $authVendorId)
     {
         $userInfo = $this->getUserInfo($request->auth_user_id);
 
@@ -25,29 +26,38 @@ class FoodMenuRepository extends BaseRepository
         $request->mealType = json_encode($mealType);
 
         return $this->model->create([
-                'vendor_id' => $userInfo->vendor_id,
-                'food_shop_id' => $request->foodShopId,
+                'vendor_id' => $authVendorId,
                 'name' => $request->name,
-                'food_shop_category_id' => $request->foodShopCategoryId,
+                'food_shop_id' => $foodShopId,
+                'price' => $request->price,
+                'food_shop_category_id' => $request->foodCategoryId,
                 'description' => $request->description,
                 'meal_type' => $request->mealType,
-                'image' => base64ImageUploadToAkoneyaMedia($request->image, $this->foodDirectory),
+                'image' => fileUploadToAkoneyaMedia($request->image, $this->foodMenuDirectory),
         ]);
     }
 
-    public function updateFoodMenu($request, $data, $foodMenuId, $authVendorId)
+    public function updateFoodMenu($request, $data, $foodMenuId, $authVendorId, $foodShopId)
     {
         $mealType = explode(',', $request->mealType);
         $request->mealType = json_encode($mealType);
 
+        if ($request->image) {
+            $image = fileUploadToAkoneyaMedia($request->image, $this->foodMenuDirectory);
+            deleteFileFromAkoneyaMedia($data->image);
+        } else {
+            $image = $data->image;
+        }
+
         $data->update([
             'vendor_id' => $authVendorId,
-            'food_shop_id' => $request->foodShopId,
             'name' => $request->name,
-            'food_shop_category_id' => $request->foodShopCategoryId,
+            'food_shop_id' => $foodShopId,
+            'price' => $request->price,
+            'food_shop_category_id' => $request->foodCategoryId,
             'description' => $request->description,
             'meal_type' => $request->mealType,
-            'image' => base64ImageUploadToAkoneyaMedia($request->image, $this->foodDirectory),
+            'image' => $image,
         ]);
     }
 
@@ -59,5 +69,10 @@ class FoodMenuRepository extends BaseRepository
     public function checkFoodShopCategory($foodShopCategoryId)
     {
         return FoodShopCategory::where('id', $foodShopCategoryId)->first();
+    }
+
+    public function getFoodShopByAuthId($authId)
+    {
+        return FoodShop::where('vendor_id', $authId)->first();
     }
 }

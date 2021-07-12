@@ -10,10 +10,20 @@ class FoodShopPost extends Model
 
     protected $guarded = [];
 
-    const UPDATED_AT = null;
+    public const UPDATED_AT = null;
 
     public function media()
     {
         return $this->hasMany(FoodShopPostMedia::class, 'food_shop_post_id', 'id');
+    }
+
+    public function likes()
+    {
+        return $this->hasMany(FoodShopPostLike::class, 'food_shop_post_id', 'id');
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(FoodShopPostComment::class, 'food_shop_post_id', 'id');
     }
 }

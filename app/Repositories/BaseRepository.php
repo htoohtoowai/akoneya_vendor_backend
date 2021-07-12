@@ -40,12 +40,12 @@ abstract class BaseRepository
                 $query->where('id', '<=', $nextId);
             }
         })
-                            ->orderBy('id', 'DESC')->limit(10 + 1)->get();
+                            ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
 
         $totalCount = $getAll->count();
 
-        if ($totalCount > 10) {
-            $this->nextId = $getAll[10]->id;
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
             unset($getAll[$totalCount - 1]);
         } else {
             $this->nextId = null;
@@ -96,11 +96,11 @@ abstract class BaseRepository
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
-        })->orderBy('id', 'DESC')->limit(10 + 1)->get();
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
         $totalCount = $getAll->count();
 
-        if ($totalCount > 10) {
-            $this->nextId = $getAll[10]->id;
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
             unset($getAll[$totalCount - 1]);
         } else {
             $this->nextId = null;

@@ -14,12 +14,14 @@ class FoodMenuOptionRepository extends BaseRepository
 
     public function createFoodMenuOption($options, $foodMenuId)
     {
-        foreach ($options as $option) {
-            $this->model->create([
+        if ($options) {
+            foreach ($options as $option) {
+                $this->model->create([
                 'food_menu_id' => $foodMenuId,
                 'name' => $option['name'],
                 'price' => $option['price'],
             ]);
+            }
         }
     }
 

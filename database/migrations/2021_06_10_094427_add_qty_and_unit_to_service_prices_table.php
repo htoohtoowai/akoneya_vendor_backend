@@ -27,7 +27,11 @@ class AddQtyAndUnitToServicePricesTable extends Migration
     public function down()
     {
         Schema::table('service_prices', function (Blueprint $table) {
-            //
+            $table->dropColumn('qty');
+        });
+
+        Schema::table('service_prices', function (Blueprint $table) {
+            $table->dropColumn('unit');
         });
     }
 }

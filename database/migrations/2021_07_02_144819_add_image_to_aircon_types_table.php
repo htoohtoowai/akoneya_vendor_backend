@@ -26,7 +26,6 @@ class AddImageToAirconTypesTable extends Migration
     public function down()
     {
         Schema::table('aircon_types', function (Blueprint $table) {
-            $table->string('image')->nullable();
         });
     }
 }

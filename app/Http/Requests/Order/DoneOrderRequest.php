@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Order;
 
 use App\Http\Requests\BaseRequest;
+use App\Rules\Base64PNGImageRule;
 
 class DoneOrderRequest extends BaseRequest
 {
@@ -28,7 +29,7 @@ class DoneOrderRequest extends BaseRequest
             'discountPercent' => 'nullable|numeric|min:0|max:100',
             'discountAmount' => 'nullable|numeric|min:0',
             'remark' => 'nullable',
-            'sign' => 'nullable',
+            'sign' => ['nullable',new Base64PNGImageRule],
             'details' => 'required|array|max:30',
             'details.*.serviceTypeId' => 'nullable|min:1',
             'details.*.isFreeText' => 'required|boolean',
