@@ -47,7 +47,7 @@ return [
         'foodshop' => 3,
         'electrical' => 4
     ],
-    'housekeepingVendorType' => [
+    'vendorType' => [
         'freelancer' => 1,
         'company' => 2,
     ],

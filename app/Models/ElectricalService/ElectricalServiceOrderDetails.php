@@ -32,7 +32,7 @@ class ElectricalServiceOrderDetails extends Model
 
     public function subServiceCategory()
     {
-    	return $this->belongsTo(ServiceType::class,'sub_service_category_id','id');
+    	return $this->belongsTo(SubServiceCategory::class,'sub_service_category_id','id');
     }
 
 }

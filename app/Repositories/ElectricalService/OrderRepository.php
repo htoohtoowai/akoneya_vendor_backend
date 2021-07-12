@@ -14,6 +14,9 @@ use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
 use App\Services\CustomerNotificationService;
 use App\User;
+use App\Filters\ElectricalService\DateFilter;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class OrderRepository extends BaseRepository
 {
@@ -34,9 +37,11 @@ class OrderRepository extends BaseRepository
         $this->doneStatus = config('enums.orderStatus.done');
         $this->cancelStatus = config('enums.orderStatus.rejected');
         $this->pricePerPoint = config('point.electricalservice.price_per_point');
+        $this->electricalServiceId = config('enums.serviceCategory.electrical');
+        $this->perPage = config('enums.perPage');
     }
 
-    public function getPendingOrderById($id)
+    public function getPendingOrderById(int $id)
     {
         return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
     }
@@ -49,6 +54,52 @@ class OrderRepository extends BaseRepository
     public function getByOrderId($id)
     {
         return $this->model->where('id', $id)->first();
+    }
+
+    public function getUserInfoByAuthId(int $authId = 0)
+    {
+        return $this->getUserInfo($authId);
+    }
+
+    public function checkAvailableServiceByAuthId(int $authId = 0)
+    {
+        return $this->checkAvailableServiceWithAuthId($this->electricalServiceId, $authId);
+    }
+
+    public function getServiceAreaList(int $vendorId)
+    {
+        return $this->getSerivceArealistByVendorIdAndServiceId($vendorId, $this->electricalServiceId);
+    }
+
+    public function getOrderVendorInfo(int $vendorId)
+    {
+        return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->electricalServiceId)->pluck('order_id');
+    }
+
+    public function getOrderList(DateFilter $filter, int $nextId = 0, array $zones, array $township, object $orderVendorInfo)
+    {
+        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo) {
+
+                if ($nextId != 0) {
+                    $query->where('id', '<=', $nextId);
+                }
+
+                $query->where('service_category_id', $this->electricalServiceId);
+
+                if (count($orderVendorInfo) != 0) {
+                    $query->where(function ($q) use ($orderVendorInfo) {
+                        $q->whereIn('id', $orderVendorInfo);
+                        $q->where('vendor_id', 0);
+                        $q->orWhere('order_status', $this->pendingStatus);
+                    });
+                }
+
+                $query->where('vendor_id', 0);
+                $query->where('order_status', $this->pendingStatus);
+                $query->whereIn('zone_id', $zones);
+                $query->whereIn('township_id', $township);
+
+            })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
     }
 
     public function orderConfirm($request, $serviceCategoryID)
