@@ -38,4 +38,18 @@ class FoodOrderController extends Controller
     {
         return $this->httpResponseUtility->successResponse(new FoodOrderResource($this->foodOrderService->getOrderDeatil($id, $request->auth_user_id)));
     }
+
+    public function confirmOrder(Request $request, $id)
+    {
+        $this->foodOrderService->confirmOrder($id, $request->auth_user_id);
+
+        return $this->httpResponseUtility->successResponse();
+    }
+
+    public function doneOrder(Request $request, $id)
+    {
+        $this->foodOrderService->doneOrder($id, $request->auth_user_id);
+
+        return $this->httpResponseUtility->successResponse();
+    }
 }

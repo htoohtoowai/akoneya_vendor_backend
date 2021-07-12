@@ -1,11 +1,10 @@
 <?php
+
 namespace App\Repositories\Food;
-use App\Repositories\BaseRepository;
-use App\Exceptions\BadRequestException;
-use App\Exceptions\NotFoundException;
-use App\Http\Controllers\API\HouseKeeping\OrderController;
-use App\User;
+
 use App\Models\Order;
+use App\Repositories\BaseRepository;
+use App\User;
 
 class FoodOrderRepository extends BaseRepository
 {
@@ -17,14 +16,14 @@ class FoodOrderRepository extends BaseRepository
 
     public function getAllFoodOrder($foodOrderFilter, $request, $nextId)
     {
-        $userInfo = $this->getUserInfo($request->auth_user_id); 
+        $userInfo = $this->getUserInfo($request->auth_user_id);
         $getAll = $this->model->where(function ($query) use ($nextId) {
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
         })
-        ->where('vendor_id',$userInfo->vendor_id)
-        ->where('service_category_id',$this->foodShopCategoryId)
+        ->where('vendor_id', $userInfo->vendor_id)
+        ->where('service_category_id', $this->foodShopCategoryId)
         ->filter($foodOrderFilter)
         ->orderBy('id', 'DESC')->limit(10 + 1)->get();
 
@@ -40,4 +39,13 @@ class FoodOrderRepository extends BaseRepository
         return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
+    public function getPendingOrder($id, $authId)
+    {
+        return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.pending'))->where('vendor_id', $authId)->first();
+    }
+
+    public function getInprogressOrder($id, $authId)
+    {
+        return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.inProgress'))->where('vendor_id', $authId)->first();
+    }
 }

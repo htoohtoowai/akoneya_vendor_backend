@@ -5,12 +5,14 @@ namespace App\Services\Food;
 use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Repositories\Food\FoodOrderRepository;
+use App\Repositories\TransactionRepository;
 
 class FoodOrderService
 {
-    public function __construct(FoodOrderRepository $foodOrderRepo)
+    public function __construct(FoodOrderRepository $foodOrderRepo, TransactionRepository $transactionRepo)
     {
         $this->foodOrderRepo = $foodOrderRepo;
+        $this->transactionRepo = $transactionRepo;
         $this->foodShopCategoryId = config('enums.serviceCategory.foodshop');
     }
 
@@ -35,5 +37,44 @@ class FoodOrderService
         }
 
         return $data;
+    }
+
+    public function confirmOrder($id, $authId)
+    {
+        $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
+        $order = $this->foodOrderRepo->getPendingOrder($id, $vendorUser->vendor_id);
+        if (!$order) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $transaction = $this->transactionRepo->getTransactionData($order->id, config('enums.serviceCategory.foodshop'), $order->vendor_id);
+        if ($transaction) {
+            throw new BadRequestException(trans('message.orderExist'));
+        }
+        $order->update([
+            'order_status' => config('enums.orderStatus.inProgress'),
+        ]);
+        $this->transactionRepo->createInprogressTransaction($order, $authId);
+    }
+
+    public function doneOrder($id, $authId)
+    {
+        $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
+        $order = $this->foodOrderRepo->getInprogressOrder($id, $vendorUser->vendor_id);
+        if (!$order) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $transaction = $this->transactionRepo->getTransactionData($order->id, config('enums.serviceCategory.foodshop'), $order->vendor_id);
+        if (!$transaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $order->update([
+            'order_status' => config('enums.orderStatus.done'),
+        ]);
+        $transaction->update([
+            'status' => config('enums.orderStatus.done'),
+        ]);
     }
 }
