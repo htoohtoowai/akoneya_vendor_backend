@@ -44,6 +44,9 @@ class ElectricalServiceRepository extends BaseRepository
 
     public function getServiceType($serviceCategoryId, $subserviceCatId)
     {
-        return $this->serviceTypeModel->where('service_category_id', $serviceCategoryId)->where('sub_service_category_id',$subserviceCatId)->orderBy('id', 'DESC')->get();
+        return $this->serviceTypeModel->where('service_category_id', $serviceCategoryId)
+                                    ->where('sub_service_category_id',$subserviceCatId)
+                                    ->where('publish_status', config('enums.enablePublishStatus'))
+                                    ->orderBy('id', 'DESC')->get();
     }
 }
