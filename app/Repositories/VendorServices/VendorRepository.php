@@ -15,13 +15,13 @@ use App\Exceptions\BadRequestException;
 
 class VendorRepository extends BaseRepository
 {
-    public function __construct(ServiceCategory $srvCtgModel,ServiceType $srvTypModel,User $vendorUsrModel, VendorAvaliableService $vendorAvbSrvModel, VendorInformation $vendorInformaitonModel)
+    public function __construct(ServiceCategory $srvCtgModel,ServiceType $srvTypModel,User $vendorUsrModel, VendorAvaliableService $vendorAvbSrvModel, VendorInformation $vendorInformationModel)
     {
         $this->srvCtgModel = $srvCtgModel;
         $this->srvTypModel = $srvTypModel;
         $this->vendorUsrModel = $vendorUsrModel;
         $this->vendorAvbSrvModel = $vendorAvbSrvModel;
-        $this->vendorInformaitonModel = $vendorInformaitonModel;
+        $this->vendorInformationModel = $vendorInformationModel;
         $this->vendorMediaDirectory =  config('media.service.serviceTypes');
         $this->isPackage =  config('enums.isPackage');
         $this->hkServiceCategory =  config('enums.serviceCategory.housekeeping');
@@ -29,6 +29,11 @@ class VendorRepository extends BaseRepository
 
     }
 
+    public function getVendorInfo($vendorId)
+    {
+        return $this->vendorInformationModel->where('id',$vendorId)->first();
+    }
+    
     public function getServiceCategoryList($request)
     {
         $vendorUser = $this->vendorUsrModel->where('id',$request->auth_user_id)->first();
@@ -93,7 +98,7 @@ class VendorRepository extends BaseRepository
 
     public function serviceTypeByVendorId($id,$vendorUser)
     {
-        $vendorInformation = $this->vendorInformaitonModel->where('id',$vendorUser->vendor_id)->first();
+        $vendorInformation = $this->vendorInformationModel->where('id',$vendorUser->vendor_id)->first();
         if($vendorInformation->is_individual == 1)
         {
             return $this->srvTypModel->where('service_category_id', $id)->Where('is_package',NULL)->orderBy('id', 'DESC')->get();
