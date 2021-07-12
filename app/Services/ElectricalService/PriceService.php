@@ -1,0 +1,96 @@
+<?php
+namespace App\Services\ElectricalService;
+
+use App\Repositories\ElectricalService\PriceRepository;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\BadRequestException;
+
+class PriceService
+{
+    public function __construct(PriceRepository $priceRepo)
+    {
+        $this->priceRepo = $priceRepo;
+        $this->electricalServiceCategoryId = config('enums.serviceCategory.electrical');
+    }
+
+    public function create($request,$serviceCategoryId , $serviceTypeId)
+    {
+        $this->checkServiceCategoryId($serviceCategoryId,$serviceTypeId,$request->auth_user_id);
+        return $this->priceRepo->createPrice($request,$serviceTypeId,$request->auth_user_id);
+    }
+
+    public function update($priceId,$request,$serviceCategoryId , $serviceTypeId)
+    {
+        $this->checkServiceCategoryIdUpdate($serviceCategoryId,$serviceTypeId,$request->auth_user_id , $priceId);
+        
+        return $this->priceRepo->updatePrice($priceId,$request,$serviceTypeId);
+    }
+
+    public function deletePrice($request,$priceId)
+    {
+        $availablePrice = $this->priceRepo->checkAvailablePrice($request,$priceId);
+        if (!$availablePrice) {
+            throw new BadRequestException(trans('message.servicePricenotFoundMsg'));
+        }
+        return $this->priceRepo->deletePrice($request,$priceId);
+    }
+
+    public function checkServiceCategoryId($serviceCategoryId,$serviceTypeId,$auth_user_id)
+    {
+        $avaService = $this->priceRepo->checkAvailableServiceWithAuthId($this->electricalServiceCategoryId, $auth_user_id);
+        if (!$avaService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+        $availabeServiceCategory = $this->priceRepo->checkAvailableServiceCategoryId($serviceCategoryId,$auth_user_id);
+        if (!$availabeServiceCategory) {
+            throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+        }
+
+        $availabeServiceType = $this->priceRepo->checkAvailableServiceTypeWithServiceCategory($serviceCategoryId,$serviceTypeId);
+        if (!$availabeServiceType) {
+            throw new NotFoundException(trans('message.serviceTypeNotFound'));
+        }
+
+        $servicePrice = $this->priceRepo->checkServicePrice($serviceTypeId,$auth_user_id);
+        if ($servicePrice)
+        {
+            throw new BadRequestException(trans('message.alreadyExistServicePrice'));
+        }
+    }
+
+    public function checkServiceCategoryIdUpdate($serviceCategoryId,$serviceTypeId,$auth_user_id, $priceId)
+    {
+        $avaService = $this->priceRepo->checkAvailableServiceWithAuthId($this->electricalServiceCategoryId, $auth_user_id);
+        if (!$avaService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+        
+        $availabeServiceCategory = $this->priceRepo->checkAvailableServiceCategoryId($serviceCategoryId,$auth_user_id);
+        if (!$availabeServiceCategory) {
+            throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+        }
+
+        $availabeServiceType = $this->priceRepo->checkAvailableServiceTypeWithServiceCategory($serviceCategoryId,$serviceTypeId);
+        if (!$availabeServiceType) {
+            throw new NotFoundException(trans('message.serviceTypeNotFound'));
+        }
+
+        $servicePrice = $this->priceRepo->checkServicePriceWithId($serviceTypeId,$auth_user_id, $priceId);
+        if (!$servicePrice)
+        {
+            throw new BadRequestException(trans('message.servicePricenotFoundMsg'));
+        }
+    }
+
+    public function getAllServicePrice($request, $nextId)
+    {
+        $servicePrices = [];
+        if ($nextId != "" && $nextId != 'null') {
+            $servicePrices =  $this->priceRepo->getPaginatedByCategoryId($request, $nextId);
+        }
+       
+        return $servicePrices;
+    }
+
+}

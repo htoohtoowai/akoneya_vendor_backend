@@ -14,8 +14,6 @@ class VendorService
         $this->vendorRepo = $vendorRepo;
         $this->areaRepo = $areaRepo;
         $this->priceRepo = $priceRepo;
-        // $this->hkCompany =  config('enums.housekeepingVendorType.company');
-        // $this->hkFreelancer =  config('enums.housekeepingVendorType.freelancer');
     }
 
     public function getAllServiceCategoryList($request)
