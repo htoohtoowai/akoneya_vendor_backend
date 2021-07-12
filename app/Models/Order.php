@@ -3,14 +3,13 @@
 namespace App\Models;
 
 use App\Models\Aircon\AirconOrderDetail;
+use App\Models\ElectricalService\ElectricalServiceOrderDetails;
+use App\Models\Foods\FoodOrderDetail;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\Service\ServicePrice;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Vouchers\VoucherMaster;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Foods\FoodOrderDetail;
-use App\Models\ElectricalService\ElectricalServiceOrderDetails;
-use App\Models\Rating;
 
 class Order extends Model
 {
@@ -98,15 +97,13 @@ class Order extends Model
         return $this->hasMany(FoodOrderDetail::class, 'order_id');
     }
 
-<<<<<<< HEAD
     public function electricalServiceOrderDetails()
     {
         return $this->hasMany(ElectricalServiceOrderDetails::class, 'order_id');
-=======
+    }
+
     public function orderReview()
     {
         return $this->hasOne(Rating::class);
-
->>>>>>> 94bf8d09754a2c0375989d19be96de5a6f031983
     }
 }
