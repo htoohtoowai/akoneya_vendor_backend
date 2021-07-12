@@ -131,6 +131,11 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/confirm', 'ElectricalServiceOrderController@orderConfirm');
                 Route::get('/{id}/cancelOrder','ElectricalServiceOrderController@cancelOrder');
             });
+
+            Route::get('prices', 'ElectricalServicePriceController@getAllServicePrice');
+            Route::post('prices', 'ElectricalServicePriceController@create');
+            Route::put('prices/{id}', 'ElectricalServicePriceController@update');
+            Route::delete('prices/{id}', 'ElectricalServicePriceController@delete');
         });
     });
 });
