@@ -27,6 +27,7 @@ class OrderRepository extends BaseRepository
         $this->orderVendorModel = $orderVendorModel;
         $this->srvPriceModel = $srvPriceModel;
         $this->customerNotificationService = $customerNotificationService;
+        $this->electricServiceCategoryId = config('enums.serviceCategory.electrical');
         $this->publishStatus = config('enums.publishStatus');
         $this->pendingStatus = config('enums.orderStatus.pending');
         $this->inProgessStatus = config('enums.orderStatus.inProgress');
@@ -180,6 +181,41 @@ class OrderRepository extends BaseRepository
         ]);
 
         return $this->getById($id);
+    }
+
+    public function cancelOrder($orderId, $request)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)
+                                            ->first();
+        
+        $getOrder = $this->model->where('service_category_id', $this->electricServiceCategoryId)
+                                            ->where('id', $orderId)
+                                            ->where('vendor_id', $vendorUser->vendor_id)
+                                            ->where('order_status', $this->inProgessStatus)
+                                            ->first();
+
+        if (!$getOrder) throw new NotFoundException(trans('message.notFoundMsg'));
+
+        $getTransaction = $this->transactionModel->where('reference_id', $orderId)
+                                                ->where('service_id', $this->electricServiceCategoryId)
+                                                ->where('vendor_id', $vendorUser->vendor_id)
+                                                ->first();    
+
+        if (!$getTransaction) throw new NotFoundException(trans('message.notFoundMsg'));
+
+        // Cancel Order Status 
+        $getOrder->update(['order_status' => $this->cancelStatus]);
+     
+        $getTransaction->update([
+            'vendor_user_id' => $request->auth_user_id,
+            'status' => $this->cancelStatus,
+        ]);
+
+        PointHistory::create(['order_id' => $orderId, 'vendor_id' => $vendorUser->vendor_id, 'point' => $getOrder->point, 'order_status' => $this->cancelStatus, 'date' => date('Y-m-d')]);
+
+        $getCustomer = $this->customerInfo($getTransaction->customer_id);
+
+        $getCustomer->update(['point' => $getCustomer->point + $getOrder->point]);
     }
 
 
