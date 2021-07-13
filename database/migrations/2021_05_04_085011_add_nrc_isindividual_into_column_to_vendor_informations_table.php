@@ -29,7 +29,13 @@ class AddNrcIsindividualIntoColumnToVendorInformationsTable extends Migration
     {
         Schema::table('vendor_informations', function (Blueprint $table) {
             $table->dropColumn('nrc');
+        });
+
+        Schema::table('vendor_informations', function (Blueprint $table) {
             $table->dropColumn('is_individual');
+        });
+
+        Schema::table('vendor_informations', function (Blueprint $table) {
             $table->dropColumn('introduction');
         });
     }

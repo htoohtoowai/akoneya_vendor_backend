@@ -27,7 +27,11 @@ class AddItemTypeAndPublishStatusToServiceTypesTable extends Migration
     public function down()
     {
         Schema::table('service_types', function (Blueprint $table) {
-            //
+            $table->dropColumn('item_type');
+        });
+
+        Schema::table('service_types', function (Blueprint $table) {
+            $table->dropColumn('publish_status');
         });
     }
 }

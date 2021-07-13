@@ -16,4 +16,14 @@ class FoodMenu extends Model
     {
         return $this->hasMany(FoodMenuOption::class, 'food_menu_id', 'id');
     }
+
+    public function foodCategory()
+    {
+        return $this->belongsTo(FoodShopCategory::class, 'food_shop_category_id', 'id');
+    }
+
+    public function scopeFilter($query, $filters)
+    {
+        $filters->apply($query);
+    }
 }
