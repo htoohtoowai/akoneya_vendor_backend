@@ -34,7 +34,7 @@ class AcceptedOrderService
 
         $userInfo = $this->acceptedOrderRepo->getUserData($request->auth_user_id);
 
-        $orders = $this->acceptedOrderRepo->getAcceptedOrderList($filter, $userInfo->vendor_id, $serviceCategoryId, $this->orderStatus,(int) $request->nextId);
+        $orders = $this->acceptedOrderRepo->getAcceptedOrderList($filter, $userInfo->vendor_id, $serviceCategoryId, $this->orderStatus,(int) $request->nextId, $isIndividual->is_individual);
 
         $totalCount = $orders->count();
 
@@ -57,8 +57,8 @@ class AcceptedOrderService
         }
 
         $userInfo = $this->acceptedOrderRepo->getUserData($request->auth_user_id);
-
-        $acceptedOrder = $this->acceptedOrderRepo->getAcceptedOrderById($userInfo->vendor_id, $this->orderStatus, $request, $serviceCategoryId);
+        $isIndividual = $this->acceptedOrderRepo->getVendorInformation($userInfo->vendor_id);
+        $acceptedOrder = $this->acceptedOrderRepo->getAcceptedOrderById($userInfo->vendor_id, $this->orderStatus, $request, $serviceCategoryId, $isIndividual->is_individual);
 
         if (!$acceptedOrder) {
             throw new NotFoundException(trans('message.notFoundMsg'));

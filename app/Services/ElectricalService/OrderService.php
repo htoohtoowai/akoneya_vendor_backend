@@ -40,10 +40,10 @@ class OrderService
         }
 
         $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
-
+        $isIndividual = $this->orderRepo->getVendorInformation($userInfo->vendor_id);
         $nextId = $request->nextId;
 
-        $orders = $this->orderRepo->getOrderList($filter,(int) $nextId, $zones, $township, $orderVendorInfo);
+        $orders = $this->orderRepo->getOrderList($filter,(int) $nextId, $zones, $township, $orderVendorInfo, $isIndividual->is_individual);
 
         $totalCount = $orders->count();
         if ($totalCount > 10) {
@@ -58,12 +58,14 @@ class OrderService
     
     public function getOrderDetails($id, $authUserId)
     {
-        $order = $this->orderRepo->getPendingOrderById($id);
+        $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
+        $isIndividual = $this->orderRepo->getVendorInformation($vendorId);
+
+        $order = $this->orderRepo->getPendingOrderById($id, $isIndividual->is_individual);
+
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        
-        $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
         
         $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
 

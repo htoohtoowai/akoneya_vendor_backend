@@ -41,9 +41,9 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
-    public function getPendingOrderById(int $id)
+    public function getPendingOrderById(int $id, $isIndividual = null)
     {
-        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
+        return $this->model->where('order_status', $this->pendingStatus)->where('is_individual', $isIndividual)->where('id', $id)->first();
     }
 
     public function getAreaByOrderId($order, $vendorId)
@@ -76,9 +76,14 @@ class OrderRepository extends BaseRepository
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->electricalServiceId)->pluck('order_id');
     }
 
-    public function getOrderList(DateFilter $filter, int $nextId = 0, array $zones, array $township, object $orderVendorInfo)
+    public function getVendorInformation(int $vendorId = 0)
     {
-        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo) {
+        return $this->isIndividual($vendorId);
+    }
+
+    public function getOrderList(DateFilter $filter, int $nextId = 0, array $zones, array $township, object $orderVendorInfo, $isIndividual = null)
+    {
+        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $isIndividual) {
 
                 if ($nextId != 0) {
                     $query->where('id', '<=', $nextId);
@@ -96,6 +101,7 @@ class OrderRepository extends BaseRepository
 
                 $query->where('vendor_id', 0);
                 $query->where('order_status', $this->pendingStatus);
+                $query->where('is_individual', $isIndividual);
                 $query->whereIn('zone_id', $zones);
                 $query->whereIn('township_id', $township);
 

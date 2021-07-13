@@ -54,7 +54,7 @@ class ServiceAreaRepository extends BaseRepository
         return $this->delete($id);
     }
 
-    public function checkAvailable(int $categoryId = 0, int $authId = 0)
+    public function checkAccess(int $categoryId = 0, int $authId = 0)
     {
         return $this->checkAvailableServiceWithAuthId($categoryId, $authId);
     }
@@ -66,5 +66,14 @@ class ServiceAreaRepository extends BaseRepository
                             ->where('zone_id', $zoneId)
                             ->where('township_id', $townshipId)
                             ->first();
+    }
+
+    public function checkAvailable(int $id = 0, int $vendorId = 0, int $serviceId = 0)
+    {
+        return $this->model
+                    ->where('id', $id)
+                    ->where('service_category_id', $serviceId)
+                    ->where('vendor_id', $vendorId)
+                    ->first();
     }
 }
