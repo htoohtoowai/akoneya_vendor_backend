@@ -37,6 +37,32 @@ class OrderRepository extends BaseRepository
         $this->customerNotificationService = $customerNotificationService;
     }
 
+    public function getOrderList($filter,$nextId, $zones, $township, $orderVendorInfo)
+    {
+        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo) {
+
+                if ($nextId != 0) {
+                    $query->where('id', '<=', $nextId);
+                }
+
+                $query->where('service_category_id', $this->plumbingServiceId);
+
+                if (count($orderVendorInfo) != 0) {
+                    $query->where(function ($q) use ($orderVendorInfo) {
+                        $q->whereIn('id', $orderVendorInfo);
+                        $q->where('vendor_id', 0);
+                        $q->orWhere('order_status', $this->pendingStatus);
+                    });
+                }
+
+                $query->where('vendor_id', 0);
+                $query->where('order_status', $this->pendingStatus);
+                $query->whereIn('zone_id', $zones);
+                $query->whereIn('township_id', $township);
+
+            })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+    }
+    
     public function orderConfirm($request, $serviceCategoryID)
     {
         $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
@@ -170,5 +196,10 @@ class OrderRepository extends BaseRepository
     public function getByIdWhenOrderStatusInProgess($id)
     {
         return $this->model->where('order_status', 0)->where('id', $id)->first();
+    }
+
+    public function getOrderVendorInfo($vendorId)
+    {
+        return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->plumbingServiceId)->pluck('order_id');
     }
 }
