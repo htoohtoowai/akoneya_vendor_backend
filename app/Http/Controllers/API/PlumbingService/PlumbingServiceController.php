@@ -36,10 +36,4 @@ class PlumbingServiceController extends Controller
     {
         return $this->httpResponseUtility->successResponse(PlumbingServiceTypeResource::collection($this->vendorService->getPlumbingServiceTypeWithServicePrice($request)));
     }
-
-    public function orderConfirm(Request $request)
-    {
-        $this->orderService->confirmOrder($request);
-        return $this->httpResponseUtility->createResponse();
-    }
 }

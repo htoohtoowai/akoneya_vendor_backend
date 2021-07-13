@@ -11,11 +11,12 @@ use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
 use App\Models\Vendors\VendorInformation;
 use App\Repositories\BaseRepository;
+use App\Services\CustomerNotificationService;
 use App\User;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, PlumbingServiceOrderDetail $plumbingServiceOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel)
+    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, PlumbingServiceOrderDetail $plumbingServiceOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel,  CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -33,6 +34,7 @@ class OrderRepository extends BaseRepository
         // $this->pricePerPoint = config('point.airconservice.price_per_point');
         // $this->houseKeepingId = config('enums.houseKeepingId');
         $this->plumbingServiceId = config('enums.serviceCategory.plumbing');
+        $this->customerNotificationService = $customerNotificationService;
     }
 
     public function orderConfirm($request, $serviceCategoryID)
@@ -163,5 +165,10 @@ class OrderRepository extends BaseRepository
         ]);
 
         return $this->getById($id);
+    }
+
+    public function getByIdWhenOrderStatusInProgess($id)
+    {
+        return $this->model->where('order_status', 0)->where('id', $id)->first();
     }
 }
