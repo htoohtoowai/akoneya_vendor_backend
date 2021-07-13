@@ -153,6 +153,11 @@ Route::group(['middleware' => 'localization'], function () {
             Route::get('/category', 'PlumbingServiceController@getSubServiceCategory');
             Route::post('/service-price', 'PlumbingServiceController@createServiceTypeWithServicePrice');
             Route::get('/service-price', 'PlumbingServiceController@getServiceTypeWithServicePrice');
+
+            Route::group(['prefix' => 'orders'], function () {
+                Route::post('/confirm', 'PlumbingServiceController@orderConfirm');
+            });
+
         });
     });
 });

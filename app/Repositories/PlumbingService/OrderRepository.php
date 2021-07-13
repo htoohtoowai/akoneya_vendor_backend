@@ -1,0 +1,167 @@
+<?php
+
+namespace App\Repositories\PlumbingService;
+
+use App\Exceptions\NotFoundException;
+use App\Models\PlumbingService\PlumbingServiceOrderDetail;
+use App\Models\Order;
+use App\Models\OrderVendor;
+use App\Models\PointHistory;
+use App\Models\Service\ServicePrice;
+use App\Models\Transaction;
+use App\Models\Vendors\VendorInformation;
+use App\Repositories\BaseRepository;
+use App\User;
+
+class OrderRepository extends BaseRepository
+{
+    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, PlumbingServiceOrderDetail $plumbingServiceOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel)
+    {
+        $this->model = $model;
+        $this->vendorUsrModel = $vendorUsrModel;
+        $this->transactionModel = $transactionModel;
+        $this->srvPriceModel = $srvPriceModel;
+        $this->pointHistoryModel = $pointHistoryModel;
+        $this->plumbingServiceOrdDetailModel = $plumbingServiceOrdDetailModel;
+        $this->orderVendorModel = $orderVendorModel;
+        $this->perPage = config('enums.perPage');
+        $this->publishStatus = config('enums.publishStatus');
+        $this->pendingStatus = config('enums.orderStatus.pending');
+        $this->inProgessStatus = config('enums.orderStatus.inProgress');
+        $this->doneStatus = config('enums.orderStatus.done');
+        $this->cancelStatus = config('enums.orderStatus.rejected');
+        // $this->pricePerPoint = config('point.airconservice.price_per_point');
+        // $this->houseKeepingId = config('enums.houseKeepingId');
+        $this->plumbingServiceId = config('enums.serviceCategory.plumbing');
+    }
+
+    public function orderConfirm($request, $serviceCategoryID)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
+  
+        $vendorOrder = $this->model->where('id', $request->orderId)->where('order_status', $this->pendingStatus)->first();
+  
+        $transOrder = $this->transactionModel->where('reference_id', $request->orderId)->first();
+
+        if ($transOrder) {
+            throw new NotFoundException(trans('message.orderExist'));
+        }
+
+        $this->updatePointHistory($request->orderId, $vendorUser->vendor_id, $this->pendingStatus, $this->inProgessStatus);
+        
+        // Order Confirm For Water and Plaming Service
+        $vendorOrderValidate = $this->model
+        ->where('id', $request->orderId)
+        ->where('order_status', $this->pendingStatus)
+        ->where('vendor_id', 0)->first();
+
+        $vendorOrderAvaliable = $this->orderVendorModel->where('order_id', $request->orderId)->where('vendor_id', $vendorUser->vendor_id)->first();
+       
+        $vendorOrderExist = $this->orderVendorModel->where('order_id', $request->orderId)->first();
+
+        if (!$vendorOrderValidate && !$vendorOrderValidate && !$vendorOrderExist || ($vendorOrderValidate && !$vendorOrderAvaliable && $vendorOrderExist)) {
+            throw new NotFoundException(trans('message.orderIdNotFound'));
+        }
+
+        $confirmPrice = $this->confirmPrice($request->orderId, $vendorUser->vendor_id);
+     
+        $transaction = $this->transactionModel->create([
+            'reference_id' => $request->orderId,
+            'service_id' => $request->serviceCategoryId,
+            'customer_id' => $vendorOrder->customer_id,
+            'vendor_id' => $vendorUser->vendor_id,
+            'vendor_user_id' => $request->auth_user_id,
+            'vehicle' => $request->vehicle,
+            'man_power' => $request->manPower,
+            'eta' => $request->arrivalTime,
+            'status' => config('enums.orderStatus.inProgress'),
+            'desire_time' => $request->estDuration,
+            'price' => $confirmPrice,
+        ]);
+
+        $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
+        $notiOrder = $this->model->where('id', $request->orderId)->first();
+        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder);// fcm
+        return $transaction;
+    }
+
+    public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
+    {
+        $pointHistory = $this->pointHistoryModel->where('order_status', $toCheckStatus)->where('order_id', $orderId)->first();
+
+        //return $orderStatus;
+        if ($pointHistory) {
+            $pointHistory->update([
+                'order_status' => $orderStatus,
+                'vendor_id' => $vendorId,
+                'date' => now(),
+            ]);
+        }
+    }
+
+    public function confirmPrice($orderId, $vendorId)
+    {
+        $realPrice = 0;
+        $plumbing_details = $this->plumbingServiceOrdDetailModel->where('order_id', $orderId)->get();
+
+        foreach ($plumbing_details as $plumbing_detail) {
+            $servicePrice = $this->srvPriceModel->where('service_type_id', $plumbing_detail->service_type_id)->where('vendor_id', $vendorId)->first();
+
+            if (!$servicePrice) {
+                throw new NotFoundException(trans('message.servicePricenotFoundMsg'));
+            }
+
+            $plumbing_detail->update([
+                'price' => $servicePrice->price,
+            ]);
+
+            $realPrice += $plumbing_detail->quantity * $servicePrice->price;
+        }
+
+        $finalPrice = $this->calculateDiscountPrice($realPrice, $orderId, $vendorId);
+
+        $order = $this->model->where('id', $orderId)->first();
+
+        $order->update([
+            'total_price' => $finalPrice,
+        ]);
+
+        return $finalPrice;
+    }
+
+    public function calculateDiscountPrice($realPrice, $orderId, $vendorId)
+    {
+        $finalPrice = 0;
+        $getPoint = $this->pointHistoryModel->where('order_id', $orderId)->where('vendor_id', $vendorId)->
+                    where('order_status', $this->inProgessStatus)->first();
+
+        if (!$getPoint) {
+            return $realPrice;
+        } else {
+            $finalPrice = $realPrice - ($getPoint->point * $this->pricePerPoint);
+            $getPoint->update([
+                'order_status' => $this->inProgessStatus,
+                'vendor_id' => $vendorId,
+                'date' => now(),
+            ]);
+
+            return $finalPrice;
+        }
+    }
+
+    public function orderDetailAccept($id, $vendorId)
+    {
+        $vendorOrder = $this->getByIdWhenOrderStatusInProgess($id);
+
+        if (!$vendorOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $vendorOrder->update([
+            'order_status' => 1,
+            'vendor_id' => $vendorId,
+        ]);
+
+        return $this->getById($id);
+    }
+}
