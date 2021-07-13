@@ -12,14 +12,13 @@ use Illuminate\Support\Facades\Route;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-Route::get('checkServiceStatus',function(){
-    return  response()->json([
-        'result' => "",
+Route::get('checkServiceStatus', function () {
+    return response()->json([
+        'result' => '',
         'statusCode' => 200,
-        'message' => "success"
-    ],200);
-}); 
-
+        'message' => 'success',
+    ], 200);
+});
 
 Route::group(['prefix' => 'v1.0'], function () {
     Route::get('checkServiceStatus', function () {
@@ -126,6 +125,8 @@ Route::group(['middleware' => 'localization'], function () {
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'FoodOrderController@getAllFoodOrder');
                 Route::get('/{id}', 'FoodOrderController@getOrderDeatil');
+                Route::post('/{id}/confirm', 'FoodOrderController@confirmOrder');
+                Route::post('/{id}/done', 'FoodOrderController@doneOrder');
             });
         });
 
