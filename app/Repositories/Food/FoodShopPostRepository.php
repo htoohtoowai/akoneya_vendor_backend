@@ -4,8 +4,8 @@ namespace App\Repositories\Food;
 
 use App\Exceptions\NotFoundException;
 use App\Models\Foods\FoodShopPost;
-use App\Models\Foods\FoodShopPostLike;
 use App\Models\Foods\FoodShopPostComment;
+use App\Models\Foods\FoodShopPostLike;
 use App\Models\Foods\FoodShopPostMedia;
 use App\Repositories\BaseRepository;
 
@@ -49,7 +49,7 @@ class FoodShopPostRepository extends BaseRepository
         $vendorUser = $this->getUserInfo($request->auth_user_id);
 
         $foodShopPost = $this->model->create([
-            'vendor_id' => $vendorUser->vendor_id,  
+            'vendor_id' => $vendorUser->vendor_id,
             'title' => $request->title,
             'description' => $request->description,
             'price' => $request->price,
@@ -67,11 +67,11 @@ class FoodShopPostRepository extends BaseRepository
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
+        $this->validationForMediaCount($request->mediaList, $request->deletedMediaIds, $id);
+
         if ($request->deletedMediaIds) {
             $this->deleteMedia($request->deletedMediaIds, $id);
         }
-
-        $this->validationForMediaCount($request->mediaList, $request->deletedMediaIds, $id);
 
         $this->storeMedia($request->mediaList, $id);
         $foodShopPost->update([
@@ -86,8 +86,8 @@ class FoodShopPostRepository extends BaseRepository
     {
         $post->likes = FoodShopPostLike::where('food_shop_post_id', $post->id)->count();
 
-        $post->comments  = FoodShopPostComment::where('food_shop_post_id', $post->id)->count();
-        
+        $post->comments = FoodShopPostComment::where('food_shop_post_id', $post->id)->count();
+
         return $post;
     }
 
@@ -143,9 +143,11 @@ class FoodShopPostRepository extends BaseRepository
         if ($mediaList) {
             $totalMediaCount = $totalMediaCount + count($mediaList);
         }
+
         if ($deletedMediaIds) {
             $totalMediaCount = $totalMediaCount - count($deletedMediaIds);
         }
+
         if ($totalMediaCount > $this->mediaMaxUploadLimit) {
             throw new NotFoundException(trans('message.overMediaUploadLimit'));
         }

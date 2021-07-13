@@ -75,4 +75,9 @@ class FoodMenuRepository extends BaseRepository
     {
         return FoodShop::where('vendor_id', $authId)->first();
     }
+
+    public function getMenuByAuthId($authId)
+    {
+        return $this->model->where('vendor_id', $authId)->first();
+    }
 }
