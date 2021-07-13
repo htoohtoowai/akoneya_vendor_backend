@@ -41,10 +41,10 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
-    public function getPendingOrderById(int $id)
-    {
-        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
-    }
+    // public function getPendingOrderById(int $id)
+    // {
+    //     return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
+    // }
 
     public function getAreaByOrderId($order, $vendorId)
     {

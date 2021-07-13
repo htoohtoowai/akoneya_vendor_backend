@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\ElectricalService;
+namespace App\Http\Resources\PlumbingService;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 

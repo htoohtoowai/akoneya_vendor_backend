@@ -156,6 +156,7 @@ Route::group(['middleware' => 'localization'], function () {
 
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'PlumbingServiceOrderController@getOrderList');
+                Route::get('/{id}', 'PlumbingServiceOrderController@getOrderDetails');
                 Route::post('/confirm', 'PlumbingServiceOrderController@orderConfirm');
             });
 

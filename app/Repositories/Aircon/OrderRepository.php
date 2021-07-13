@@ -48,10 +48,10 @@ class OrderRepository extends BaseRepository
         return OrderVendor::where('order_id', $order->id)->where('vendor_id', $userInfo->vendor_id)->first();
     }
 
-    public function getPendingOrderById($id)
-    {
-        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
-    }
+    // public function getPendingOrderById($id)
+    // {
+    //     return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
+    // }
 
     public function orderDetailAccept($id, $vendorId)
     {
