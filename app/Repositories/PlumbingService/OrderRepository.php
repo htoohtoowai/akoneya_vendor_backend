@@ -31,8 +31,6 @@ class OrderRepository extends BaseRepository
         $this->inProgessStatus = config('enums.orderStatus.inProgress');
         $this->doneStatus = config('enums.orderStatus.done');
         $this->cancelStatus = config('enums.orderStatus.rejected');
-        // $this->pricePerPoint = config('point.airconservice.price_per_point');
-        // $this->houseKeepingId = config('enums.houseKeepingId');
         $this->plumbingServiceId = config('enums.serviceCategory.plumbing');
         $this->customerNotificationService = $customerNotificationService;
     }
@@ -170,5 +168,20 @@ class OrderRepository extends BaseRepository
     public function getByIdWhenOrderStatusInProgess($id)
     {
         return $this->model->where('order_status', 0)->where('id', $id)->first();
+    }
+
+    public function getInprogressOrderData($serviceCategoryId, $orderId, $vendorId)
+    {
+        return $this->model->where('service_category_id', $serviceCategoryId)->where('id', $orderId)->where('vendor_id', $vendorId)->where('order_status', $this->inProgessStatus)->first();
+    }
+
+    public function doneOrder($order, $transaction, $authUserId)
+    {
+        $order->update(['order_status' => $this->doneStatus]);
+        $transaction->update([
+            'vendor_user_id' => $authUserId,
+            'status' => $this->doneStatus,
+        ]);
+        $this->updatePointHistory($order->id, $order->vendor_id, $this->inProgessStatus, $order->order_status);
     }
 }

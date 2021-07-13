@@ -6,6 +6,7 @@ use App\Models\Aircon\AirconOrderDetail;
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
 use App\Models\Foods\FoodOrderDetail;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
+use App\Models\PlumbingService\PlumbingServiceOrderDetail;
 use App\Models\Service\ServicePrice;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Vouchers\VoucherMaster;
@@ -100,6 +101,11 @@ class Order extends Model
     public function electricalServiceOrderDetails()
     {
         return $this->hasMany(ElectricalServiceOrderDetails::class, 'order_id');
+    }
+    
+    public function plumbingServiceOrderDetails()
+    {
+        return $this->hasMany(PlumbingServiceOrderDetail::class, 'order_id');
     }
 
     public function orderReview()
