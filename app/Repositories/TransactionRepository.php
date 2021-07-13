@@ -13,7 +13,7 @@ class TransactionRepository extends BaseRepository
 
     public function getTransactionData($orderId, $serviceCategoryId, $vendorId)
     {
-        return $this->model->where('reference_id', $orderId)->where('service_id', $serviceCategoryId)->where('vendor_user_id', $vendorId)->first();
+        return $this->model->where('reference_id', $orderId)->where('service_id', $serviceCategoryId)->where('vendor_id', $vendorId)->first();
     }
 
     public function createInprogressTransaction($data, $authId)

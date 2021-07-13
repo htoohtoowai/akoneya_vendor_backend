@@ -1,22 +1,22 @@
-<?php 
+<?php
 
 namespace App\Services\ElectricalService;
 
 use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
+use App\Filters\ElectricalService\DateFilter;
+use App\Repositories\CustomerRepository;
 use App\Repositories\ElectricalService\OrderRepository;
-use App\Repositories\VendorServices\VendorRepository;
-use App\Repositories\VendorServices\VendorUserRepository;
 use App\Repositories\PointSettingRepository;
 use App\Repositories\TransactionRepository;
-use App\Repositories\CustomerRepository;
+use App\Repositories\VendorServices\VendorRepository;
+use App\Repositories\VendorServices\VendorUserRepository;
 use App\Repositories\Voucher\VoucherRepository;
-use App\Filters\ElectricalService\DateFilter;
 use Illuminate\Http\Request;
 
-class OrderService 
+class OrderService
 {
-    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo,VendorRepository $vendorRepo,TransactionRepository $transactionRepo,PointSettingRepository $pointSettingRepo,CustomerRepository $customerRepo, VoucherRepository $voucherRepo)
+    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, VendorRepository $vendorRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
@@ -54,7 +54,7 @@ class OrderService
         $isIndividual = $this->orderRepo->getVendorInformation($userInfo->vendor_id);
         $nextId = $request->nextId;
 
-        $orders = $this->orderRepo->getOrderList($filter,(int) $nextId, $zones, $township, $orderVendorInfo, $isIndividual->is_individual);
+        $orders = $this->orderRepo->getOrderList($filter, (int) $nextId, $zones, $township, $orderVendorInfo, $isIndividual->is_individual);
 
         $totalCount = $orders->count();
         if ($totalCount > 10) {
@@ -66,7 +66,7 @@ class OrderService
 
         return ['result' => $orders, 'nextId' => $this->nextId];
     }
-    
+
     public function getOrderDetails($id, $authUserId)
     {
         $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
@@ -77,7 +77,7 @@ class OrderService
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        
+
         $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
 
         if (!$area) {
@@ -95,15 +95,14 @@ class OrderService
 
     public function confirmOrder($request)
     {
-        
         $this->checkValidation($request);
         $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
-  
+
         return $this->orderRepo->orderConfirm($request, $serviceCategory->id);
     }
 
     public function checkValidation($request)
-    {   
+    {
         $order = $this->orderRepo->getById($request->orderId);
         if (!$order) {
             throw new NotFoundException(trans('message.orderIdNotFound'));
@@ -130,17 +129,18 @@ class OrderService
 
     public function cancelOrder($orderId, $request)
     {
-        return $this->orderRepo->cancelOrder( $orderId, $request);
+        return $this->orderRepo->cancelOrder($orderId, $request);
     }
 
     public function doneOrder($request)
     {
+        $vendorUser = $this->orderRepo->getUserInfo($request->auth_user_id);
         $order = $this->orderRepo->checkOrderAvailable($request);
         if (!$order) {
             throw new NotFoundException(trans('message.orderNotFound'));
         }
 
-        $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $this->electricalServiceCatId, $request->auth_user_id);
+        $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $this->electricalServiceCatId, $vendorUser->vendor_id);
 
         if (!$getTransaction) {
             throw new NotFoundException(trans('message.notFoundMsg'));
