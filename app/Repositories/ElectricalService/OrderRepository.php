@@ -2,7 +2,6 @@
 
 namespace App\Repositories\ElectricalService;
 
-use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
 use App\Models\Order;
@@ -15,8 +14,7 @@ use App\Models\Transaction;
 use App\Services\CustomerNotificationService;
 use App\User;
 use App\Filters\ElectricalService\DateFilter;
-use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
+
 
 class OrderRepository extends BaseRepository
 {
@@ -155,7 +153,6 @@ class OrderRepository extends BaseRepository
     public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
     {
         $pointHistory = $this->pointHistoryModel->where('order_status', $toCheckStatus)->where('order_id', $orderId)->first();
-        //return $orderStatus;
         if ($pointHistory) {
             $pointHistory->update([
                 'order_status' => $orderStatus,
@@ -269,5 +266,20 @@ class OrderRepository extends BaseRepository
         $getCustomer->update(['point' => $getCustomer->point + $getOrder->point]);
     }
 
+    public function checkOrderAvailable($request)
+    {
+        return $this->model->where('vendor_id',$this->getUserInfo($request->auth_user_id)->vendor_id)
+                            ->where('id',$request->orderId)
+                            ->where('order_status',$this->inProgessStatus)
+                            ->first();
+    }
 
+    public function doneOrder($order, $transaction, $authUserId)
+    {
+        $order->update(['order_status' => $this->doneStatus]);
+        $transaction->update([
+            'vendor_user_id' => $authUserId,
+            'status' => $this->doneStatus,
+        ]);
+    }
 }

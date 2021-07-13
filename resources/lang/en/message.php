@@ -53,7 +53,7 @@ return [
     'serviceCategoryNotFound' => 'Category not found.',
     'serviceTypeNotFound' => 'Service type not found.',
     'customerNotFound' => 'Customer not found.',
-    'orderIdNotFound' => 'Order not found.',
+    'orderNotFound' => 'Order not found.',
     'orderExist' => 'Order already exist.',
     'alreadyExistServicePrice' => 'This service price has already exist.',
     'alreadyExistServiceArea' => 'This service area has already exist.',
@@ -76,5 +76,5 @@ return [
     'foodShopNotFound' => 'Food Shop not found.',
     'foodShopCategoryNotFound' => 'Food Shop Category not found.',
     'optionNotFound' => 'This deletedOptionId does not exist.',
-    'optionRequired' => 'You must at least 1 option.',
+    'optionRequired' => 'You must at least 1 option.'
 ];
