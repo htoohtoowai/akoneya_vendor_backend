@@ -33,7 +33,7 @@ class AcceptedOrderService
         }
 
         $userInfo = $this->acceptedOrderRepo->getUserData($request->auth_user_id);
-
+        $isIndividual = $this->acceptedOrderRepo->getVendorInformation($userInfo->vendor_id);
         $orders = $this->acceptedOrderRepo->getAcceptedOrderList($filter, $userInfo->vendor_id, $serviceCategoryId, $this->orderStatus,(int) $request->nextId, $isIndividual->is_individual);
 
         $totalCount = $orders->count();
