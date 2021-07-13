@@ -6,15 +6,26 @@ use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Repositories\ElectricalService\OrderRepository;
 use App\Repositories\VendorServices\VendorRepository;
+use App\Repositories\VendorServices\VendorUserRepository;
+use App\Repositories\PointSettingRepository;
+use App\Repositories\TransactionRepository;
+use App\Repositories\CustomerRepository;
+use App\Repositories\Voucher\VoucherRepository;
 use App\Filters\ElectricalService\DateFilter;
 use Illuminate\Http\Request;
 
 class OrderService 
 {
-    public function __construct(OrderRepository $orderRepo,VendorRepository $vendorRepo)
+    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo,VendorRepository $vendorRepo,TransactionRepository $transactionRepo,PointSettingRepository $pointSettingRepo,CustomerRepository $customerRepo, VoucherRepository $voucherRepo)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
+        $this->transactionRepo = $transactionRepo;
+        $this->pointSettingRepo = $pointSettingRepo;
+        $this->vendorUserRepo = $vendorUserRepo;
+        $this->customerRepo = $customerRepo;
+        $this->voucherRepo = $voucherRepo;
+        $this->electricalServiceCatId = config('enums.serviceCategory.electrical');
         $this->houseKeepingId = config('enums.houseKeepingId');
     }
 
@@ -120,5 +131,36 @@ class OrderService
     public function cancelOrder($orderId, $request)
     {
         return $this->orderRepo->cancelOrder( $orderId, $request);
+    }
+
+    public function doneOrder($request)
+    {
+        $order = $this->orderRepo->checkOrderAvailable($request);
+        if (!$order) {
+            throw new NotFoundException(trans('message.orderNotFound'));
+        }
+
+        $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $this->electricalServiceCatId, $request->auth_user_id);
+
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $pointSetting = $this->pointSettingRepo->getPointSetting($this->electricalServiceCatId);
+
+        if ($pointSetting) {
+            if ($pointSetting->calculate_customer_point == config('enums.enableCalculatePoint')) {
+                $this->orderRepo->updateRewardPointToOrder($order, $pointSetting->customer_point);
+                $this->customerRepo->updatePointToCustomer($order->customer_id, $pointSetting->customer_point);
+            }
+            if ($pointSetting->calculate_vendor_point == config('enums.enableCalculatePoint')) {
+                $this->vendorUserRepo->updatePointToVendor($order->vendor_id, $pointSetting->vendor_point);
+            }
+        }
+
+        $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
+
+        $this->orderRepo->updatePointHistory($order->id, $order->vendor_id, config('enums.orderStatus.inProgress'), config('enums.orderStatus.done'));
+        $this->voucherRepo->storeVoucher($request, $order);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\ElectricalService;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ElectricalService\OrderConfirmRequest;
+use App\Http\Requests\ElectricalService\DoneOrderRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use Illuminate\Http\Request;
 use App\Services\ElectricalService\OrderService;
@@ -43,6 +44,13 @@ class ElectricalServiceOrderController extends Controller
     public function cancelOrder($orderId, Request $request)
     {
         $this->orderService->cancelOrder($orderId, $request);
+        return $this->httpResponseUtility->successResponse();
+    }
+
+    public function doneOrder(DoneOrderRequest $request)
+    {
+        $this->orderService->doneOrder($request);
+
         return $this->httpResponseUtility->successResponse();
     }
 }
