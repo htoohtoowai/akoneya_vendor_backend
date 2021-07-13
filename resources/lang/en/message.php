@@ -13,7 +13,6 @@ return [
     'notFoundZone' => 'This zone was not found.',
     'notFoundTsp' => 'This township was not found.',
     'notFoundArea' => 'This area was not found.',
-
     'createSuccessMsg' => 'Created successfully.',
     'deleteSuccessMsg' => 'Deleted successfully.',
     'updateSuccessMsg' => 'Updated successfully.',
@@ -22,7 +21,6 @@ return [
     'successChangePassword' => 'Changed password successfully.',
     'otpExpired' => 'Your otp is expire.Try again.',
     'incorrectAccess' => 'Incorrect phone,email or password.',
-
     'phoneLoginFail' => 'Incorrect phone or password.',
     'EmailLoginFail' => 'Incorrect email or password.',
     'accountExist' => 'This account does not exist.',
@@ -74,7 +72,7 @@ return [
     'invalidFileSize' => 'File size must be less than 600 KB.',
     'mediaNotFoundMsg' => 'This deleteMediaId does not exist.',
     'foodShopNotFound' => 'Food Shop not found.',
-    'foodShopCategoryNotFound' => 'Food Shop Category not found.',
+    'foodShopCategoryNotFound' => 'Food Category not found.',
     'optionNotFound' => 'This deletedOptionId does not exist.',
     'optionRequired' => 'You must at least 1 option.'
 ];

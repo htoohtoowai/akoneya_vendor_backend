@@ -17,6 +17,8 @@ class ServiceAreaService
 
     public function getAllAreaByServiceIdAndAuthId(int $authId)
     {
+        $this->checkAccess($authId);
+
         $userInfo = $this->serviceAreaRepo->getUserData($authId);
 
         return $this->serviceAreaRepo->getAreaListByServiceIdAndVendorId($userInfo->vendor_id, $this->electricalServiceId);
@@ -70,7 +72,9 @@ class ServiceAreaService
 
     public function deleteArea(Request $request, int $id = 0)
     {
-        $this->checkAccess($request->auth_user_id);
+        $userInfo = $this->serviceAreaRepo->getUserData($request->auth_user_id);
+        
+        $this->checkAvailable($id, $userInfo->vendor_id);
         
         $area = $this->serviceAreaRepo->getAreaByIdAndServiceId($id, $this->electricalServiceId);
 
@@ -98,7 +102,7 @@ class ServiceAreaService
 
     public function checkAccess(int $authId)
     {
-        $access = $this->serviceAreaRepo->checkAvailable($this->electricalServiceId, $authId);
+        $access = $this->serviceAreaRepo->checkAccess($this->electricalServiceId, $authId);
 
         if (!$access) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
@@ -111,6 +115,15 @@ class ServiceAreaService
 
         if ($duplicateData) {
             throw new BadRequestException(trans('message.alreadyExistServiceArea'));
+        }
+    }
+
+    public function checkAvailable(int $id, int $vendorId = 0)
+    {
+        $access = $this->serviceAreaRepo->checkAvailable($id, $vendorId, $this->electricalServiceId);
+
+        if (!$access) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
         }
     }
 

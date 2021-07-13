@@ -25,14 +25,14 @@ class AcceptedOrderController extends Controller
         $this->acceptedOrderFilter = $acceptedOrderFilter;
     }
 
-    public function orderListsByServiceCategoryId(Request $request)
+    public function getAcceptedOrderLists(Request $request)
     {
         $acceptedOrders =  $this->acceptedOrderService->getAcceptedOrderList($this->acceptedOrderFilter, $request, $this->electricalServiceCategoryId);
         return $this->httpResponseUtility->successResponse(new AcceptedOrderListResourceCollection($acceptedOrders['result'], $acceptedOrders['nextId']));
     }
 
 
-    public function orderDetails(Request $request)
+    public function getAcceptedOrderDetails(Request $request)
     {
         $data = $this->acceptedOrderService->getOrderDetails($request, $this->electricalServiceCategoryId);
         return $this->httpResponseUtility->successResponse(new AcceptedOrderResource($data['order']));

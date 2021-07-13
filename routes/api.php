@@ -12,6 +12,14 @@ use Illuminate\Support\Facades\Route;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+Route::get('checkServiceStatus',function(){
+    return  response()->json([
+        'result' => "",
+        'statusCode' => 200,
+        'message' => "success"
+    ],200);
+}); 
+
 
 Route::group(['prefix' => 'v1.0'], function () {
     Route::get('checkServiceStatus', function () {
@@ -122,8 +130,8 @@ Route::group(['middleware' => 'localization'], function () {
         });
 
         Route::group(['prefix' => 'electrical-services', 'namespace' => 'API\ElectricalService'], function () {
-            Route::get('/accepted-orders', 'AcceptedOrderController@orderListsByServiceCategoryId');
-            Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@orderDetails');
+            Route::get('/accepted-orders', 'AcceptedOrderController@getAcceptedOrdersList');
+            Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@getAcceptedOrderDetails');
             
             Route::group(['prefix' => 'areas'], function(){
                 Route::get('/', 'ServiceAreaController@getAllArea');

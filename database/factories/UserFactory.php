@@ -5,7 +5,7 @@
 use App\User;
 use Faker\Generator as Faker;
 use Illuminate\Support\Str;
-use Hash;
+
 /*
 |--------------------------------------------------------------------------
 | Model Factories
@@ -22,8 +22,8 @@ $factory->define(User::class, function (Faker $faker) {
         'name' => $faker->name,
         'email' => $faker->unique()->safeEmail,
         'phone' => $faker->sentence,
-        'otp_code'=>$faker->sentence,
-        'otp_attempt_time'=> now(),
+        'otp_code' => $faker->sentence,
+        'otp_attempt_time' => now(),
         'active_status' => 'active',
         'login_type' => $faker->word,
         'wrong_time' => $faker->word,

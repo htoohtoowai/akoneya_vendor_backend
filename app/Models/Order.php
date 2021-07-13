@@ -10,6 +10,8 @@ use App\Models\Vouchers\VoucherMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Foods\FoodOrderDetail;
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
+use App\Models\Rating;
+
 class Order extends Model
 {
     protected $table = 'orders';
@@ -99,5 +101,10 @@ class Order extends Model
     public function electricalServiceOrderDetails()
     {
         return $this->hasMany(ElectricalServiceOrderDetails::class, 'order_id');
+    }
+
+    public function orderReview()
+    {
+        return $this->hasOne(Rating::class);
     }
 }
