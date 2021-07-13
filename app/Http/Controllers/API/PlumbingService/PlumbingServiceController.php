@@ -17,6 +17,6 @@ class PlumbingServiceController extends Controller
 
     public function getSubServiceCategory()
     {
-        return SubServiceCategoryListResource::collection($this->vendorService->getSubCategoryListByCategoryId(config('enums.serviceCategory.plumbing')));
+        return $this->httpResponseUtility->successResponse(SubServiceCategoryListResource::collection($this->vendorService->getSubCategoryListByCategoryId(config('enums.serviceCategory.plumbing'))));
     }
 }
