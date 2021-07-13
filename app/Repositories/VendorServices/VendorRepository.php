@@ -139,7 +139,7 @@ class VendorRepository extends BaseRepository
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        $this->getSubServiceCategoryId($request->subServiceCategoryId);
+        $this->getSubServiceCategoryId($request->subServiceCategoryId, $this->hkServiceCategory);
 
         $serviceType = $this->srvTypModel->create(['service_category_id' => $this->hkServiceCategory,
                                             'service_name' => $request->serviceName,
@@ -165,7 +165,7 @@ class VendorRepository extends BaseRepository
         if (!$avaService || $individual) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        $this->getSubServiceCategoryId($request->subServiceCategoryId);
+        $this->getSubServiceCategoryId($request->subServiceCategoryId, $this->hkServiceCategory);
 
         $serviceType = $this->srvTypModel->where('id', $serviceTypeId)->where('service_category_id', $this->hkServiceCategory)->first();
 
@@ -209,9 +209,9 @@ class VendorRepository extends BaseRepository
         return HousekeepingServiceOrderDetail::where('service_type_id', $serviceTypeId)->first();
     }
 
-    public function getSubServiceCategoryId($id)
+    public function getSubServiceCategoryId($id, $serviceCategoryId)
     {
-        $subService = SubServiceCategory::where('id', $id)->first();
+        $subService = SubServiceCategory::where('id', $id)->where('service_category_id', $serviceCategoryId)->first();
 
         if (!$subService) {
             throw new NotFoundException(trans('message.subServiceNotFound'));
