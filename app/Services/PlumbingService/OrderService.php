@@ -25,6 +25,42 @@ class OrderService
         $this->plumbingServiceCatId = config('enums.serviceCategory.plumbing');
     }
 
+    public function getOrderList($filter, Request $request)
+    {
+        $userInfo = $this->orderRepo->getUserInfo($request->auth_user_id);
+
+        $availableService = $this->orderRepo->checkAvailableServiceWithAuthId($this->plumbingServiceCatId, $request->auth_user_id);
+
+        if (!$availableService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+        $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->plumbingServiceCatId);
+
+        if ($areas->isEmpty()) {
+            return ['result' => [], 'nextId' => null];
+        }
+
+        foreach ($areas as $area) {
+            $zones[] = $area->zone_id;
+            $township[] = $area->township_id;
+        }
+
+        $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
+
+        $orders = $this->orderRepo->getOrderList($filter, $request->nextId, $zones, $township, $orderVendorInfo);
+
+        $totalCount = $orders->count();
+        if ($totalCount > 10) {
+            $this->nextId = $orders[10]->id;
+            unset($orders[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $orders, 'nextId' => $this->nextId];
+    }
+    
     public function confirmOrder($request)
     {
         

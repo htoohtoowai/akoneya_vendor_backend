@@ -157,6 +157,7 @@ Route::group(['middleware' => 'localization'], function () {
             Route::get('/service-price', 'PlumbingServiceController@getServiceTypeWithServicePrice');
 
             Route::group(['prefix' => 'orders'], function () {
+                Route::get('/', 'PlumbingServiceOrderController@getOrderList');
                 Route::post('/confirm', 'PlumbingServiceOrderController@orderConfirm');
                 Route::post('/done', 'PlumbingServiceOrderController@orderDone');
             });
