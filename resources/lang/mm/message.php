@@ -64,5 +64,5 @@ return [
     'foodShopNotFound' => 'စားအသောက်ဆိုင်ရှာမတွေ့ပါ။',
     'foodShopCategoryNotFound' => 'အမျိုးအစားမတွေ့ပါ။',
     'optionNotFound' => 'ဤ deleteOptionId မရှိပါ။',
-    'optionRequired' => 'အနည်းဆုံး option ၁ ခုရှိရပါမယ်။',
+    'addOnNotFound' => 'ဤ deletedAddonId မရှိပါ။',
 ];
