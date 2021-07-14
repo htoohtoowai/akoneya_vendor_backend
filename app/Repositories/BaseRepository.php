@@ -151,4 +151,9 @@ abstract class BaseRepository
     {
         return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
     }
+
+    public function getAreaByOrderId($order, $vendorId)
+    {
+        return ServiceArea::where('zone_id', $order->zone_id)->where('township_id', $order->township_id)->where('vendor_id', $vendorId)->first();
+    }
 }

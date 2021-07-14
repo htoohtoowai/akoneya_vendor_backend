@@ -3,7 +3,7 @@
 namespace App\Repositories\PlumbingService;
 
 use App\Exceptions\NotFoundException;
-use App\Models\PlumbingService\PlumbingServiceOrderDetail;
+use App\Models\PlumbingService\PlumbingServiceOrderDetails;
 use App\Models\Order;
 use App\Models\OrderVendor;
 use App\Models\PointHistory;
@@ -16,7 +16,7 @@ use App\User;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, PlumbingServiceOrderDetail $plumbingServiceOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel,  CustomerNotificationService $customerNotificationService)
+    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, PlumbingServiceOrderDetails $plumbingServiceOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel,  CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;

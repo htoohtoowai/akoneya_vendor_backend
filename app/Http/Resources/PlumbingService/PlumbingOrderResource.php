@@ -5,9 +5,9 @@ namespace App\Http\Resources\PlumbingService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\TownshipListResource;
 use App\Http\Resources\UserResource;
-use App\Http\Resources\PlumbingService\OrderDetailsResource;
+use App\Http\Resources\PlumbingService\PlumbingOrderDetailsResource;
 
-class OrderResource extends JsonResource
+class PlumbingOrderResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -27,7 +27,7 @@ class OrderResource extends JsonResource
             'totalPrice' => $this->getTotalPrice(),
             'zone' => trans('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
-            'details' => OrderDetailsResource::collection($this->electricalServiceOrderDetails)
+            'details' => PlumbingOrderDetailsResource::collection($this->plumbingServiceOrderDetails)
         ];
     }
 }

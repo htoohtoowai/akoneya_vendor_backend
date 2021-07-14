@@ -2,10 +2,10 @@
 
 namespace App\Http\Resources\PlumbingService;
 
-use Illuminate\Http\Resources\Json\ResourceCollection;
 use App\Http\Resources\BaseResourceCollection;
+use Illuminate\Http\Resources\Json\ResourceCollection;
 
-class OrderListResourceCollection extends ResourceCollection
+class PlumbingOrderListResourceCollection extends ResourceCollection
 {
     /**
      * Transform the resource collection into an array.
