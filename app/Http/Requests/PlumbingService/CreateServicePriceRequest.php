@@ -24,6 +24,7 @@ class CreateServicePriceRequest extends BaseRequest
     public function rules()
     {
         return [
+            'subServiceCatId' => 'required',
             'serviceTypeId' => 'required',
             'price' => 'required|numeric|min:0',
         ];

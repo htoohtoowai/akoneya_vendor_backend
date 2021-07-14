@@ -155,6 +155,8 @@ Route::group(['middleware' => 'localization'], function () {
             Route::get('/category', 'WaterPlumbingController@getSubServiceCategory');
             Route::post('/service-price', 'WaterPlumbingController@createServicePrice');
             Route::get('/service-price', 'WaterPlumbingController@getServicePrice');
+            Route::put('service-price/{id}', 'WaterPlumbingController@updateServicePrice');
+            Route::delete('service-price/{id}', 'WaterPlumbingController@deleteServicePrice');
 
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'PlumbingServiceOrderController@getOrderList');

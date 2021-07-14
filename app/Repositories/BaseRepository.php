@@ -156,4 +156,25 @@ abstract class BaseRepository
     {
         return ServiceArea::where('zone_id', $order->zone_id)->where('township_id', $order->township_id)->where('vendor_id', $vendorId)->first();
     }
+
+    public function getServicePricePaginatedByCategoryId($request, $nextId, $categoryId)
+    {
+        $getAll = $this->model->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })
+            ->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
+            ->where('service_category_id', $categoryId)
+            ->orderBy('id', 'DESC')->limit(10 + 1)->get();
+        $totalCount = $getAll->count();
+        if ($totalCount > 10) {
+            $this->nextId = $getAll[10]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ["result"=>$getAll,"nextId"=>$this->nextId];
+    }
 }

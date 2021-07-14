@@ -4,10 +4,12 @@ namespace App\Http\Controllers\API\PlumbingService;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PlumbingService\CreateServicePriceRequest;
-use App\Http\Resources\waterPlumbingServices\SubServiceCategoryListResource;
+use App\Http\Resources\PlumbingService\SubServiceCategoryListResource;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\PlumbingService\WaterPlumbingService;
 use Illuminate\Http\Request;
+use App\Http\Resources\PlumbingService\ServicePriceListResourceCollection;
+use App\Http\Resources\PlumbingService\PriceUpdateResource;
 
 class WaterPlumbingController extends Controller
 {
@@ -31,6 +33,24 @@ class WaterPlumbingController extends Controller
 
     public function getServicePrice(Request $request)
     {
-        return $this->httpResponseUtility->successResponse(PlumbingServicePriceResource::collection($this->waterPlumbingService->getServicePrice($request)));
+        $data = $this->waterPlumbingService->getAllServicePrice($request, $request->nextId);
+        if (empty($data)) {
+            $servicePrice = new ServicePriceListResourceCollection($data, $this->nextId);
+        } else {
+            $servicePrice = new ServicePriceListResourceCollection($data['result'], $data['nextId']);
+        }
+        return $this->httpResponseUtility->successResponse($servicePrice);
+    }
+
+    public function updateServicePrice(CreateServicePriceRequest $request, $id)
+    {
+        $updated = $this->waterPlumbingService->updateServicePrice($request, $id);
+        return $this->httpResponseUtility->successResponse(new PriceUpdateResource($updated), null, trans('message.updateSuccessMsg'));
+    }
+
+    public function deleteServicePrice(Request $request, $id)
+    {
+        $this->waterPlumbingService->deleteServicePrice($request, $id);
+        return $this->httpResponseUtility->successResponse(null, null, trans('message.deleteSuccessMsg'));
     }
 }
