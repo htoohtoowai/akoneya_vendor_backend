@@ -22,6 +22,11 @@ class FoodMenu extends Model
         return $this->belongsTo(FoodShopCategory::class, 'food_shop_category_id', 'id');
     }
 
+    public function menuAddon()
+    {
+        return $this->hasMany(FoodMenuAddon::class, 'food_menu_id', 'id');
+    }
+
     public function scopeFilter($query, $filters)
     {
         $filters->apply($query);

@@ -32,7 +32,10 @@ class FoodMenuCreateRequest extends BaseRequest
             'mealType' => 'required',
             'options' => 'nullable|array',
             'options.*.name' => 'required',
-            'options.*.price' => 'required',
+            'options.*.price' => 'required|numeric|min:0',
+            'addons' => 'nullable|array',
+            'addons.*.name' => 'required',
+            'addons.*.price' => 'required|numeric|min:0',
         ];
     }
 }

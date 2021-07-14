@@ -119,7 +119,13 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/{id}', 'FoodShopPostController@update');
                 Route::delete('/{id}', 'FoodShopPostController@delete');
 
-                Route::get('/{id}/comments', 'FoodShopPostCommentController@getCommentList');
+                Route::group(['prefix' => '/{id}/comments'], function () {
+                    Route::post('/{commentId}/reply', 'FoodShopPostCommentController@createCommentReply');
+                    Route::put('/{commentId}', 'FoodShopPostCommentController@updateComment');
+                    Route::delete('/{commentId}', 'FoodShopPostCommentController@deleteComment');
+                    Route::get('/', 'FoodShopPostCommentController@getCommentList');
+                });
+
                 Route::get('/{id}/likes', 'FoodShopPostLikeController@getLikeList');
             });
             Route::group(['prefix' => 'orders'], function () {

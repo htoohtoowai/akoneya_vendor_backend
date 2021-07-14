@@ -2,8 +2,8 @@
 
 namespace App\Repositories\Food;
 
-use App\Repositories\BaseRepository;
 use App\Models\Foods\FoodShopPostComment;
+use App\Repositories\BaseRepository;
 
 class FoodShopPostCommentRepository extends BaseRepository
 {
@@ -12,7 +12,7 @@ class FoodShopPostCommentRepository extends BaseRepository
         $this->model = $model;
         $this->perPage = config('enums.perPage');
     }
-    
+
     public function getAllCommentByNextId($nextId, $postId)
     {
         $commentInfos = $this->model->where(function ($query) use ($nextId, $postId) {
@@ -20,7 +20,7 @@ class FoodShopPostCommentRepository extends BaseRepository
                 $query->where('id', '<=', $nextId);
             }
             $query->where('food_shop_post_id', $postId);
-        })->orderBy('id', 'DESC')->limit($this->perPage+ 1)->get();
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
 
         $totalCount = $commentInfos->count();
 
@@ -31,6 +31,28 @@ class FoodShopPostCommentRepository extends BaseRepository
             $this->nextId = null;
         }
 
-        return ["result" => $commentInfos,"nextId" =>$this->nextId];
+        return ['result' => $commentInfos, 'nextId' => $this->nextId];
+    }
+
+    public function createCommentReply($postId, $commentId, $customerId, $comment)
+    {
+        $this->model->create([
+            'customer_id' => $customerId,
+            'food_shop_post_id' => $postId,
+            'replied_post_comment_id' => $commentId,
+            'comment' => $comment,
+        ]);
+    }
+
+    public function updateComment($comment, $requestComment)
+    {
+        $comment->update([
+            'comment' => $requestComment,
+        ]);
+    }
+
+    public function getByCustomerIdAndCommentId($commentId, $customerId)
+    {
+        return $this->model->where('id', $commentId)->where('customer_id', $customerId)->first();
     }
 }

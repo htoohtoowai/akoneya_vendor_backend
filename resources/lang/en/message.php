@@ -74,5 +74,9 @@ return [
     'foodShopNotFound' => 'Food Shop not found.',
     'foodShopCategoryNotFound' => 'Food Category not found.',
     'optionNotFound' => 'This deletedOptionId does not exist.',
+<<<<<<< HEAD
     'optionRequired' => 'You must at least 1 option.'
+=======
+    'addOnNotFound' => 'This deletedAddonId does not exist.',
+>>>>>>> 4eedf974d77462e9fd554320def089e4491c7269
 ];
