@@ -5,7 +5,7 @@ namespace App\Http\Resources\ElectricalService;
 use App\Http\Resources\Voucher\VoucherMasterResouce;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class AcceptedOrderResource extends JsonResource
+class ElectricalAcceptedOrderResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -32,7 +32,7 @@ class AcceptedOrderResource extends JsonResource
                     'id' => $this->township_id,
                     'name' => changeLanguage($request, $this->township->township_name, $this->township->township_name_mm, $this->township->township_name_zh),
             ],
-            'details' => AcceptedOrderDetailsResource::collection($this->electricalServiceOrderDetails),
+            'details' => ElectricalAcceptedOrderDetailsResource::collection($this->electricalServiceOrderDetails),
             'point' => $this->point,
             'pricePerPoint' => config('point.airconservice.price_per_point'),
             'desireDate' => $this->desire_date,
