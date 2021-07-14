@@ -3,8 +3,7 @@
 namespace App\Http\Controllers\API\PlumbingService;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\PlumbingService\CreateServiceTypeRequest;
-use App\Http\Resources\VendorServices\PlumbingServiceTypeResource;
+use App\Http\Requests\PlumbingService\CreateServicePriceRequest;
 use App\Http\Resources\VendorServices\SubServiceCategoryListResource;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\PlumbingService\OrderService;
@@ -25,15 +24,15 @@ class PlumbingServiceController extends Controller
         return $this->httpResponseUtility->successResponse(SubServiceCategoryListResource::collection($this->vendorService->getSubCategoryListByCategoryId(config('enums.serviceCategory.plumbing'))));
     }
 
-    public function createServiceTypeWithServicePrice(CreateServiceTypeRequest $request)
+    public function createServicePrice(CreateServicePriceRequest $request)
     {
-        $this->vendorService->createPlumbingServiceTypeWithServicePrice($request);
+        $this->vendorService->createPlumbingServicePrice($request);
 
         return $this->httpResponseUtility->createResponse();
     }
 
-    public function getServiceTypeWithServicePrice(Request $request)
+    public function getServicePrice(Request $request)
     {
-        return $this->httpResponseUtility->successResponse(PlumbingServiceTypeResource::collection($this->vendorService->getPlumbingServiceTypeWithServicePrice($request)));
+        return $this->httpResponseUtility->successResponse(PlumbingServicePriceResource::collection($this->vendorService->getServicePrice($request)));
     }
 }
