@@ -65,5 +65,5 @@ return [
     'foodShopNotFound' => '没有找到食品店。',
     'foodShopCategoryNotFound' => '未找到食品类别。',
     'optionNotFound' => '此deletedOptionId 不存在。',
-    'optionRequired' => '您必须至少有 1 个选项。',
+    'addOnNotFound' => '此deletedAddonId 不存在。',
 ];
