@@ -76,19 +76,4 @@ class VendorService
 
         return $this->vendorRepo->deleteHKCompanyServiceType($id, $request);
     }
-
-    public function createPlumbingServicePrice($request)
-    {
-        $avaService = $this->vendorRepo->checkAvailableServiceWithAuthId(config('enums.serviceCategory.plumbing'), $request->auth_user_id);
-
-        if (!$avaService) {
-            throw new BadRequestException(trans('message.vendorServicePermission'));
-        }
-        $this->priceRepo->createPlumbingServicePrice($request);
-    }
-
-    public function getServicePrice($request)
-    {
-        // code...
-    }
 }
