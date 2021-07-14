@@ -44,8 +44,8 @@ class WaterPlumbingController extends Controller
 
     public function updateServicePrice(CreateServicePriceRequest $request, $id)
     {
-        $updated = $this->waterPlumbingService->updateServicePrice($request, $id);
-        return $this->httpResponseUtility->successResponse(new PriceUpdateResource($updated), null, trans('message.updateSuccessMsg'));
+        $servicePrice = $this->waterPlumbingService->updateServicePrice($request, $id);
+        return $this->httpResponseUtility->successResponse(new PriceUpdateResource($servicePrice), null, trans('message.updateSuccessMsg'));
     }
 
     public function deleteServicePrice(Request $request, $id)
