@@ -10,18 +10,20 @@ use App\Services\PlumbingService\WaterPlumbingService;
 use Illuminate\Http\Request;
 use App\Http\Resources\PlumbingService\ServicePriceListResourceCollection;
 use App\Http\Resources\PlumbingService\PriceUpdateResource;
+use App\Services\VendorServices\VendorService;
 
 class WaterPlumbingController extends Controller
 {
-    public function __construct(HttpResponseUtility $httpResponseUtility, WaterPlumbingService $waterPlumbingService)
+    public function __construct(HttpResponseUtility $httpResponseUtility, WaterPlumbingService $waterPlumbingService, VendorService $vendorService)
     {
         $this->httpResponseUtility = $httpResponseUtility;
         $this->waterPlumbingService = $waterPlumbingService;
+        $this->vendorService = $vendorService;
     }
 
     public function getSubServiceCategory()
     {
-        return $this->httpResponseUtility->successResponse(SubServiceCategoryListResource::collection($this->waterPlumbingService->getSubCategoryListByCategoryId(config('enums.serviceCategory.plumbing'))));
+        return $this->httpResponseUtility->successResponse(SubServiceCategoryListResource::collection($this->vendorService->getSubCategoryListByCategoryId(config('enums.serviceCategory.plumbing'))));
     }
 
     public function createServicePrice(CreateServicePriceRequest $request)
