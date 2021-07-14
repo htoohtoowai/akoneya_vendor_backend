@@ -43,4 +43,10 @@ class PlumbingServiceOrderController extends Controller
         $this->orderService->plumbingServiceOrderDone($this->plumbingCatId, $request);
         return $this->httpResponseUtility->createResponse();
     }
+
+    public function cancelOrder($orderId, Request $request)
+    {
+        $this->orderService->cancelOrder($orderId, $request);
+        return $this->httpResponseUtility->successResponse();
+    }
 }

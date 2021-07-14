@@ -191,4 +191,9 @@ class OrderService
 
         $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
     }
+
+    public function cancelOrder($orderId, $request)
+    {
+        return $this->orderRepo->cancelOrder( $orderId, $request);
+    }
 }

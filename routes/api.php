@@ -161,6 +161,7 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::get('/{id}', 'PlumbingServiceOrderController@getOrderDetails');
                 Route::post('/confirm', 'PlumbingServiceOrderController@orderConfirm');
                 Route::post('/done', 'PlumbingServiceOrderController@orderDone');
+                Route::get('/{id}/cancelOrder', 'PlumbingServiceOrderController@cancelOrder');
             });
         });
     });
