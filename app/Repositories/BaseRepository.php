@@ -21,6 +21,7 @@ abstract class BaseRepository
         $this->enableDeletedStatus = config('enums.enableDeletedStatus');
         $this->nextId = 0;
         $this->perPage = config('enums.perPage');
+        $this->pendingStatus = config('enums.orderStatus.pending');
     }
 
     public function create(array $data)
@@ -144,5 +145,15 @@ abstract class BaseRepository
     public function getBypostIdAndAuthId($postId, $authId)
     {
         return $this->model->where('id', $postId)->where('vendor_id', $authId)->first();
+    }
+
+    public function getPendingOrderById($id)
+    {
+        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
+    }
+
+    public function getAreaByOrderId($order, $vendorId)
+    {
+        return ServiceArea::where('zone_id', $order->zone_id)->where('township_id', $order->township_id)->where('vendor_id', $vendorId)->first();
     }
 }

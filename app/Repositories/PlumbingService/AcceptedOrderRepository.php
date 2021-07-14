@@ -5,7 +5,7 @@ use App\Repositories\BaseRepository;
 use App\Exceptions\NotFoundException;
 use App\Models\Order;
 use App\User;
-use App\Models\PlumbingService\PlumbingServiceOrderDetail;
+use App\Models\PlumbingService\PlumbingServiceOrderDetails;
 
 class AcceptedOrderRepository extends BaseRepository
 {
@@ -91,7 +91,7 @@ class AcceptedOrderRepository extends BaseRepository
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-        $serviceDetails = PlumbingServiceOrderDetail::where('order_id', $order->id)->get();
+        $serviceDetails = PlumbingServiceOrderDetails::where('order_id', $order->id)->get();
 
         return ["order"=>$order,"serviceDetail"=>$serviceDetails];
     }
