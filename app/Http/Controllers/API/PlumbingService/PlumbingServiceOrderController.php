@@ -15,7 +15,8 @@ class PlumbingServiceOrderController extends Controller
     public function __construct(HttpResponseUtility $httpResponseUtility, OrderService $orderService)
     {
         $this->httpResponseUtility = $httpResponseUtility;
-        $this->orderService = $orderService;
+        $this->orderService     = $orderService;
+        $this->plumbingCatId    = config('enums.serviceCategory.plumbing');
     }
 
     public function getOrderList(Request $request, DateFilter $filter) 
@@ -33,6 +34,13 @@ class PlumbingServiceOrderController extends Controller
     public function orderConfirm(Request $request)
     {
         $this->orderService->confirmOrder($request);
+        return $this->httpResponseUtility->createResponse();
+    }
+    
+    
+    public function orderDone(Request $request)
+    {
+        $this->orderService->plumbingServiceOrderDone($this->plumbingCatId, $request);
         return $this->httpResponseUtility->createResponse();
     }
 }

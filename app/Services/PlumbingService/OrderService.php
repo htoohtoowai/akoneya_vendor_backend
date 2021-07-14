@@ -6,14 +6,22 @@ use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Repositories\PlumbingService\OrderRepository;
 use App\Repositories\VendorServices\VendorRepository;
+use App\Repositories\VendorServices\VendorUserRepository;
+use App\Repositories\PointSettingRepository;
+use App\Repositories\TransactionRepository;
+use App\Repositories\Voucher\VoucherRepository;
 use Illuminate\Http\Request;
 
 class OrderService
 {
-    public function __construct(OrderRepository $orderRepo,VendorRepository $vendorRepo)
+    public function __construct(OrderRepository $orderRepo,VendorRepository $vendorRepo, VendorUserRepository $vendorUserRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, VoucherRepository $voucherRepo)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
+        $this->vendorUserRepo = $vendorUserRepo;
+        $this->transactionRepo = $transactionRepo;
+        $this->pointSettingRepo = $pointSettingRepo;
+        $this->voucherRepo = $voucherRepo;
         $this->plumbingServiceCatId = config('enums.serviceCategory.plumbing');
     }
 
@@ -113,5 +121,74 @@ class OrderService
                 throw new NotFoundException(config('message.estDurationRequired'));
             }
         }
+    }
+
+    public function plumbingServiceOrderDone($serviceCategoryId, $request)
+    {
+        $vendorUser = $this->vendorUserRepo->getById($request->auth_user_id);
+
+        if (!$vendorUser) {
+            throw new BadRequestException(trans('message.notFoundMsg'));
+        }
+
+        $order = $this->orderRepo->getInprogressOrderData($serviceCategoryId, $request->orderId, $vendorUser->vendor_id);
+
+        if (!$order) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $serviceCategoryId, $vendorUser->vendor_id);
+
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        $pointSetting = $this->pointSettingRepo->getPointSetting($serviceCategoryId);
+
+        if ($pointSetting) {
+            if ($pointSetting->calculate_customer_point == config('enums.enableCalculatePoint')) {
+                $this->orderRepo->updateRewardPointToOrder($order, $pointSetting->customer_point);
+                $this->customerRepo->updatePointToCustomer($order->customer_id, $pointSetting->customer_point);
+            }
+            if ($pointSetting->calculate_vendor_point == config('enums.enableCalculatePoint')) {
+                $this->vendorUserRepo->updatePointToVendor($order->vendor_id, $pointSetting->vendor_point);
+            }
+        }
+
+        $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
+
+        $this->voucherRepo->storeVoucher($request, $order);
+    }
+    
+    public function doneOrder($serviceCatId, $request)
+    {
+        $vendorUser = $this->vendorUserRepo->getById($request->auth_user_id);
+
+        if (!$vendorUser) {
+            throw new BadRequestException(trans('message.notFoundMsg'));
+        }
+        $order = $this->orderRepo->getInprogressOrderData($serviceCatId, $request->orderId, $vendorUser->vendor_id);
+
+        if (!$order) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $serviceCatId, $vendorUser->vendor_id);
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $pointSetting = $this->pointSettingRepo->getPointSetting($serviceCatId);
+
+        if ($pointSetting) {
+            if ($pointSetting->calculate_customer_point == config('enums.enableCalculatePoint')) {
+                $this->orderRepo->updateRewardPointToOrder($order, $pointSetting->customer_point);
+                $this->customerRepo->updatePointToCustomer($order->customer_id, $pointSetting->customer_point);
+            }
+            if ($pointSetting->calculate_vendor_point == config('enums.enableCalculatePoint')) {
+                $this->vendorUserRepo->updatePointToVendor($order->vendor_id, $pointSetting->vendor_point);
+            }
+        }
+
+        $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
     }
 }

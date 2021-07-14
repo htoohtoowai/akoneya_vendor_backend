@@ -77,27 +77,18 @@ class VendorService
         return $this->vendorRepo->deleteHKCompanyServiceType($id, $request);
     }
 
-    public function createPlumbingServiceTypeWithServicePrice($request)
+    public function createPlumbingServicePrice($request)
     {
         $avaService = $this->vendorRepo->checkAvailableServiceWithAuthId(config('enums.serviceCategory.plumbing'), $request->auth_user_id);
 
         if (!$avaService) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        $this->vendorRepo->getSubServiceCategoryId($request->subServiceCategoryId, config('enums.serviceCategory.plumbing'));
-        $serviceType = $this->serviceTypeRepo->createPlumbingServiceType($request);
-        $this->priceRepo->createPlumbingServicePrice($request->price, $serviceType->id, $avaService->vendor_id);
+        $this->priceRepo->createPlumbingServicePrice($request);
     }
 
-    public function getPlumbingServiceTypeWithServicePrice($request)
+    public function getServicePrice($request)
     {
-        $avaService = $this->vendorRepo->checkAvailableServiceWithAuthId(config('enums.serviceCategory.plumbing'), $request->auth_user_id);
-
-        if (!$avaService) {
-            throw new BadRequestException(trans('message.vendorServicePermission'));
-        }
-        $serviceTypeIds = $this->priceRepo->getPriceByServiceIdAndAuthId($request->auth_user_id, config('enums.serviceCategory.plumbing'))->pluck('service_type_id');
-
-        return $this->serviceTypeRepo->getServiceTypeByIds($serviceTypeIds);
+        // code...
     }
 }
