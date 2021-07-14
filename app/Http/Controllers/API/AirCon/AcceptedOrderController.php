@@ -29,7 +29,7 @@ class AcceptedOrderController extends Controller
 
     public function getOrderListsByServiceCategoryId(Request $request, $serviceCategoryId)
     {
-        $acceptedOrders =  $this->acceptedOrderService->getAcceptedOrderLists($this->acceptedOrderFilter, $request, $serviceCategoryId);
+        return $this->acceptedOrderService->getAcceptedOrderLists($this->acceptedOrderFilter, $request, $serviceCategoryId);
 
         return $this->httpResponseUtility->successResponse(new AccptedOrderListResourceCollection($acceptedOrders['result'], $acceptedOrders['nextId']));
     }

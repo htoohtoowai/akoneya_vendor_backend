@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\ElectricalService\AcceptedOrderService;
 use App\Filters\ElectricalService\AcceptedOrderFilter;
-use App\Http\Resources\ElectricalService\AcceptedOrderResource;
-use App\Http\Resources\ElectricalService\AcceptedOrderListResourceCollection;
+use App\Http\Resources\ElectricalService\ElectricalAcceptedOrderResource;
+use App\Http\Resources\ElectricalService\ElectricalAcceptedOrderListResourceCollection;
 
 class AcceptedOrderController extends Controller
 {
@@ -28,13 +28,12 @@ class AcceptedOrderController extends Controller
     public function getAcceptedOrdersList(Request $request)
     {
         $acceptedOrders =  $this->acceptedOrderService->getAcceptedOrderList($this->acceptedOrderFilter, $request, $this->electricalServiceCategoryId);
-        return $this->httpResponseUtility->successResponse(new AcceptedOrderListResourceCollection($acceptedOrders['result'], $acceptedOrders['nextId']));
+        return $this->httpResponseUtility->successResponse(new ElectricalAcceptedOrderListResourceCollection($acceptedOrders['result'], $acceptedOrders['nextId']));
     }
-
 
     public function getAcceptedOrderDetails(Request $request)
     {
         $data = $this->acceptedOrderService->getOrderDetails($request, $this->electricalServiceCategoryId);
-        return $this->httpResponseUtility->successResponse(new AcceptedOrderResource($data['order']));
+        return $this->httpResponseUtility->successResponse(new ElectricalAcceptedOrderResource($data['order']));
     }
 }

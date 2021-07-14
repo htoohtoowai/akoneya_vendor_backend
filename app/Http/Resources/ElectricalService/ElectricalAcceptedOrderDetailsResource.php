@@ -4,7 +4,7 @@ namespace App\Http\Resources\ElectricalService;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class AcceptedOrderDetailsResource extends JsonResource
+class ElectricalAcceptedOrderDetailsResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -15,7 +15,6 @@ class AcceptedOrderDetailsResource extends JsonResource
      */
     public function toArray($request)
     {
-        // dd($this);
         return [
             'id' => $this->id,
             'note' => $this->note,
