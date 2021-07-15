@@ -29,17 +29,17 @@ class OrderService
         $this->houseKeepingId = config('enums.houseKeepingId');
     }
 
-    public function getOrderList(DateFilter $filter, Request $request)
+    public function getOrderList($filter, $request)
     {
-        $userInfo = $this->orderRepo->getUserInfoByAuthId($request->auth_user_id);
+        $userInfo = $this->orderRepo->getUserInfo($request->auth_user_id);
 
-        $availableService = $this->orderRepo->checkAvailableServiceByAuthId($request->auth_user_id);
+        $availableService = $this->orderRepo->checkAvailableServiceWithAuthId($this->electricalServiceCatId, $request->auth_user_id);
 
         if (!$availableService) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        $areas = $this->orderRepo->getServiceAreaList($userInfo->vendor_id);
+        $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->electricalServiceCatId);
 
         if ($areas->isEmpty()) {
             return ['result' => [], 'nextId' => null];
@@ -51,7 +51,7 @@ class OrderService
         }
 
         $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
-        $isIndividual = $this->orderRepo->getVendorInformation($userInfo->vendor_id);
+        $isIndividual = $this->orderRepo->isIndividual($userInfo->vendor_id);
         $nextId = $request->nextId;
 
         $orders = $this->orderRepo->getOrderList($filter, (int) $nextId, $zones, $township, $orderVendorInfo, $isIndividual->is_individual);
@@ -69,8 +69,14 @@ class OrderService
 
     public function getOrderDetails($id, $authUserId)
     {
+        $availableService = $this->orderRepo->checkAvailableServiceWithAuthId($this->electricalServiceCatId, $authUserId);
+
+        if (!$availableService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
         $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
-        $isIndividual = $this->orderRepo->getVendorInformation($vendorId);
+        $isIndividual = $this->orderRepo->isIndividual($vendorId);
 
         $order = $this->orderRepo->getPendingOrderById($id, $isIndividual->is_individual);
 

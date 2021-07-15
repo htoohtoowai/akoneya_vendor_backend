@@ -21,22 +21,7 @@ class AcceptedOrderRepository extends BaseRepository
         $this->rejectedStatus = config('enums.orderStatus.rejected');
     }
 
-    public function getServiceCategoryData($serviceCategoryId)
-    {
-        return $this->getServiceCategoryById($serviceCategoryId);
-    }
-
-    public function getVendorInformation(int $vendorId = 0)
-    {
-        return $this->isIndividual($vendorId);
-    }
-
-    public function getUserData($userId)
-    {
-        return $this->getUserInfo($userId);
-    }
-
-    public function getAcceptedOrderList(AcceptedOrderFilter $filter, int $vendorId, int $serviceCategoryId, array $orderStatus,int $nextId = 0, $isIndividual = null)
+    public function getAcceptedOrderList($filter, $vendorId, $serviceCategoryId, $orderStatus, $nextId = 0, $isIndividual = null)
     {
         return  Order::select(
             'orders.id',
@@ -64,13 +49,13 @@ class AcceptedOrderRepository extends BaseRepository
             ->orderBy('orders.id', 'DESC')->limit(10 + 1)->get();
     }
 
-    public function getAcceptedOrderById(int $vendorId, array $orderStatus, Request $request, int $serviceCategoryId, $isIndividual = null)
+    public function getAcceptedOrderById($vendorId, $orderStatus, $orderId, $serviceCategoryId, $isIndividual = null)
     {
         return Order::where('vendor_id', $vendorId)
             ->where('service_category_id', $serviceCategoryId)
             ->where('is_individual', $isIndividual)
             ->whereIn('order_status', $orderStatus)
-            ->where('id', $request->orderId)
+            ->where('id', $orderId)
             ->first();
     }
 
