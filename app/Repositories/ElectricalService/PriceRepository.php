@@ -1,5 +1,6 @@
 <?php
 namespace App\Repositories\ElectricalService;
+
 use App\Repositories\BaseRepository;
 use App\Models\Service\ServicePrice;
 use App\Models\Service\ServiceType;
@@ -9,7 +10,7 @@ use App\User;
 
 class PriceRepository extends BaseRepository
 {
-    public function __construct(ServicePrice $model, User $vendorUsrModel , ServiceType $serviceTypeModel , SubServiceCategory $subServiceCategoryModel)
+    public function __construct(ServicePrice $model, User $vendorUsrModel, ServiceType $serviceTypeModel, SubServiceCategory $subServiceCategoryModel)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -28,27 +29,27 @@ class PriceRepository extends BaseRepository
         return $this->isIndividual($this->getUserInfo($userId)->vendor_id);
     }
 
-    public function checkAvailableServiceTypeWithServiceCategory($serviceCategoryId , $serviceTypeId)
+    public function checkAvailableServiceTypeWithServiceCategory($serviceCategoryId, $serviceTypeId)
     {
-        return $this->serviceTypeModel->where('sub_service_category_id',$serviceCategoryId)->where('id',$serviceTypeId)->first();
+        return $this->serviceTypeModel->where('sub_service_category_id', $serviceCategoryId)->where('id', $serviceTypeId)->first();
     }
 
-    public function checkServicePrice($serviceTypeId , $userId)
+    public function checkServicePrice($serviceTypeId, $userId)
     {
-        return $this->model->where('service_category_id',$this->electricalServiceCategoryId)->where('service_type_id',$serviceTypeId)->where('vendor_id',$this->getUserInfo($userId)->vendor_id)->first();
+        return $this->model->where('service_category_id', $this->electricalServiceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $this->getUserInfo($userId)->vendor_id)->first();
     }
 
-    public function checkServicePriceWithId($serviceTypeId , $userId , $priceId)
+    public function checkServicePriceWithId($serviceTypeId, $userId, $priceId)
     {
-        return $this->model->where('id',$priceId)->where('service_category_id',$this->electricalServiceCategoryId)->where('service_type_id',$serviceTypeId)->where('vendor_id',$this->getUserInfo($userId)->vendor_id)->first();
+        return $this->model->where('id', $priceId)->where('service_category_id', $this->electricalServiceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $this->getUserInfo($userId)->vendor_id)->first();
     }
 
-    public function checkAvailablePrice($request,$priceId)
+    public function checkAvailablePrice($request, $priceId)
     {
-        return $this->model->where('id',$priceId)->where('vendor_id',$this->getUserInfo($request->auth_user_id)->vendor_id)->first();
+        return $this->model->where('id', $priceId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->first();
     }
 
-    public function createPrice($request,$serviceTypeId,$vendor_id)
+    public function createPrice($request, $serviceTypeId, $vendor_id)
     {
         $price = $this->model->create([
             'service_category_id' => $this->electricalServiceCategoryId,
@@ -60,7 +61,7 @@ class PriceRepository extends BaseRepository
         return $price;
     }
 
-    public function updatePrice($priceId,$request, $serviceTypeId)
+    public function updatePrice($priceId, $request, $serviceTypeId)
     {
         $price = $this->model->find($priceId);
         // dd($price->toArray());
@@ -74,19 +75,18 @@ class PriceRepository extends BaseRepository
         return $price;
     }
 
-    public function deletePrice($request,$priceId)
+    public function deletePrice($priceId)
     {
-        $servicePrice = $this->model->where('id',$priceId)->where('service_category_id',$this->electricalServiceCategoryId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->first();
-        $servicePrice->delete();
+        return $this->model->where('id', $priceId)->delete();
     }
 
     public function getPaginatedByCategoryId($request, $nextId)
     {
         $prices = $this->model->where(function ($query) use ($nextId) {
-                    if ($nextId != 0) {
-                        $query->where('id', '<=', $nextId);
-                    }
-                })
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })
             ->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
             ->where('service_category_id', $this->electricalServiceCategoryId)
             ->orderBy('id', 'DESC')->limit(10 + 1)->get();
@@ -96,12 +96,11 @@ class PriceRepository extends BaseRepository
         if ($totalCount > 10) {
             $this->nextId = $prices[10]->id;
             unset($prices[$totalCount - 1]);
-        }
-        else{
+        } else {
             $this->nextId = null;
         }
 
-        foreach($prices as $price){
+        foreach ($prices as $price) {
             $price->subservicecategory = $this->getSubserviceCategoryByPrice($price->service_type_id);
         }
 
@@ -112,5 +111,10 @@ class PriceRepository extends BaseRepository
     {
         $subserviceCatId = $this->serviceTypeModel->find($serviceTypeId)->sub_service_category_id;
         return $this->subServiceCategoryModel->find($subserviceCatId);
+    }
+
+    public function isAuthCategoryWithServicePrice($request, $priceId)
+    {
+        return $this->model->where('id', $priceId)->where('service_category_id', $this->electricalServiceCategoryId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->first();
     }
 }
