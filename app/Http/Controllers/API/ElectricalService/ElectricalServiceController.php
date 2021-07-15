@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace App\Http\Controllers\API\ElectricalService;
 
@@ -6,8 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\ElectricalService\ElectricalService;
-use App\Http\Resources\ElectricalService\SubServiceCategoryListResource;
-use App\Http\Resources\VendorServices\ServiceTypeResource;
+use App\Http\Resources\ElectricalService\SubServiceCategoryResource;
 
 class ElectricalServiceController extends Controller
 {
@@ -23,12 +22,6 @@ class ElectricalServiceController extends Controller
     public function getSubserviceCategory(Request $request)
     {
         $data = $this->electricalService->getSubserviceCategory($request->auth_user_id, $this->electricalServiceCategoryId);
-        return $this->httpResponseUtility->successResponse(SubServiceCategoryListResource::collection($data));
-    }
-
-    public function getServiceType(Request $request, $id)
-    {
-        $data = $this->electricalService->getServiceType($request->auth_user_id, $id, $this->electricalServiceCategoryId);
-        return $this->httpResponseUtility->successResponse(ServiceTypeResource::collection($data));
+        return $this->httpResponseUtility->successResponse(SubServiceCategoryResource::collection($data));
     }
 }
