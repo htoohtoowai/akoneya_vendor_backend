@@ -147,7 +147,7 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::delete('/{id}', 'ServiceAreaController@deleteArea');
             });
 
-            Route::get('/sub-service-categories', 'ElectricalServiceController@getSubserviceCategory');
+            Route::get('/service-types', 'ElectricalServiceController@getServiceTypes');
             
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'ElectricalServiceOrderController@getOrderList');
