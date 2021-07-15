@@ -95,8 +95,11 @@ class OrderService
 
     public function confirmOrder($request)
     {
+        if($request->serviceCategoryId != $this->electricalServiceCatId){
+            throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+        }
         $this->checkValidation($request);
-        $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
+        $serviceCategory = $this->vendorRepo->getServiceCategoryID($this->electricalServiceCatId);
 
         return $this->orderRepo->orderConfirm($request, $serviceCategory->id);
     }
