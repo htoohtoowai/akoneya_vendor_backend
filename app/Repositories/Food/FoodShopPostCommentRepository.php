@@ -15,7 +15,7 @@ class FoodShopPostCommentRepository extends BaseRepository
 
     public function getAllCommentByNextId($nextId, $postId)
     {
-        $commentInfos = $this->model->where(function ($query) use ($nextId, $postId) {
+        $commentInfos = $this->model->where('replied_post_comment_id', null)->where(function ($query) use ($nextId, $postId) {
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
@@ -31,7 +31,17 @@ class FoodShopPostCommentRepository extends BaseRepository
             $this->nextId = null;
         }
 
-        return ['result' => $commentInfos, 'nextId' => $this->nextId];
+        foreach ($commentInfos as $commentInfo) {
+            $reply = $this->model->where('food_shop_post_id', $postId)->where('replied_post_comment_id', $commentInfo->id)->orderby('id', 'Desc')
+            ->get();
+            $replyCount = $reply->count();
+
+            $commentInfos->replyCount = $replyCount;
+            $commentInfos->reply = $reply->take(1);
+        }
+        dd($commentInfos);
+
+        // return ['result' => $commentInfos, 'nextId' => $this->nextId];
     }
 
     public function createCommentReply($postId, $commentId, $customerId, $comment)
