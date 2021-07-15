@@ -27,4 +27,9 @@ class FoodOrderDetail extends Model
     {
         return $this->belongsTo(Order::class, 'order_id', 'id');
     }
+
+    public function getAddOnsByIds($addOns)
+    {
+        return FoodMenuAddon::select("name","price")->whereIn('id',$addOns)->get();
+    }
 }
