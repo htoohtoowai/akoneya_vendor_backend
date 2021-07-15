@@ -27,13 +27,17 @@ class FoodMenuUpdateRequest extends BaseRequest
             'name' => 'required',
             'price' => 'required|numeric|min:0',
             'description' => 'required',
-            'image' => 'required',
+            'image' => 'nullable',
             'foodCategoryId' => 'required',
             'mealType' => 'required',
             'options' => 'nullable|array',
             'options.*.name' => 'required',
             'options.*.price' => 'required',
+            'addons' => 'nullable|array',
+            'addons.*.name' => 'required',
+            'addons.*.price' => 'required|numeric|min:0',
             'deleteOptionIds' => 'nullable',
+            'deleteAddonIds' => 'nullable',
     ];
     }
 }

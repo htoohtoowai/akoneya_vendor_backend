@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API\Food;
 
+use App\Filters\Food\FoodShopOrderFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Food\FoodOrderListResourceCollection;
 use App\Http\Resources\Food\FoodOrderResource;
@@ -20,9 +21,10 @@ class FoodOrderController extends Controller
         $this->httpResponseUtility = $httpResponseUtility;
     }
 
-    public function getAllFoodOrder(Request $request)
+    public function getAllFoodOrder(FoodShopOrderFilter $filter, Request $request)
     {
-        $data = $this->foodOrderService->getAllFoodOrder($request, $request->nextId);
+        $data = $this->foodOrderService->getAllFoodOrder($filter, $request, $request->nextId);
+
         if (empty($data)) {
             $foodOrder = new FoodOrderListResourceCollection($data, $this->nextId);
         } else {
@@ -35,5 +37,19 @@ class FoodOrderController extends Controller
     public function getOrderDeatil(Request $request, $id)
     {
         return $this->httpResponseUtility->successResponse(new FoodOrderResource($this->foodOrderService->getOrderDeatil($id, $request->auth_user_id)));
+    }
+
+    public function confirmOrder(Request $request, $id)
+    {
+        $this->foodOrderService->confirmOrder($id, $request->auth_user_id);
+
+        return $this->httpResponseUtility->successResponse();
+    }
+
+    public function doneOrder(Request $request, $id)
+    {
+        $this->foodOrderService->doneOrder($id, $request->auth_user_id);
+
+        return $this->httpResponseUtility->successResponse();
     }
 }

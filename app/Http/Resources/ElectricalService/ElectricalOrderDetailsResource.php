@@ -4,7 +4,7 @@ namespace App\Http\Resources\ElectricalService;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class OrderDetailsResource extends JsonResource
+class ElectricalOrderDetailsResource extends JsonResource
 {
     /**
      * Transform the resource into an array.

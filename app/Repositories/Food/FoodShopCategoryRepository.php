@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Repositories\Food;
 
-use App\Repositories\BaseRepository;
 use App\Models\Foods\FoodShopCategory;
+use App\Repositories\BaseRepository;
 
 class FoodShopCategoryRepository extends BaseRepository
 {
@@ -21,11 +22,17 @@ class FoodShopCategoryRepository extends BaseRepository
         if ($categoryId) {
             return $this->model->where('id', '<>', $categoryId)->where('vendor_id', $vendorId)->where('name', $name)->first();
         }
+
         return $this->model->where('vendor_id', $vendorId)->where('name', $name)->first();
     }
 
     public function getByFoodCategoryIdAndvendorId($categoryId, $vendorId)
     {
         return $this->model->where('id', $categoryId)->where('vendor_id', $vendorId)->first();
+    }
+
+    public function getCategoryByAuthId($authId)
+    {
+        return $this->model->where('vendor_id', $authId)->first();
     }
 }

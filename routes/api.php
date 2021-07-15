@@ -12,14 +12,13 @@ use Illuminate\Support\Facades\Route;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-Route::get('checkServiceStatus',function(){
-    return  response()->json([
-        'result' => "",
+Route::get('checkServiceStatus', function () {
+    return response()->json([
+        'result' => '',
         'statusCode' => 200,
-        'message' => "success"
-    ],200);
-}); 
-
+        'message' => 'success',
+    ], 200);
+});
 
 Route::group(['prefix' => 'v1.0'], function () {
     Route::get('checkServiceStatus', function () {
@@ -100,7 +99,7 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::group(['prefix' => 'food-shops', 'namespace' => 'API\Food'], function () {
             Route::put('{id}/update-available-time', 'FoodShopController@updateAvailabeTime');
-
+            Route::get('check-setup', 'FoodShopServiceController@checkSetup');
             Route::group(['prefix' => 'food-menu'], function () {
                 Route::get('/', 'FoodMenuController@getAllFoodMenu');
                 Route::post('/', 'FoodMenuController@create');
@@ -120,12 +119,20 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/{id}', 'FoodShopPostController@update');
                 Route::delete('/{id}', 'FoodShopPostController@delete');
 
-                Route::get('/{id}/comments', 'FoodShopPostCommentController@getCommentList');
+                Route::group(['prefix' => '/{id}/comments'], function () {
+                    Route::post('/{commentId}/reply', 'FoodShopPostCommentController@createCommentReply');
+                    Route::put('/{commentId}', 'FoodShopPostCommentController@updateComment');
+                    Route::delete('/{commentId}', 'FoodShopPostCommentController@deleteComment');
+                    Route::get('/', 'FoodShopPostCommentController@getCommentList');
+                });
+
                 Route::get('/{id}/likes', 'FoodShopPostLikeController@getLikeList');
             });
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'FoodOrderController@getAllFoodOrder');
                 Route::get('/{id}', 'FoodOrderController@getOrderDeatil');
+                Route::post('/{id}/confirm', 'FoodOrderController@confirmOrder');
+                Route::post('/{id}/done', 'FoodOrderController@doneOrder');
             });
         });
 

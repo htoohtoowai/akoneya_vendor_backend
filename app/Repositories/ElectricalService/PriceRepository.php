@@ -50,12 +50,14 @@ class PriceRepository extends BaseRepository
 
     public function createPrice($request,$serviceTypeId,$vendor_id)
     {
-        return $this->model->create([
+        $price = $this->model->create([
             'service_category_id' => $this->electricalServiceCategoryId,
             'service_type_id' =>  $serviceTypeId,
             'vendor_id' => $this->getUserInfo($vendor_id)->vendor_id,
             'price' => $request->price,
         ]);
+        $price->subservicecategory = $this->getSubserviceCategoryByPrice($price->service_type_id);
+        return $price;
     }
 
     public function updatePrice($priceId,$request, $serviceTypeId)
@@ -67,9 +69,9 @@ class PriceRepository extends BaseRepository
             'service_category_id' => $this->electricalServiceCategoryId,
             'price' => $request->price,
         ]);
-
+        
+        $price->subservicecategory = $this->getSubserviceCategoryByPrice($price->service_type_id);
         return $price;
-
     }
 
     public function deletePrice($request,$priceId)
@@ -80,7 +82,7 @@ class PriceRepository extends BaseRepository
 
     public function getPaginatedByCategoryId($request, $nextId)
     {
-        $getAll = $this->model->where(function ($query) use ($nextId) {
+        $prices = $this->model->where(function ($query) use ($nextId) {
                     if ($nextId != 0) {
                         $query->where('id', '<=', $nextId);
                     }
@@ -89,16 +91,26 @@ class PriceRepository extends BaseRepository
             ->where('service_category_id', $this->electricalServiceCategoryId)
             ->orderBy('id', 'DESC')->limit(10 + 1)->get();
 
-        $totalCount = $getAll->count();
+        $totalCount = $prices->count();
 
         if ($totalCount > 10) {
-            $this->nextId = $getAll[10]->id;
-            unset($getAll[$totalCount - 1]);
+            $this->nextId = $prices[10]->id;
+            unset($prices[$totalCount - 1]);
         }
         else{
             $this->nextId = null;
         }
 
-        return ["result"=>$getAll,"nextId"=>$this->nextId];
+        foreach($prices as $price){
+            $price->subservicecategory = $this->getSubserviceCategoryByPrice($price->service_type_id);
+        }
+
+        return ["result"=>$prices,"nextId"=>$this->nextId];
+    }
+
+    public function getSubserviceCategoryByPrice($serviceTypeId)
+    {
+        $subserviceCatId = $this->serviceTypeModel->find($serviceTypeId)->sub_service_category_id;
+        return $this->subServiceCategoryModel->find($subserviceCatId);
     }
 }

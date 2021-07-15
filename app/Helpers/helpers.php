@@ -1,9 +1,10 @@
 <?php
+
+use Illuminate\Http\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Http\File;
 
-/**
+/*
  * Upload File(base64)To Akoneya Media
  */
 
@@ -11,17 +12,18 @@ if (!function_exists('base64ImageUploadToAkoneyaMedia')) {
     function base64ImageUploadToAkoneyaMedia($base64String, $directoryName)
     {
         $file = base64_decode($base64String);
-        $fileExtension = ".png";
+        $fileExtension = '.png';
         $fileName = time().Str::random(6).$fileExtension;
-        $mediaPath = $directoryName."/".$fileName;
+        $mediaPath = $directoryName.'/'.$fileName;
         if (Storage::disk('akoneya')->put($mediaPath, $file)) {
             return $mediaPath;
         }
+
         return null;
     }
 }
 
-/**
+/*
  * Delete File From Akoneya Media
  */
 if (!function_exists('deleteFileFromAkoneyaMedia')) {
@@ -38,10 +40,11 @@ if (!function_exists('getFileUrlFromAkoneyaMedia')) {
     function getFileUrlFromAkoneyaMedia($filePath)
     {
         $fileUrl = Storage::url($filePath);
+
         return $fileUrl;
     }
 }
-/**
+/*
 * Check Request Auth User Id
 *
 */
@@ -53,33 +56,32 @@ if (!function_exists('check_auth_user_id')) {
     }
 }
 
-if (!function_exists("strTo24hrFormat")) {
+if (!function_exists('strTo24hrFormat')) {
     function strTo24hrFormat($value)
     {
-        return date("Y-m-d H:i:s", strtotime($value));
+        return date('Y-m-d H:i:s', strtotime($value));
     }
 }
 
-
-/**
+/*
  * Upload File To Akoneya Media
  */
 if (!function_exists('fileUploadToAkoneyaMedia')) {
     function fileUploadToAkoneyaMedia($file, $directoryName)
     {
         $fileExtension = $file->getClientOriginalExtension();
-     
-        $fileName = time().Str::random(6) . "." . $fileExtension;
-     
-        $filePath = $directoryName."/".$fileName;
+
+        $fileName = time().Str::random(6).'.'.$fileExtension;
+
+        $filePath = $directoryName.'/'.$fileName;
 
         if (Storage::put($filePath, file_get_contents($file->getRealPath()))) {
             return $filePath;
         }
+
         return null;
     }
 }
-
 
 function toEncryptToken($token)
 {
@@ -99,20 +101,19 @@ function toEncryptToken($token)
     return $encrypted;
 }
 
-
-if(!function_exists("changeLanguage")){
+if (!function_exists('changeLanguage')) {
     function changeLanguage($request, $en, $mm, $zh)
     {
         $headerLanguage = $request->header('Content-Language');
-       
-        if ($headerLanguage == 'mm' && $mm != null){
+
+        if ($headerLanguage == 'mm' && $mm != null) {
             $lang = $mm;
-        } elseif ($headerLanguage == 'zh' && $zh != null){
+        } elseif ($headerLanguage == 'zh' && $zh != null) {
             $lang = $zh;
         } else {
             $lang = $en;
         }
+
         return $lang;
     }
 }
-
