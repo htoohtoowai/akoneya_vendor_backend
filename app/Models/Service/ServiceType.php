@@ -21,4 +21,9 @@ class ServiceType extends Model
     {
         return ServicePrice::where('service_type_id', $serviceTypeId)->first()->price;
     }
+
+    public function servicePrice()
+    {
+        return $this->hasOne(ServicePrice::class, 'service_type_id', 'id');
+    }
 }

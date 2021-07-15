@@ -3,7 +3,6 @@
 namespace App\Http\Resources\ElectricalService;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Http\Resources\VendorServices\ServiceTypeResource;
 
 class SubServiceCategoryResource extends JsonResource
 {
