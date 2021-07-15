@@ -36,12 +36,11 @@ class FoodShopPostCommentRepository extends BaseRepository
             ->get();
             $replyCount = $reply->count();
 
-            $commentInfos->replyCount = $replyCount;
-            $commentInfos->reply = $reply->take(1);
+            $commentInfo->replyCount = $replyCount;
+            $commentInfo->reply = $reply->first();
         }
-        dd($commentInfos);
 
-        // return ['result' => $commentInfos, 'nextId' => $this->nextId];
+        return ['result' => $commentInfos, 'nextId' => $this->nextId];
     }
 
     public function createCommentReply($postId, $commentId, $customerId, $comment)
@@ -64,5 +63,27 @@ class FoodShopPostCommentRepository extends BaseRepository
     public function getByCustomerIdAndCommentId($commentId, $customerId)
     {
         return $this->model->where('id', $commentId)->where('customer_id', $customerId)->first();
+    }
+
+    public function getReplyList($postId, $commentId, $nextId)
+    {
+        $replies = $this->model->where('food_shop_post_id', $postId)
+                        ->where(function ($query) use ($nextId) {
+                            if ($nextId != 0) {
+                                $query->where('id', '<=', $nextId);
+                            }
+                        })
+                        ->where('replied_post_comment_id', $commentId)
+                        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $replies->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $commentInfos[$this->perPage]->id;
+            unset($commentInfos[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $replies, 'nextId' => $this->nextId];
     }
 }

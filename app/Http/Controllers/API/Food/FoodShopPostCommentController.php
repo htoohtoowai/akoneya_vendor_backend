@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Food;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Food\FoodPostCommentRequest;
 use App\Http\Resources\Food\FoodShopPostCommentResourceCollection;
+use App\Http\Resources\Food\FoodShopPostReplyResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodShopPostCommentService;
 use Illuminate\Http\Request;
@@ -20,13 +21,8 @@ class FoodShopPostCommentController extends Controller
     public function getCommentList(Request $request, $id)
     {
         $data = $this->postCommentService->getCommentList($request->auth_user_id, $request->nextId, $id);
-        if (empty($data)) {
-            $comments = new FoodShopPostCommentResourceCollection($data, null);
-        } else {
-            $comments = new FoodShopPostCommentResourceCollection($data['result'], $data['nextId']);
-        }
 
-        return $this->httpResponseUtility->successResponse($comments);
+        return $this->httpResponseUtility->successResponse(new FoodShopPostCommentResourceCollection($data['result'], $data['nextId']));
     }
 
     public function createCommentReply(FoodPostCommentRequest $request, $postId, $commentId)
@@ -48,5 +44,12 @@ class FoodShopPostCommentController extends Controller
         $this->postCommentService->deleteComment($request, $postId, $commentId);
 
         return $this->httpResponseUtility->deleteResponse();
+    }
+
+    public function getReplyList(Request $request, $postId, $commentId)
+    {
+        $replies = $this->postCommentService->getReplyList($request, $postId, $commentId);
+
+        return $this->httpResponseUtility->successResponse(new FoodShopPostReplyResourceCollection($replies['result'], $replies['nextId']));
     }
 }
