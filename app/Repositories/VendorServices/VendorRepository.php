@@ -16,10 +16,7 @@ use App\User;
 
 class VendorRepository extends BaseRepository
 {
-
-
-
-   public function __construct(ServiceCategory $srvCtgModel, ServiceType $srvTypModel, User $vendorUsrModel, VendorAvaliableService $vendorAvbSrvModel, VendorInformation $model)
+    public function __construct(ServiceCategory $srvCtgModel, ServiceType $srvTypModel, User $vendorUsrModel, VendorAvaliableService $vendorAvbSrvModel, VendorInformation $model)
     {
         $this->srvCtgModel = $srvCtgModel;
         $this->srvTypModel = $srvTypModel;
@@ -34,7 +31,7 @@ class VendorRepository extends BaseRepository
 
     public function getVendorInfo($vendorId)
     {
-        return $this->vendorInformationModel->where('id', $vendorId)->first();
+        return $this->model->where('id', $vendorId)->first();
     }
 
     public function getServiceCategoryList($request)
@@ -100,15 +97,11 @@ class VendorRepository extends BaseRepository
 
     public function serviceTypeByVendorId($id, $vendorUser)
     {
-
-
-    
-            $vendorInformation = $this->model->where('id', $vendorUser->vendor_id)->first();
+        $vendorInformation = $this->model->where('id', $vendorUser->vendor_id)->first();
         if ($vendorInformation->is_individual == 1) {
             return $this->srvTypModel->where('service_category_id', $id)->Where('is_package', null)->orderBy('id', 'DESC')->get();
         } else {
             return $this->srvTypModel->where('service_category_id', $id)->where('is_package', 1)->orderBy('id', 'DESC')->get();
-
         }
     }
 

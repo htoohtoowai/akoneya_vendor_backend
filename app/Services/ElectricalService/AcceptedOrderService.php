@@ -8,8 +8,7 @@ use Illuminate\Http\Request;
 use App\Repositories\ElectricalService\AcceptedOrderRepository;
 use App\Filters\ElectricalService\AcceptedOrderFilter;
 
-
-class AcceptedOrderService 
+class AcceptedOrderService
 {
     public function __construct(AcceptedOrderRepository $acceptedOrderRepo)
     {
@@ -34,13 +33,16 @@ class AcceptedOrderService
 
         $userInfo = $this->acceptedOrderRepo->getUserData($request->auth_user_id);
         $isIndividual = $this->acceptedOrderRepo->getVendorInformation($userInfo->vendor_id);
-        $orders = $this->acceptedOrderRepo->getAcceptedOrderList($filter, $userInfo->vendor_id, $serviceCategoryId, $this->orderStatus,(int) $request->nextId, $isIndividual->is_individual);
+        if (!$isIndividual) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        $orders = $this->acceptedOrderRepo->getAcceptedOrderList($filter, $userInfo->vendor_id, $serviceCategoryId, $this->orderStatus, (int) $request->nextId, $isIndividual->is_individual);
 
         $totalCount = $orders->count();
 
         if ($totalCount > 10) {
             $this->nextId = $orders[10]->id;
-            unset ( $orders[$totalCount - 1] );
+            unset($orders[$totalCount - 1]);
         } else {
             $this->nextId = null;
         }
@@ -58,6 +60,9 @@ class AcceptedOrderService
 
         $userInfo = $this->acceptedOrderRepo->getUserData($request->auth_user_id);
         $isIndividual = $this->acceptedOrderRepo->getVendorInformation($userInfo->vendor_id);
+        if (!$isIndividual) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
         $acceptedOrder = $this->acceptedOrderRepo->getAcceptedOrderById($userInfo->vendor_id, $this->orderStatus, $request, $serviceCategoryId, $isIndividual->is_individual);
 
         if (!$acceptedOrder) {
