@@ -11,4 +11,10 @@ class SubServiceCategory extends Model
     protected $guarded = [];
 
     public $timestamps = false;
+
+
+    public function serviceType()
+    {
+        return $this->hasMany(serviceType::class, 'sub_service_category_id', 'id');
+    }
 }
