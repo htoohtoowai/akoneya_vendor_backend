@@ -23,13 +23,13 @@ class ElectricalServicePriceController extends Controller
 
     public function create(PriceCreateRequest $request)
     {
-        $servicePrice = $this->priceService->create($request, $request->subServiceCatId , $request->serviceTypeId);
+        $servicePrice = $this->priceService->create($request, $request->subServiceCategoryId , $request->serviceTypeId);
         return $this->httpResponseUtility->createResponse(new PriceCreateResource($servicePrice));
     }
 
     public function update(PriceUpdateRequest $request,$priceId)
     {
-        $updated = $this->priceService->update($priceId, $request , $request->subServiceCatId , $request->serviceTypeId);
+        $updated = $this->priceService->update($priceId, $request , $request->subServiceCategoryId , $request->serviceTypeId);
         return $this->httpResponseUtility->successResponse(new PriceUpdateResource($updated), null, trans('message.updateSuccessMsg'));
     }
 
