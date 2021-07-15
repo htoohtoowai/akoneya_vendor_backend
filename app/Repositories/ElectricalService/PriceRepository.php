@@ -61,7 +61,7 @@ class PriceRepository extends BaseRepository
     public function updatePrice($priceId,$request, $serviceTypeId)
     {
         $price = $this->model->find($priceId);
-
+        // dd($price->toArray());
         $price->update([
             'service_type_id' =>  $serviceTypeId,
             'service_category_id' => $this->electricalServiceCategoryId,

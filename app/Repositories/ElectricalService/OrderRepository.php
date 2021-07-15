@@ -288,4 +288,10 @@ class OrderRepository extends BaseRepository
             'status' => $this->doneStatus,
         ]);
     }
+
+    public function updateRewardPointToOrder($order, $rewardPoint)
+    {
+        $updateRewardPoint = $order->reward_point + $rewardPoint;
+        $order->update(['reward_point' => $updateRewardPoint]);
+    }
 }
