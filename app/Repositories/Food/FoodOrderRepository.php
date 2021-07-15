@@ -11,25 +11,32 @@ class FoodOrderRepository extends BaseRepository
     public function __construct(Order $model, User $vendorUsrModel)
     {
         $this->model = $model;
+        $this->perPage = config('enums.perPage');
         $this->foodShopCategoryId = config('enums.serviceCategory.foodshop');
     }
 
     public function getAllFoodOrder($foodOrderFilter, $request, $nextId)
     {
         $userInfo = $this->getUserInfo($request->auth_user_id);
+
         $getAll = $this->model->filter($foodOrderFilter)->where(function ($query) use ($nextId, $request) {
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
-            if ($request->orderStatus != null) {
+            if ($request->orderStatus != null && $request->orderStatus != 'null') {
                 $query->where('order_status', $request->orderStatus);
             }
-        })->where('vendor_id', $userInfo->vendor_id)->where('service_category_id', $this->foodShopCategoryId)->orderBy('id', 'DESC')->limit(10 + 1)->get();
+        })
+        ->where('vendor_id', $userInfo->vendor_id)
+        ->where('service_category_id', $this->foodShopCategoryId)
+        ->orderBy('id', 'DESC')
+        ->limit($this->perPage + 1)
+        ->get();
 
         $totalCount = $getAll->count();
 
-        if ($totalCount > 10) {
-            $this->nextId = $getAll[10]->id;
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
             unset($getAll[$totalCount - 1]);
         } else {
             $this->nextId = null;

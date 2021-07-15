@@ -75,4 +75,6 @@ return [
     'foodShopCategoryNotFound' => 'Food Category not found.',
     'optionNotFound' => 'This deletedOptionId does not exist.',
     'addOnNotFound' => 'This deletedAddonId does not exist.',
+    'postNotFound' => 'This post was not found.',
+    'commentNotFound' => 'This comment was not found.',
 ];

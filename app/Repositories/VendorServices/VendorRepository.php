@@ -22,9 +22,9 @@ class VendorRepository extends BaseRepository
         $this->srvTypModel = $srvTypModel;
         $this->vendorUsrModel = $vendorUsrModel;
         $this->vendorAvbSrvModel = $vendorAvbSrvModel;
-        $this->vendorMediaDirectory =  config('media.service.serviceTypes');
-        $this->isPackage =  config('enums.isPackage');
-        $this->hkServiceCategory =  config('enums.serviceCategory.housekeeping');
+        $this->vendorMediaDirectory = config('media.service.serviceTypes');
+        $this->isPackage = config('enums.isPackage');
+        $this->hkServiceCategory = config('enums.serviceCategory.housekeeping');
         $this->model = $model;
         $this->publicStatus = config('enums.enablePublishStatus');
     }

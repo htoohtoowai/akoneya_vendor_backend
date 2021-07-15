@@ -124,6 +124,7 @@ Route::group(['middleware' => 'localization'], function () {
                     Route::put('/{commentId}', 'FoodShopPostCommentController@updateComment');
                     Route::delete('/{commentId}', 'FoodShopPostCommentController@deleteComment');
                     Route::get('/', 'FoodShopPostCommentController@getCommentList');
+                    Route::get('/{commentId}/reply', 'FoodShopPostCommentController@getReplyList');
                 });
 
                 Route::get('/{id}/likes', 'FoodShopPostLikeController@getLikeList');
@@ -139,7 +140,7 @@ Route::group(['middleware' => 'localization'], function () {
         Route::group(['prefix' => 'electrical-services', 'namespace' => 'API\ElectricalService'], function () {
             Route::get('/accepted-orders', 'AcceptedOrderController@getAcceptedOrdersList');
             Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@getAcceptedOrderDetails');
-            
+
             Route::group(['prefix' => 'areas'], function () {
                 Route::get('/', 'ServiceAreaController@getAllArea');
                 Route::post('/', 'ServiceAreaController@addArea');
@@ -147,8 +148,8 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::delete('/{id}', 'ServiceAreaController@deleteArea');
             });
 
-            Route::get('/sub-service-categories', 'ElectricalServiceController@getSubserviceCategory');
-            
+            Route::get('/service-types', 'ElectricalServiceController@getServiceTypes');
+
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'ElectricalServiceOrderController@getOrderList');
                 Route::get('/{id}', 'ElectricalServiceOrderController@getOrderDetails');
