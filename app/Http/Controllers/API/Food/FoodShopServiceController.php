@@ -17,8 +17,6 @@ class FoodShopServiceController extends Controller
 
     public function checkSetup(Request $request)
     {
-       
-        return $this->httpResponseUtility->successResponse(['hasSetup' =>$this->foodShopService->checkSetup($request)]);
-       
+        return $this->httpResponseUtility->successResponse(['hasSetup' => $this->foodShopService->checkSetup($request)]);
     }
 }
