@@ -139,7 +139,7 @@ class OrderService
         if (!$order) {
             throw new NotFoundException(trans('message.orderNotFound'));
         }
-
+	
         $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $this->electricalServiceCatId, $vendorUser->vendor_id);
 
         if (!$getTransaction) {
