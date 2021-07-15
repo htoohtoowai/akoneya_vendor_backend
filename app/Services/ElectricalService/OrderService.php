@@ -51,7 +51,12 @@ class OrderService
         }
 
         $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
+
         $isIndividual = $this->orderRepo->isIndividual($userInfo->vendor_id);
+  
+        if (!$isIndividual) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
         $nextId = $request->nextId;
 
         $orders = $this->orderRepo->getOrderList($filter, (int) $nextId, $zones, $township, $orderVendorInfo, $isIndividual->is_individual);
