@@ -71,7 +71,9 @@ class OrderService
     {
         $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
         $isIndividual = $this->orderRepo->getVendorInformation($vendorId);
-
+        if (!$isIndividual) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
         $order = $this->orderRepo->getPendingOrderById($id, $isIndividual->is_individual);
 
         if (!$order) {
@@ -95,8 +97,11 @@ class OrderService
 
     public function confirmOrder($request)
     {
+        if($request->serviceCategoryId != $this->electricalServiceCatId){
+            throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+        }
         $this->checkValidation($request);
-        $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
+        $serviceCategory = $this->vendorRepo->getServiceCategoryID($this->electricalServiceCatId);
 
         return $this->orderRepo->orderConfirm($request, $serviceCategory->id);
     }
@@ -139,7 +144,7 @@ class OrderService
         if (!$order) {
             throw new NotFoundException(trans('message.orderNotFound'));
         }
-
+	
         $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $this->electricalServiceCatId, $vendorUser->vendor_id);
 
         if (!$getTransaction) {

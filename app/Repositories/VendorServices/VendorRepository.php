@@ -31,7 +31,7 @@ class VendorRepository extends BaseRepository
 
     public function getVendorInfo($vendorId)
     {
-        return $this->vendorInformationModel->where('id', $vendorId)->first();
+        return $this->model->where('id', $vendorId)->first();
     }
 
     public function getServiceCategoryList($request)

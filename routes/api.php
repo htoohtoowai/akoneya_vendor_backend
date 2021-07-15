@@ -140,21 +140,20 @@ Route::group(['middleware' => 'localization'], function () {
             Route::get('/accepted-orders', 'AcceptedOrderController@getAcceptedOrdersList');
             Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@getAcceptedOrderDetails');
             
-            Route::group(['prefix' => 'areas'], function(){
+            Route::group(['prefix' => 'areas'], function () {
                 Route::get('/', 'ServiceAreaController@getAllArea');
                 Route::post('/', 'ServiceAreaController@addArea');
                 Route::put('/{id}', 'ServiceAreaController@updateArea');
                 Route::delete('/{id}', 'ServiceAreaController@deleteArea');
             });
 
-            Route::get('/sub-service-categories', 'ElectricalServiceController@getSubserviceCategory');
-            Route::get('/sub-service-categories/{id}/service-types', 'ElectricalServiceController@getServiceType');
+            Route::get('/service-types', 'ElectricalServiceController@getServiceTypes');
             
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'ElectricalServiceOrderController@getOrderList');
                 Route::get('/{id}', 'ElectricalServiceOrderController@getOrderDetails');
                 Route::post('/confirm', 'ElectricalServiceOrderController@orderConfirm');
-                Route::get('/{id}/cancelOrder','ElectricalServiceOrderController@cancelOrder');
+                Route::get('/{id}/cancelOrder', 'ElectricalServiceOrderController@cancelOrder');
                 Route::post('/done', 'ElectricalServiceOrderController@doneOrder');
             });
 
