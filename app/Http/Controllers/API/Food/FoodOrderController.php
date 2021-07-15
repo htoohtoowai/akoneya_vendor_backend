@@ -25,13 +25,7 @@ class FoodOrderController extends Controller
     {
         $data = $this->foodOrderService->getAllFoodOrder($filter, $request, $request->nextId);
 
-        if (empty($data)) {
-            $foodOrder = new FoodOrderListResourceCollection($data, $this->nextId);
-        } else {
-            $foodOrder = new FoodOrderListResourceCollection($data['result'], $data['nextId']);
-        }
-
-        return $this->httpResponseUtility->successResponse($foodOrder);
+        return $this->httpResponseUtility->successResponse(new FoodOrderListResourceCollection($data['result'], $data['nextId']));
     }
 
     public function getOrderDeatil(Request $request, $id)

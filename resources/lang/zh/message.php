@@ -66,4 +66,6 @@ return [
     'foodShopCategoryNotFound' => '未找到食品类别。',
     'optionNotFound' => '此deletedOptionId 不存在。',
     'addOnNotFound' => '此deletedAddonId 不存在。',
+    'postNotFound' => '没有找到帖子信息。',
+    'commentNotFound' => '未找到此评论。',
 ];

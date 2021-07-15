@@ -65,4 +65,6 @@ return [
     'foodShopCategoryNotFound' => 'အမျိုးအစားမတွေ့ပါ။',
     'optionNotFound' => 'ဤ deleteOptionId မရှိပါ။',
     'addOnNotFound' => 'ဤ deletedAddonId မရှိပါ။',
+    'postNotFound' => 'ပို့စ်အချက်အလက်ရှာမတွေ့ပါ။',
+    'commentNotFound' => 'ဤမှတ်ချက်ကိုရှာမတွေ့ပါ။',
 ];
