@@ -3,7 +3,7 @@
 namespace App\Http\Resources\PlumbingService;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Http\Resources\VendorServices\ServiceTypeResource;
+use App\Http\Resources\ElectricalService\ServiceTypeResource;
 
 class SubServiceCategoryListResource extends JsonResource
 {
