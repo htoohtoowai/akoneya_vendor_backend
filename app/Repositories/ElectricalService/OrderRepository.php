@@ -279,13 +279,12 @@ class OrderRepository extends BaseRepository
         $order->update(['reward_point' => $updateRewardPoint]);
     }
 
-    public function checkVoucherDetailServiceTypeAvailable($voucher)
+    public function checkVoucherDetailServiceTypeAvailable($voucher,$isIndividual)
     {
-        return $this->srvTypeModel->where('id',$voucher['serviceTypeId'])->where('service_category_id',$this->electricalServiceId)->first();
-    }
-
-    public function checkVoucherDetailSubServiceCategoryAvailable($serviceType,$isIndividual)
-    {
-        return $this->subServiceCategoryModel->where('id',$serviceType->sub_service_category_id)->where('is_individual',$isIndividual)->first();
+        $serviceType = $this->srvTypeModel->where('id',$voucher['serviceTypeId'])->where('service_category_id',$this->electricalServiceId)->first();
+        if($serviceType) {
+            return $this->subServiceCategoryModel->where('id',$serviceType->sub_service_category_id)->where('is_individual',$isIndividual)->first();
+        }
+        return null;
     }
 }
