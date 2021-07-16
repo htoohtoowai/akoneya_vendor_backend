@@ -5,7 +5,7 @@ namespace App\Http\Resources\ElectricalService;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use App\Http\Resources\BaseResourceCollection;
 
-class OrderListResourceCollection extends ResourceCollection
+class ElectricalAcceptedOrderListResourceCollection extends ResourceCollection
 {
     /**
      * Transform the resource collection into an array.
@@ -18,7 +18,7 @@ class OrderListResourceCollection extends ResourceCollection
     public function toArray($request)
     {
         return [
-            'orders' => $this->collection,
+            'acceptedOrders' => $this->collection,
             'pagination' => $this->pagination
         ]; 
     }

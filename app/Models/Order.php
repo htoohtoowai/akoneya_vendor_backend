@@ -11,6 +11,9 @@ use App\Models\Service\ServicePrice;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Vouchers\VoucherMaster;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Foods\FoodOrderDetail;
+use App\Models\ElectricalService\ElectricalServiceOrderDetails;
+use App\Models\Rating;
 
 class Order extends Model
 {

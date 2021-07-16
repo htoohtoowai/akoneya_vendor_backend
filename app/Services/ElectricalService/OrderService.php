@@ -1,34 +1,45 @@
-<?php 
+<?php
 
 namespace App\Services\ElectricalService;
 
 use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
-use App\Repositories\ElectricalService\OrderRepository;
-use App\Repositories\VendorServices\VendorRepository;
 use App\Filters\ElectricalService\DateFilter;
+use App\Repositories\CustomerRepository;
+use App\Repositories\ElectricalService\OrderRepository;
+use App\Repositories\PointSettingRepository;
+use App\Repositories\TransactionRepository;
+use App\Repositories\VendorServices\VendorRepository;
+use App\Repositories\VendorServices\VendorUserRepository;
+use App\Repositories\Voucher\VoucherRepository;
 use Illuminate\Http\Request;
 
-class OrderService 
+class OrderService
 {
-    public function __construct(OrderRepository $orderRepo,VendorRepository $vendorRepo)
+    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, VendorRepository $vendorRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
+        $this->transactionRepo = $transactionRepo;
+        $this->pointSettingRepo = $pointSettingRepo;
+        $this->vendorUserRepo = $vendorUserRepo;
+        $this->customerRepo = $customerRepo;
+        $this->voucherRepo = $voucherRepo;
+        $this->electricalServiceCatId = config('enums.serviceCategory.electrical');
         $this->houseKeepingId = config('enums.houseKeepingId');
     }
 
-    public function getOrderList(DateFilter $filter, Request $request)
+    public function getOrderList($filter, $request)
     {
-        $userInfo = $this->orderRepo->getUserInfoByAuthId($request->auth_user_id);
+        $userInfo = $this->orderRepo->getUserInfo($request->auth_user_id);
 
-        $availableService = $this->orderRepo->checkAvailableServiceByAuthId($request->auth_user_id);
+        $availableService = $this->orderRepo->checkAvailableServiceWithAuthId($this->electricalServiceCatId, $request->auth_user_id);
 
         if (!$availableService) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        $areas = $this->orderRepo->getServiceAreaList($userInfo->vendor_id);
+        $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->electricalServiceCatId);
 
         if ($areas->isEmpty()) {
             return ['result' => [], 'nextId' => null];
@@ -41,9 +52,14 @@ class OrderService
 
         $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
 
+        $isIndividual = $this->orderRepo->isIndividual($userInfo->vendor_id);
+  
+        if (!$isIndividual) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
         $nextId = $request->nextId;
 
-        $orders = $this->orderRepo->getOrderList($filter,(int) $nextId, $zones, $township, $orderVendorInfo);
+        $orders = $this->orderRepo->getOrderList($filter, (int) $nextId, $zones, $township, $orderVendorInfo, $isIndividual->is_individual);
 
         $totalCount = $orders->count();
         if ($totalCount > 10) {
@@ -55,16 +71,27 @@ class OrderService
 
         return ['result' => $orders, 'nextId' => $this->nextId];
     }
-    
+
     public function getOrderDetails($id, $authUserId)
     {
-        $order = $this->orderRepo->getPendingOrderById($id);
+        $availableService = $this->orderRepo->checkAvailableServiceWithAuthId($this->electricalServiceCatId, $authUserId);
+
+        if (!$availableService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+        $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
+        $isIndividual = $this->orderRepo->isIndividual($vendorId);
+        if (!$isIndividual) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $order = $this->orderRepo->getPendingOrderById($id, $isIndividual->is_individual);
+
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        
-        $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
-        
+
         $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
 
         if (!$area) {
@@ -82,15 +109,17 @@ class OrderService
 
     public function confirmOrder($request)
     {
-        
+        if($request->serviceCategoryId != $this->electricalServiceCatId){
+            throw new NotFoundException(trans('message.serviceCategoryNotFound'));
+        }
         $this->checkValidation($request);
-        $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
-  
+        $serviceCategory = $this->vendorRepo->getServiceCategoryID($this->electricalServiceCatId);
+
         return $this->orderRepo->orderConfirm($request, $serviceCategory->id);
     }
 
     public function checkValidation($request)
-    {   
+    {
         $order = $this->orderRepo->getById($request->orderId);
         if (!$order) {
             throw new NotFoundException(trans('message.orderIdNotFound'));
@@ -117,6 +146,51 @@ class OrderService
 
     public function cancelOrder($orderId, $request)
     {
-        return $this->orderRepo->cancelOrder( $orderId, $request);
+        return $this->orderRepo->cancelOrder($orderId, $request);
+    }
+
+    public function doneOrder($request)
+    {
+        $vendorUser = $this->orderRepo->getUserInfo($request->auth_user_id);
+        $order = $this->orderRepo->checkOrderAvailable($request);
+        if (!$order) {
+            throw new NotFoundException(trans('message.orderNotFound'));
+        }
+	
+        $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $this->electricalServiceCatId, $vendorUser->vendor_id);
+
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $this->checkAvailableServiceType($request->details,$order->is_individual);
+
+        $pointSetting = $this->pointSettingRepo->getPointSetting($this->electricalServiceCatId);
+
+        if ($pointSetting) {
+            if ($pointSetting->calculate_customer_point == config('enums.enableCalculatePoint')) {
+                $this->orderRepo->updateRewardPointToOrder($order, $pointSetting->customer_point);
+                $this->customerRepo->updatePointToCustomer($order->customer_id, $pointSetting->customer_point);
+            }
+            if ($pointSetting->calculate_vendor_point == config('enums.enableCalculatePoint')) {
+                $this->vendorUserRepo->updatePointToVendor($order->vendor_id, $pointSetting->vendor_point);
+            }
+        }
+
+        $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
+
+        $this->orderRepo->updatePointHistory($order->id, $order->vendor_id, config('enums.orderStatus.inProgress'), config('enums.orderStatus.done'));
+        $this->voucherRepo->storeVoucher($request, $order);
+    }
+
+    private function checkAvailableServiceType($details,$isIndividual)
+    {
+        foreach ($details as $detail) {
+            $voucherServiceType = $this->orderRepo->checkVoucherDetailServiceTypeAvailable($detail,$isIndividual);
+            if(!$voucherServiceType)
+            {
+                throw new NotFoundException(trans('message.serviceTypeNotFound'));
+            }
+        }
     }
 }

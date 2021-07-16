@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace APP\Repositories\ElectricalService;
 
@@ -21,29 +21,23 @@ class ElectricalServiceRepository extends BaseRepository
     {
         return $this->subserviceModel->select('id', 'name')
                                         ->where(function ($query) use ($isIndividual) {
-                                    if ($isIndividual == $this->freelancer) {
-                                        $query->where('is_individual', $this->freelancer);
-                                    }else {
-                                        $query->where('is_individual', null);
-                                    }
-                    })->where('service_category_id',$serviceCategoryId)->get();
-
+                                            if ($isIndividual == $this->freelancer) {
+                                                $query->where('is_individual', $this->freelancer);
+                                            } else {
+                                                $query->where('is_individual', null);
+                                            }
+                                        })->where('service_category_id', $serviceCategoryId)->get();
     }
     public function checkSubsubserviceCategory($subserviceCatId, $serviceCategoryId, $isIndividual)
     {
-        return $this->subserviceModel->where('id',$subserviceCatId)
-                                    ->where('service_category_id',$serviceCategoryId)
+        return $this->subserviceModel->where('id', $subserviceCatId)
+                                    ->where('service_category_id', $serviceCategoryId)
                                     ->where(function ($query) use ($isIndividual) {
                                         if ($isIndividual == $this->freelancer) {
                                             $query->where('is_individual', $this->freelancer);
-                                        }else {
+                                        } else {
                                             $query->where('is_individual', null);
                                         }
                                     })->first();
-    }
-
-    public function getServiceType($serviceCategoryId, $subserviceCatId)
-    {
-        return $this->serviceTypeModel->where('service_category_id', $serviceCategoryId)->where('sub_service_category_id',$subserviceCatId)->orderBy('id', 'DESC')->get();
     }
 }

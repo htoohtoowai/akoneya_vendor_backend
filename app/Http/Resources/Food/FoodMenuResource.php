@@ -26,6 +26,7 @@ class FoodMenuResource extends JsonResource
             'foodCategory' => new FoodShopCategoryListResource($this->foodCategory),
             'mealType' => json_decode($this->meal_type),
             'option' => FoodMenuOptionResource::collection($this->menuOption),
+            'addOn' => FoodMenuAddonResource::collection($this->menuAddon),
         ];
     }
 }

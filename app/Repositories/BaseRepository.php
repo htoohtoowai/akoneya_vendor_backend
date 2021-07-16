@@ -41,7 +41,7 @@ abstract class BaseRepository
                 $query->where('id', '<=', $nextId);
             }
         })
-                            ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
 
         $totalCount = $getAll->count();
 

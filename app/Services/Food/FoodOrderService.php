@@ -60,12 +60,15 @@ class FoodOrderService
     public function doneOrder($id, $authId)
     {
         $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
+
         $order = $this->foodOrderRepo->getInprogressOrder($id, $vendorUser->vendor_id);
+
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
         $transaction = $this->transactionRepo->getTransactionData($order->id, config('enums.serviceCategory.foodshop'), $order->vendor_id);
+
         if (!$transaction) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }

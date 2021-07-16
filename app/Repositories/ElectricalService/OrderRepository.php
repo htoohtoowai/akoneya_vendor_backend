@@ -2,7 +2,6 @@
 
 namespace App\Repositories\ElectricalService;
 
-use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
 use App\Models\Order;
@@ -11,16 +10,16 @@ use App\Models\PointHistory;
 use App\Repositories\BaseRepository;
 use App\Models\Service\ServiceArea;
 use App\Models\Service\ServicePrice;
+use App\Models\Service\ServiceType;
+use App\Models\Service\SubServiceCategory;
 use App\Models\Transaction;
 use App\Services\CustomerNotificationService;
 use App\User;
 use App\Filters\ElectricalService\DateFilter;
-use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model, ElectricalServiceOrderDetails $electricalOrderDetails, User $vendorUsrModel,Transaction $transactionModel,PointHistory $pointHistoryModel, OrderVendor $orderVendorModel, ServicePrice $srvPriceModel,CustomerNotificationService $customerNotificationService)
+    public function __construct(Order $model, ElectricalServiceOrderDetails $electricalOrderDetails, User $vendorUsrModel, Transaction $transactionModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel, ServicePrice $srvPriceModel, ServiceType $srvTypeModel, SubServiceCategory $subServiceCategoryModel, CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->electricalOrderDetails = $electricalOrderDetails;
@@ -29,6 +28,8 @@ class OrderRepository extends BaseRepository
         $this->pointHistoryModel = $pointHistoryModel;
         $this->orderVendorModel = $orderVendorModel;
         $this->srvPriceModel = $srvPriceModel;
+        $this->srvTypeModel = $srvTypeModel;
+        $this->subServiceCategoryModel = $subServiceCategoryModel;
         $this->customerNotificationService = $customerNotificationService;
         $this->electricServiceCategoryId = config('enums.serviceCategory.electrical');
         $this->publishStatus = config('enums.publishStatus');
@@ -41,55 +42,49 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
+    public function getPendingOrderById($id, $isIndividual = null)
+    {
+        return $this->model->where('order_status', $this->pendingStatus)->where('is_individual', $isIndividual)->where('id', $id)->first();
+    }
+
+    public function getAreaByOrderId($order, $vendorId)
+    {
+        return ServiceArea::where('zone_id', $order->zone_id)->where('township_id', $order->township_id)->where('vendor_id', $vendorId)->first();
+    }
+
     public function getByOrderId($id)
     {
         return $this->model->where('id', $id)->first();
     }
 
-    public function getUserInfoByAuthId(int $authId = 0)
-    {
-        return $this->getUserInfo($authId);
-    }
-
-    public function checkAvailableServiceByAuthId(int $authId = 0)
-    {
-        return $this->checkAvailableServiceWithAuthId($this->electricalServiceId, $authId);
-    }
-
-    public function getServiceAreaList(int $vendorId)
-    {
-        return $this->getSerivceArealistByVendorIdAndServiceId($vendorId, $this->electricalServiceId);
-    }
-
-    public function getOrderVendorInfo(int $vendorId)
+    public function getOrderVendorInfo($vendorId)
     {
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->electricalServiceId)->pluck('order_id');
     }
 
-    public function getOrderList(DateFilter $filter, int $nextId = 0, array $zones, array $township, object $orderVendorInfo)
+    public function getOrderList($filter, $nextId = 0, $zones, $township, $orderVendorInfo, $isIndividual = null)
     {
-        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo) {
+        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $isIndividual) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
 
-                if ($nextId != 0) {
-                    $query->where('id', '<=', $nextId);
-                }
+            $query->where('service_category_id', $this->electricalServiceId);
 
-                $query->where('service_category_id', $this->electricalServiceId);
+            if (count($orderVendorInfo) != 0) {
+                $query->where(function ($q) use ($orderVendorInfo) {
+                    $q->whereIn('id', $orderVendorInfo);
+                    $q->where('vendor_id', 0);
+                    $q->orWhere('order_status', $this->pendingStatus);
+                });
+            }
 
-                if (count($orderVendorInfo) != 0) {
-                    $query->where(function ($q) use ($orderVendorInfo) {
-                        $q->whereIn('id', $orderVendorInfo);
-                        $q->where('vendor_id', 0);
-                        $q->orWhere('order_status', $this->pendingStatus);
-                    });
-                }
-
-                $query->where('vendor_id', 0);
-                $query->where('order_status', $this->pendingStatus);
-                $query->whereIn('zone_id', $zones);
-                $query->whereIn('township_id', $township);
-
-            })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+            $query->where('vendor_id', 0);
+            $query->where('order_status', $this->pendingStatus);
+            $query->where('is_individual', $isIndividual);
+            $query->whereIn('zone_id', $zones);
+            $query->whereIn('township_id', $township);
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
     }
 
     public function orderConfirm($request, $serviceCategoryID)
@@ -145,7 +140,6 @@ class OrderRepository extends BaseRepository
     public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
     {
         $pointHistory = $this->pointHistoryModel->where('order_status', $toCheckStatus)->where('order_id', $orderId)->first();
-        //return $orderStatus;
         if ($pointHistory) {
             $pointHistory->update([
                 'order_status' => $orderStatus,
@@ -235,16 +229,20 @@ class OrderRepository extends BaseRepository
                                             ->where('order_status', $this->inProgessStatus)
                                             ->first();
 
-        if (!$getOrder) throw new NotFoundException(trans('message.notFoundMsg'));
+        if (!$getOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
 
         $getTransaction = $this->transactionModel->where('reference_id', $orderId)
                                                 ->where('service_id', $this->electricServiceCategoryId)
                                                 ->where('vendor_id', $vendorUser->vendor_id)
-                                                ->first();    
+                                                ->first();
 
-        if (!$getTransaction) throw new NotFoundException(trans('message.notFoundMsg'));
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
 
-        // Cancel Order Status 
+        // Cancel Order Status
         $getOrder->update(['order_status' => $this->cancelStatus]);
      
         $getTransaction->update([
@@ -259,5 +257,35 @@ class OrderRepository extends BaseRepository
         $getCustomer->update(['point' => $getCustomer->point + $getOrder->point]);
     }
 
+    public function checkOrderAvailable($request)
+    {
+        return $this->model->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
+                            ->where('id', $request->orderId)
+                            ->where('order_status', $this->inProgessStatus)
+                            ->first();
+    }
 
+    public function doneOrder($order, $transaction, $authUserId)
+    {
+        $order->update(['order_status' => $this->doneStatus]);
+        $transaction->update([
+            'vendor_user_id' => $authUserId,
+            'status' => $this->doneStatus,
+        ]);
+    }
+
+    public function updateRewardPointToOrder($order, $rewardPoint)
+    {
+        $updateRewardPoint = $order->reward_point + $rewardPoint;
+        $order->update(['reward_point' => $updateRewardPoint]);
+    }
+
+    public function checkVoucherDetailServiceTypeAvailable($voucher, $isIndividual)
+    {
+        $serviceType = $this->srvTypeModel->where('id', $voucher['serviceTypeId'])->where('service_category_id', $this->electricalServiceId)->first();
+        if ($serviceType) {
+            return $this->subServiceCategoryModel->where('id', $serviceType->sub_service_category_id)->where('is_individual', $isIndividual)->first();
+        }
+        return null;
+    }
 }
