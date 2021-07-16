@@ -163,7 +163,7 @@ class OrderService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-        $this->checkAvailableServiceTypeAndSubServiceCategory($request->details,$order->is_individual);
+        $this->checkAvailableServiceType($request->details,$order->is_individual);
 
         $pointSetting = $this->pointSettingRepo->getPointSetting($this->electricalServiceCatId);
 
@@ -183,19 +183,13 @@ class OrderService
         $this->voucherRepo->storeVoucher($request, $order);
     }
 
-    private function checkAvailableServiceTypeAndSubServiceCategory($details,$isIndividual)
+    private function checkAvailableServiceType($details,$isIndividual)
     {
         foreach ($details as $detail) {
-            $voucherServiceType = $this->orderRepo->checkVoucherDetailServiceTypeAvailable($detail);
+            $voucherServiceType = $this->orderRepo->checkVoucherDetailServiceTypeAvailable($detail,$isIndividual);
             if(!$voucherServiceType)
             {
                 throw new NotFoundException(trans('message.serviceTypeNotFound'));
-            }
-
-            $voucherSubServiceCategory = $this->orderRepo->checkVoucherDetailSubServiceCategoryAvailable($voucherServiceType , $isIndividual);
-            if(!$voucherSubServiceCategory)
-            {
-                throw new NotFoundException(trans('message.subServiceNotFound'));
             }
         }
     }
