@@ -10,6 +10,8 @@ use App\Models\PointHistory;
 use App\Repositories\BaseRepository;
 use App\Models\Service\ServiceArea;
 use App\Models\Service\ServicePrice;
+use App\Models\Service\ServiceType;
+use App\Models\Service\SubServiceCategory;
 use App\Models\Transaction;
 use App\Services\CustomerNotificationService;
 use App\User;
@@ -18,7 +20,7 @@ use App\Filters\ElectricalService\DateFilter;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model, ElectricalServiceOrderDetails $electricalOrderDetails, User $vendorUsrModel,Transaction $transactionModel,PointHistory $pointHistoryModel, OrderVendor $orderVendorModel, ServicePrice $srvPriceModel,CustomerNotificationService $customerNotificationService)
+    public function __construct(Order $model, ElectricalServiceOrderDetails $electricalOrderDetails, User $vendorUsrModel,Transaction $transactionModel,PointHistory $pointHistoryModel, OrderVendor $orderVendorModel, ServicePrice $srvPriceModel, ServiceType $srvTypeModel, SubServiceCategory $subServiceCategoryModel,CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->electricalOrderDetails = $electricalOrderDetails;
@@ -27,6 +29,8 @@ class OrderRepository extends BaseRepository
         $this->pointHistoryModel = $pointHistoryModel;
         $this->orderVendorModel = $orderVendorModel;
         $this->srvPriceModel = $srvPriceModel;
+        $this->srvTypeModel = $srvTypeModel;
+        $this->subServiceCategoryModel = $subServiceCategoryModel;
         $this->customerNotificationService = $customerNotificationService;
         $this->electricServiceCategoryId = config('enums.serviceCategory.electrical');
         $this->publishStatus = config('enums.publishStatus');
@@ -273,5 +277,15 @@ class OrderRepository extends BaseRepository
     {
         $updateRewardPoint = $order->reward_point + $rewardPoint;
         $order->update(['reward_point' => $updateRewardPoint]);
+    }
+
+    public function checkVoucherDetailServiceTypeAvailable($voucher)
+    {
+        return $this->srvTypeModel->where('id',$voucher['serviceTypeId'])->where('service_category_id',$this->electricalServiceId)->first();
+    }
+
+    public function checkVoucherDetailSubServiceCategoryAvailable($serviceType,$isIndividual)
+    {
+        return $this->subServiceCategoryModel->where('id',$serviceType->sub_service_category_id)->where('is_individual',$isIndividual)->first();
     }
 }
