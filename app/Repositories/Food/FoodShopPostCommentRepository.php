@@ -45,7 +45,7 @@ class FoodShopPostCommentRepository extends BaseRepository
 
     public function createCommentReply($postId, $commentId, $customerId, $comment)
     {
-        $this->model->create([
+        return $this->model->create([
             'customer_id' => $customerId,
             'food_shop_post_id' => $postId,
             'replied_post_comment_id' => $commentId,
@@ -58,6 +58,8 @@ class FoodShopPostCommentRepository extends BaseRepository
         $comment->update([
             'comment' => $requestComment,
         ]);
+
+        return $comment;
     }
 
     public function getByCustomerIdAndCommentId($commentId, $customerId)
@@ -78,12 +80,18 @@ class FoodShopPostCommentRepository extends BaseRepository
         $totalCount = $replies->count();
 
         if ($totalCount > $this->perPage) {
-            $this->nextId = $commentInfos[$this->perPage]->id;
-            unset($commentInfos[$totalCount - 1]);
+            $this->nextId = $replies[$this->perPage]->id;
+            unset($replies[$totalCount - 1]);
         } else {
             $this->nextId = null;
         }
 
         return ['result' => $replies, 'nextId' => $this->nextId];
+    }
+
+    public function deleteComment($postId, $commentId)
+    {
+        $this->delete($commentId);
+        return $this->model->where('food_shop_post_id',$postId)->count();
     }
 }

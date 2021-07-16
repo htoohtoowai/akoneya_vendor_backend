@@ -34,7 +34,7 @@ class FoodShopPostCommentService
             throw new NotFoundException(trans('message.commentNotFound'));
         }
 
-        $this->postCommentRepo->createCommentReply($postId, $commentId, $customerId, $request->comment);
+        return $this->postCommentRepo->createCommentReply($postId, $commentId, $customerId, $request->comment);
     }
 
     public function updateComment($request, $postId, $commentId)
@@ -45,7 +45,8 @@ class FoodShopPostCommentService
         if (!$comment) {
             throw new NotFoundException(trans('message.commentNotFound'));
         }
-        $this->postCommentRepo->updateComment($comment, $request->comment);
+
+        return $this->postCommentRepo->updateComment($comment, $request->comment);
     }
 
     public function deleteComment($request, $postId, $commentId)
@@ -56,7 +57,8 @@ class FoodShopPostCommentService
         if (!$comment) {
             throw new NotFoundException(trans('message.commentNotFound'));
         }
-        $this->postCommentRepo->delete($commentId);
+
+        return $this->postCommentRepo->deleteComment($postId, $commentId);
     }
 
     public function getReplyList($request, $postId, $commentId)
