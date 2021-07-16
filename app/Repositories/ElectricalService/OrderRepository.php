@@ -43,7 +43,7 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
-    public function getPendingOrderById($id, $isIndividual = null)
+    public function getPendingOrderById($id, $isIndividual)
     {
         return $this->model->where('order_status', $this->pendingStatus)->where('is_individual', $isIndividual)->where('id', $id)->first();
     }
@@ -63,7 +63,7 @@ class OrderRepository extends BaseRepository
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->electricalServiceId)->pluck('order_id');
     }
 
-    public function getOrderList($filter, $nextId = 0,$zones,$township, $orderVendorInfo, $isIndividual = null)
+    public function getOrderList($filter, $nextId = 0,$zones,$township, $orderVendorInfo, $isIndividual)
     {
         return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $isIndividual) {
 
