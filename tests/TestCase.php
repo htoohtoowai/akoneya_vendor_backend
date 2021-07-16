@@ -22,6 +22,7 @@ use App\Models\Service\ServiceCategory;
 use App\Models\Township;
 use App\Models\Service\ServiceArea;
 use Faker;
+use Mockery;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -30,6 +31,7 @@ abstract class TestCase extends BaseTestCase
     public function setUp(): void
     {
         parent::setUp();
+
         $this->successStatusCode = config('http_status.success');
         $this->createStatusCode = config('http_status.created');
         $this->badRequestStatusCode = config('http_status.badRequest');

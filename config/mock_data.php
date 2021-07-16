@@ -21,10 +21,11 @@ return [
     'houseKeepingServiceId' => 2,
     'airconServiceName' => 'Aircon Service',
     'hkServiceName' => 'House Keeping Service',
+    'foodServiceName' => 'Food Shop Service',
     'zoneId' => 12,
     'zoneName' => 'Yangon Region',
     'townshipId' => 12,
-    'townshipName' => 'Hlaing Thar Yar',
+    'townshipName' => 'Chyamtang',
     'latitude' => 122332.4,
     'longitude' => 3433.544,
     'desireDate' => '2021-12-18',
@@ -117,10 +118,25 @@ return [
         'serviceCatId' => 1,
         'orderId' => 1,
     ],
+    'foodshop' => 3,
     'orderComment' => 'Is it okay?',
     'serviceCategory' => [
         'aircon' => 1,
         'housekeeping' => 2,
+        'foodshop' => 3,
     ],
     'foodCategoryName' => 'Chinese food',
+    'foodShopInfo' => [
+        'menu' => 'Chicken curry',
+        'menu_description' => 'good food',
+        'option' => 'chicken',
+        'option_price' => '50',
+        'addon' => 'egg',
+        'addon_price' => '50'
+    ],
+    'foodOrderDetail' => [
+        'price' => '200',
+        'qty' => 2,
+        'total_price' => '400',
+    ]
 ];

@@ -131,7 +131,7 @@ abstract class BaseRepository
 
     public function checkAvailableServiceWithAuthId($categoryId, $authId)
     {
-        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        $vendorId = $this->getUserInfo($authId)->vendor_id; 
 
         return VendorAvaliableService::where('service_category_id', $categoryId)->where('vendor_id', $vendorId)->first();
     }
