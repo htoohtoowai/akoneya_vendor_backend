@@ -11,7 +11,7 @@ class ServiceTypeResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => changeLanguage($request, $this->service_name, $this->mm_service_name, $this->zh_service_name),
-            'pirce'=>optional($this->servicePrice)->price
+            'price'=>optional($this->servicePrice)->price
         ];
     }
 }
