@@ -27,6 +27,7 @@ class FoodOrderDetailResource extends JsonResource
                 'name' => optional($this->menuOption)->name,
                 'price' => optional($this->menuOption)->price,
             ],
+            'addons' => is_null($this->addons) ? $this->addons : $this->getAddOnsByIds(json_decode($this->addons,true)),
             'quantity' => $this->qty,
             'price' => $this->price,
             'totalPrice' => $this->total_price,

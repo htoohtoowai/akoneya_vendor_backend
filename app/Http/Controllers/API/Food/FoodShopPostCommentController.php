@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\Food;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Food\FoodPostCommentRequest;
+use App\Http\Resources\Food\FoodPostCommentReplyCreateResource;
 use App\Http\Resources\Food\FoodShopPostCommentResourceCollection;
 use App\Http\Resources\Food\FoodShopPostReplyResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
@@ -27,23 +28,17 @@ class FoodShopPostCommentController extends Controller
 
     public function createCommentReply(FoodPostCommentRequest $request, $postId, $commentId)
     {
-        $this->postCommentService->createCommentReply($request, $postId, $commentId);
-
-        return $this->httpResponseUtility->createResponse();
+        return $this->httpResponseUtility->createResponse(new FoodPostCommentReplyCreateResource($this->postCommentService->createCommentReply($request, $postId, $commentId)));
     }
 
     public function updateComment(FoodPostCommentRequest $request, $postId, $commentId)
     {
-        $this->postCommentService->updateComment($request, $postId, $commentId);
-
-        return $this->httpResponseUtility->updateResponse();
+        return $this->httpResponseUtility->updateResponse(new FoodPostCommentReplyCreateResource($this->postCommentService->updateComment($request, $postId, $commentId)));
     }
 
     public function deleteComment(Request $request, $postId, $commentId)
     {
-        $this->postCommentService->deleteComment($request, $postId, $commentId);
-
-        return $this->httpResponseUtility->deleteResponse();
+        return $this->httpResponseUtility->deleteResponse(['commentCount' => $this->postCommentService->deleteComment($request, $postId, $commentId)]);
     }
 
     public function getReplyList(Request $request, $postId, $commentId)
