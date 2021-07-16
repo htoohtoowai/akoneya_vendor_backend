@@ -15,6 +15,6 @@ class SubServiceCategory extends Model
 
     public function serviceType()
     {
-        return $this->hasMany(serviceType::class, 'sub_service_category_id', 'id');
+        return $this->hasMany(ServiceType::class, 'sub_service_category_id', 'id');
     }
 }
