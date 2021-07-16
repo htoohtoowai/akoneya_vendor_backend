@@ -19,7 +19,7 @@ class ElectricalServiceController extends Controller
         $this->electricalServiceCategoryId = config('enums.serviceCategory.electrical');
     }
 
-    public function getSubserviceCategory(Request $request)
+    public function getServiceTypes(Request $request)
     {
         $data = $this->electricalService->getSubserviceCategory($request->auth_user_id, $this->electricalServiceCategoryId);
         return $this->httpResponseUtility->successResponse(SubServiceCategoryResource::collection($data));

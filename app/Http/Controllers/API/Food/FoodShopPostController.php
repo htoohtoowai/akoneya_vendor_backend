@@ -24,10 +24,6 @@ class FoodShopPostController extends Controller
     {
         $data = $this->foodShopPostService->getAllPostsWithPagination($request->auth_user_id, $request->nextId);
 
-        if (empty($data)) {
-            return $this->httpResponseUtility->successResponse(new FoodShopPostResourceCollection($data, $this->nextId));
-        }
-
         return $this->httpResponseUtility->successResponse(new FoodShopPostResourceCollection($data['result'], $data['nextId']));
     }
 
@@ -47,9 +43,9 @@ class FoodShopPostController extends Controller
 
     public function show(Request $request, $id)
     {
-       $post = $this->foodShopPostService->show($request, $id);
+        $post = $this->foodShopPostService->show($request, $id);
 
-       return  $this->httpResponseUtility->successResponse(new FoodShopPostDetailsResource($post));
+        return $this->httpResponseUtility->successResponse(new FoodShopPostDetailsResource($post));
     }
 
     public function delete(Request $request, $id)

@@ -39,7 +39,7 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
-    public function getPendingOrderById(int $id, $isIndividual = null)
+    public function getPendingOrderById($id, $isIndividual = null)
     {
         return $this->model->where('order_status', $this->pendingStatus)->where('is_individual', $isIndividual)->where('id', $id)->first();
     }
@@ -54,32 +54,12 @@ class OrderRepository extends BaseRepository
         return $this->model->where('id', $id)->first();
     }
 
-    public function getUserInfoByAuthId(int $authId = 0)
-    {
-        return $this->getUserInfo($authId);
-    }
-
-    public function checkAvailableServiceByAuthId(int $authId = 0)
-    {
-        return $this->checkAvailableServiceWithAuthId($this->electricalServiceId, $authId);
-    }
-
-    public function getServiceAreaList(int $vendorId)
-    {
-        return $this->getSerivceArealistByVendorIdAndServiceId($vendorId, $this->electricalServiceId);
-    }
-
-    public function getOrderVendorInfo(int $vendorId)
+    public function getOrderVendorInfo($vendorId)
     {
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->electricalServiceId)->pluck('order_id');
     }
 
-    public function getVendorInformation(int $vendorId = 0)
-    {
-        return $this->isIndividual($vendorId);
-    }
-
-    public function getOrderList(DateFilter $filter, int $nextId = 0, array $zones, array $township, object $orderVendorInfo, $isIndividual = null)
+    public function getOrderList($filter, $nextId = 0,$zones,$township, $orderVendorInfo, $isIndividual = null)
     {
         return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $isIndividual) {
 

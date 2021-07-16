@@ -14,27 +14,22 @@ class ServiceAreaRepository extends BaseRepository
         $this->model = $model;
     }
 
-    public function getUserData(int $authId = 0)
-    {
-        return $this->getUserInfo($authId);
-    }
-
-    public function getAreaListByServiceIdAndVendorId(int $vendorId = 0, int $serviceId = 0)
+    public function getAreaListByServiceIdAndVendorId($vendorId = 0, $serviceId = 0)
     {
         return $this->model::where('vendor_id', $vendorId)->where('service_category_id', $serviceId)->get();
     }
 
-    public function getTownship(int $zoneId = 0, int $tspId = 0)
+    public function getTownship($zoneId = 0, $tspId = 0)
     {
         return Township::where('zone_id', $zoneId)->where('id', $tspId)->first();
     }
 
-    public function addArea(array $data = [])
+    public function addArea($data = [])
     {
         return $this->model->create($data);
     }
 
-    public function getAreaByIdAndVendorId(int $id = 0, $vendorId = 0)
+    public function getAreaByIdAndVendorId($id = 0, $vendorId = 0)
     {
         return $this->model->where('id', $id)->where('vendor_id', $vendorId)->first();
     }
@@ -47,16 +42,6 @@ class ServiceAreaRepository extends BaseRepository
     public function updateArea(int $id = 0, int $vendorId = 0, array $data = [])
     {
         return $this->model->where('id', $id)->where('vendor_id', $vendorId)->update($data);
-    }
-
-    public function deleteArea(int $id = 0)
-    {
-        return $this->delete($id);
-    }
-
-    public function checkAccess(int $categoryId = 0, int $authId = 0)
-    {
-        return $this->checkAvailableServiceWithAuthId($categoryId, $authId);
     }
 
     public function checkAreaDuplication($serviceCategoryId, $vendorId, $zoneId, $townshipId)

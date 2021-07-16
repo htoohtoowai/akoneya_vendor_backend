@@ -19,14 +19,14 @@ class ServiceAreaService
     {
         $this->checkAccess($authId);
 
-        $userInfo = $this->serviceAreaRepo->getUserData($authId);
+        $userInfo = $this->serviceAreaRepo->getUserInfo($authId);
 
         return $this->serviceAreaRepo->getAreaListByServiceIdAndVendorId($userInfo->vendor_id, $this->electricalServiceId);
     }
 
     public function addArea(Request $request)
     {
-        $userInfo = $this->serviceAreaRepo->getUserData($request->auth_user_id);
+        $userInfo = $this->serviceAreaRepo->getUserInfo($request->auth_user_id);
 
         $this->checkAccess($request->auth_user_id);
 
@@ -82,7 +82,7 @@ class ServiceAreaService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-        return $this->serviceAreaRepo->deleteArea($id);
+        return $this->serviceAreaRepo->delete($id);
     }
 
     public function checkValidation(int $zoneId = 0, int $tspId = 0)
@@ -102,7 +102,7 @@ class ServiceAreaService
 
     public function checkAccess(int $authId)
     {
-        $access = $this->serviceAreaRepo->checkAccess($this->electricalServiceId, $authId);
+        $access = $this->serviceAreaRepo->checkAvailableServiceWithAuthId($this->electricalServiceId, $authId);
 
         if (!$access) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
