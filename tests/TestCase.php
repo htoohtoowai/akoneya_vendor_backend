@@ -22,7 +22,6 @@ use App\Models\Service\ServiceCategory;
 use App\Models\Township;
 use App\Models\Service\ServiceArea;
 use Faker;
-use Mockery;
 
 abstract class TestCase extends BaseTestCase
 {
