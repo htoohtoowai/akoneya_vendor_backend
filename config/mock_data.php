@@ -123,4 +123,9 @@ return [
         'housekeeping' => 2,
     ],
     'foodCategoryName' => 'Chinese food',
+    'electricalSubServiceCategory' => [
+        'name' => 'Maintenance and repair',
+        'priceUnit' => 'hr',
+    ],
+    'electricalServiceTypeName' => 'Light bulb'
 ];
