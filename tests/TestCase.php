@@ -30,6 +30,7 @@ abstract class TestCase extends BaseTestCase
     public function setUp(): void
     {
         parent::setUp();
+
         $this->successStatusCode = config('http_status.success');
         $this->createStatusCode = config('http_status.created');
         $this->badRequestStatusCode = config('http_status.badRequest');
