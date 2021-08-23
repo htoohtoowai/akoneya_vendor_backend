@@ -18,6 +18,7 @@ class FoodShopPostReplyResource extends JsonResource
         return [
             'id' => $this->id,
             'customer' => [
+                'id' => optional($this->customer)->id,
                 'name' => optional($this->customer)->name,
                 'profile' => optional($this->customer)->image ? getFileUrlFromAkoneyaMedia(optional($this->customer)->image) : null,
             ],
