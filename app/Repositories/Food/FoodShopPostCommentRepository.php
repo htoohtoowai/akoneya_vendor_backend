@@ -92,6 +92,7 @@ class FoodShopPostCommentRepository extends BaseRepository
     public function deleteComment($postId, $commentId)
     {
         $this->delete($commentId);
-        return $this->model->where('food_shop_post_id',$postId)->count();
+
+        return $this->model->where('food_shop_post_id', $postId)->count();
     }
 }
