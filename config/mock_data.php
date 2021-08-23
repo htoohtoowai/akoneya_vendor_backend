@@ -126,17 +126,4 @@ return [
         'foodshop' => 3,
     ],
     'foodCategoryName' => 'Chinese food',
-    'foodShopInfo' => [
-        'menu' => 'Chicken curry',
-        'menu_description' => 'good food',
-        'option' => 'chicken',
-        'option_price' => '50',
-        'addon' => 'egg',
-        'addon_price' => '50'
-    ],
-    'foodOrderDetail' => [
-        'price' => '200',
-        'qty' => 2,
-        'total_price' => '400',
-    ]
 ];
