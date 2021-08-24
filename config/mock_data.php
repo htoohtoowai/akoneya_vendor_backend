@@ -125,5 +125,10 @@ return [
     ],
     'foodCategoryName' => 'Chinese food',
     'electricalItemType' => 'Breaker',
-    'enablePublishStatus' => 1
+    'enablePublishStatus' => 1,
+    'electricalSubServiceCategory' => [
+        'name' => 'Maintenance and repair',
+        'priceUnit' => 'hr',
+    ],
+    'electricalServiceTypeName' => 'Light bulb'
 ];
