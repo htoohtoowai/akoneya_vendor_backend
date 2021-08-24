@@ -17,6 +17,13 @@ class FoodShopPostCommentService
         $this->serviceCategoryId = config('enums.serviceCategory.foodshop');
     }
 
+    public function createComment($request, $postId)
+    {
+        $customerId = $this->checkPermissionAndGetCustomerId($postId, $request->auth_user_id);
+
+        return $this->postCommentRepo->createComment($postId, $customerId, $request->comment);
+    }
+
     public function getCommentList($authUserId, $nextId, $postId)
     {
         $this->checkPermissionAndGetCustomerId($postId, $authUserId);
