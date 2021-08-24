@@ -106,7 +106,7 @@ class Order extends Model
     
     public function plumbingServiceOrderDetails()
     {
-        return $this->hasMany(PlumbingServiceOrderDetail::class, 'order_id');
+        return $this->hasMany(PlumbingServiceOrderDetails::class, 'order_id');
     }
 
     public function orderReview()
