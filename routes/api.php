@@ -120,6 +120,7 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::delete('/{id}', 'FoodShopPostController@delete');
 
                 Route::group(['prefix' => '/{id}/comments'], function () {
+                    Route::post('/', 'FoodShopPostCommentController@createComment');
                     Route::post('/{commentId}/reply', 'FoodShopPostCommentController@createCommentReply');
                     Route::put('/{commentId}', 'FoodShopPostCommentController@updateComment');
                     Route::delete('/{commentId}', 'FoodShopPostCommentController@deleteComment');
