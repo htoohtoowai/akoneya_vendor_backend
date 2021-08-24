@@ -124,6 +124,14 @@ return [
         'housekeeping' => 2,
     ],
     'foodCategoryName' => 'Chinese food',
+    'electricalService' => 4,
+    'electricalSubServiceType' => [
+        'name' => 'Maintenance and repair',
+        'priceUnit' => 'hr',
+    ],
+    'subServiceCategoryIdRequired' => 'The sub service category id field is required.',
+    'serviceTypeNotFoundMsg' => 'Service type not found.',
+    'servicePriceNotFoundMsg' => 'Service price not found.',
     'electricalItemType' => 'Breaker',
     'enablePublishStatus' => 1,
     'electricalSubServiceCategory' => [

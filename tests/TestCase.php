@@ -20,6 +20,7 @@ use App\Models\Service\SubServiceCategory;
 use App\Models\Service\ServiceType;
 use App\Models\Service\ServiceCategory;
 use App\Models\Township;
+use App\Models\Building;
 use App\Models\Service\ServiceArea;
 use Faker;
 
@@ -374,6 +375,16 @@ abstract class TestCase extends BaseTestCase
     {
         return  Building::create([
             "name" => config('mock_data.buildingTypeName')
+        ]);
+    }
+
+    public function createElectricalServiceType($subServiceCategoryId)
+    {
+        return ServiceType::create([
+            'service_category_id' => config('mock_data.electricalService'),
+            'service_name' => "Light Switch",
+            'sub_service_category_id' => $subServiceCategoryId,
+            'item_type' => 2,
         ]);
     }
 }
