@@ -18,10 +18,11 @@ class AcceptedOrderDetailsResource extends JsonResource
         return [
             'id' => $this->id,
             'note' => $this->note,
-            'quantity' => $this->quantity,
             'price' => $this->price,
             'serviceTypeId' => $this->serviceType->id,
             'serviceType' => changeLanguage($request, $this->serviceType->service_name, $this->serviceType->mm_service_name, $this->serviceType->zh_service_name),
+            'subServiceCategoryId' => $this->subServiceCategory->id,
+            'subServiceCategory' => changeLanguage($request, $this->subServiceCategory->name, $this->subServiceCategory->mm_name, $this->subServiceCategory->zh_name),
             'buildingType' => changeLanguage($request, $this->buildingType->name, $this->buildingType->mm_name, $this->buildingType->zh_name),
         ];
     }
