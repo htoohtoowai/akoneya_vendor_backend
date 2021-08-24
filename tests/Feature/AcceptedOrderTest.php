@@ -161,60 +161,60 @@ class AcceptedOrderTest extends TestCase
         ));
     }
 
-    public function testGetAcceptedHousekeepingCompanyOrderDetailsSuccessfully()
-    {
-        $hkServiceId = $this->createHousekeepingServiceCategory(config('mock_data.hkServiceName'))->id;
+    // public function testGetAcceptedHousekeepingCompanyOrderDetailsSuccessfully()
+    // {
+    //     $hkServiceId = $this->createHousekeepingServiceCategory(config('mock_data.hkServiceName'))->id;
 
-        $serviceType = $this->createHouseKeepingServiceType($hkServiceId);
+    //     $serviceType = $this->createHouseKeepingServiceType($hkServiceId);
 
-        $hkSubserviceId = $this->createHKCompanySubServiceCategory->id;
+    //     $hkSubserviceId = $this->createHKCompanySubServiceCategory->id;
 
-        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
+    //     $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
 
-        $hkOrder = $this->createHouseKeepingCompanyOrder($this->customer, $this->vendorInfo, $hkServiceId, $hkSubserviceId);
+    //     $hkOrder = $this->createHouseKeepingCompanyOrder($this->customer, $this->vendorInfo, $hkServiceId, $hkSubserviceId);
 
-        $hkOrderDetails = $this->createHouseKeepingCompanyOrderDetails($hkOrder, $serviceType);
+    //     $hkOrderDetails = $this->createHouseKeepingCompanyOrderDetails($hkOrder, $serviceType);
 
-        $transaction = $this->createTransaction($hkOrder->id, $hkServiceId, $this->customer->id, $this->vendorInfo->id, $this->user->id);
+    //     $transaction = $this->createTransaction($hkOrder->id, $hkServiceId, $this->customer->id, $this->vendorInfo->id, $this->user->id);
 
-        $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+    //     $headers = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
         
-        $response = $this->get('api/housekeepingServices/acceptedOrders/'.$hkOrder->id, $headers);
+    //     $response = $this->get('api/housekeepingServices/acceptedOrders/'.$hkOrder->id, $headers);
     
-        $response->assertOk();
+    //     $response->assertOk();
     
-        $response->assertJson($this->successJson(
-            [
-                "id" => $hkOrder->id,
-                "orderCode" => config('mock_data.hkOrderCode'),
-                "customerName" => $this->customer->name,
-                "desireDate"=> config('mock_data.desireDate'),
-                "desireTime"=> config('mock_data.desireTime'),
-                "desireTimeTo"=> null,
-                "phone" => config('mock_data.phone'),
-                "address" => config('mock_data.address'),
-                "category" => config('mock_data.hkCompanyServiceType.name'),
-                "serviceName" => config('mock_data.hkServiceType'),
-                "duration" => null,
-                "squareFeet" => config('mock_data.squareFeet'),
-                "eta" => config('mock_data.eta'),
-                "point" => config('mock_data.point'),
-                "pricePerPoint" => config('point.houseKeepingService.price_per_point'),
-                "orderStatus" => config('mock_data.orderStatus.inProgress'),
-                "lat" => config('mock_data.latitude'),
-                "long" =>  config('mock_data.longitude'),
-                "totalPrice" => $this->voucher->net_amount,
-                "zone" => $this->zones[config('mock_data.zoneId')],
-                "township" => [
-                    "id"=>  $township->id,
-                    "name"=> $township->township_name
-                ],
-                "vouchers"=>[]
-            ],
-            $this->successStatusCode,
-            $this->successMsg
-        ));
-    }
+    //     $response->assertJson($this->successJson(
+    //         [
+    //             "id" => $hkOrder->id,
+    //             "orderCode" => config('mock_data.hkOrderCode'),
+    //             "customerName" => $this->customer->name,
+    //             "desireDate"=> config('mock_data.desireDate'),
+    //             "desireTime"=> config('mock_data.desireTime'),
+    //             "desireTimeTo"=> null,
+    //             "phone" => config('mock_data.phone'),
+    //             "address" => config('mock_data.address'),
+    //             "category" => config('mock_data.hkCompanyServiceType.name'),
+    //             "serviceName" => config('mock_data.hkServiceType'),
+    //             "duration" => null,
+    //             "squareFeet" => config('mock_data.squareFeet'),
+    //             "eta" => config('mock_data.eta'),
+    //             "point" => config('mock_data.point'),
+    //             "pricePerPoint" => config('point.houseKeepingService.price_per_point'),
+    //             "orderStatus" => config('mock_data.orderStatus.inProgress'),
+    //             "lat" => config('mock_data.latitude'),
+    //             "long" =>  config('mock_data.longitude'),
+    //             "totalPrice" => $this->voucher->net_amount,
+    //             "zone" => $this->zones[config('mock_data.zoneId')],
+    //             "township" => [
+    //                 "id"=>  $township->id,
+    //                 "name"=> $township->township_name
+    //             ],
+    //             "vouchers"=>[]
+    //         ],
+    //         $this->successStatusCode,
+    //         $this->successMsg
+    //     ));
+    // }
 
     public function testGetAcceptedOrderListFailed_WhenServiceIdIsInvalid()
     {

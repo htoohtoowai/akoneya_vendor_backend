@@ -283,7 +283,7 @@ abstract class TestCase extends BaseTestCase
             ],
             [
             'name' => config('mock_data.hkServiceName')
-            ]
+            ],
         ];
 
         ServiceCategory::insert($datas);

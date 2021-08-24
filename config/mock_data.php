@@ -21,6 +21,7 @@ return [
     'houseKeepingServiceId' => 2,
     'airconServiceName' => 'Aircon Service',
     'hkServiceName' => 'House Keeping Service',
+    'electricalServiceName' => 'Electric Service',
     'zoneId' => 12,
     'zoneName' => 'Yangon Region',
     'townshipId' => 12,
@@ -131,4 +132,11 @@ return [
     'subServiceCategoryIdRequired' => 'The sub service category id field is required.',
     'serviceTypeNotFoundMsg' => 'Service type not found.',
     'servicePriceNotFoundMsg' => 'Service price not found.',
+    'electricalItemType' => 'Breaker',
+    'enablePublishStatus' => 1,
+    'electricalSubServiceCategory' => [
+        'name' => 'Maintenance and repair',
+        'priceUnit' => 'hr',
+    ],
+    'electricalServiceTypeName' => 'Light bulb'
 ];
