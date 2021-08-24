@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Food;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Food\FoodPostCommentRequest;
 use App\Http\Resources\Food\FoodPostCommentReplyCreateResource;
+use App\Http\Resources\Food\FoodShopPostCommentCreateResource;
 use App\Http\Resources\Food\FoodShopPostCommentResourceCollection;
 use App\Http\Resources\Food\FoodShopPostReplyResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
@@ -17,6 +18,11 @@ class FoodShopPostCommentController extends Controller
     {
         $this->postCommentService = $postCommentService;
         $this->httpResponseUtility = $httpResponseUtility;
+    }
+
+    public function createComment(FoodPostCommentRequest $request, $postId)
+    {
+        return $this->httpResponseUtility->createResponse(new FoodShopPostCommentCreateResource($this->postCommentService->createComment($request, $postId)));
     }
 
     public function getCommentList(Request $request, $id)
