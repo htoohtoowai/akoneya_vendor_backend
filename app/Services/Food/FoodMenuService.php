@@ -4,14 +4,16 @@ namespace App\Services\Food;
 
 use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
+use App\Repositories\Food\FoodMenuAddonRepository;
 use App\Repositories\Food\FoodMenuOptionRepository;
 use App\Repositories\Food\FoodMenuRepository;
 
 class FoodMenuService
 {
-    public function __construct(FoodMenuRepository $foodMenuRepo, FoodMenuOptionRepository $foodMenuOptionRepo)
+    public function __construct(FoodMenuRepository $foodMenuRepo, FoodMenuOptionRepository $foodMenuOptionRepo, FoodMenuAddonRepository $foodMenuAddonRepo)
     {
         $this->foodMenuRepo = $foodMenuRepo;
+        $this->foodMenuAddonRepo = $foodMenuAddonRepo;
         $this->foodMenuOptionRepo = $foodMenuOptionRepo;
         $this->foodShopServiceCategoryId = config('enums.serviceCategory.foodshop');
     }
@@ -35,7 +37,8 @@ class FoodMenuService
 
         $foodMenu = $this->foodMenuRepo->createFoodMenu($request, $foodShop->id, $vendorUser->vendor_id);
 
-        return $this->foodMenuOptionRepo->createFoodMenuOption($request->options, $foodMenu->id);
+        $this->foodMenuOptionRepo->createFoodMenuOption($request->options, $foodMenu->id);
+        $this->foodMenuAddonRepo->createFoodMenuAddon($request->addons, $foodMenu->id);
     }
 
     public function getAllFoodMenu($filter, $request)
@@ -81,9 +84,17 @@ class FoodMenuService
             $this->foodMenuOptionRepo->deleteOption($request->deleteOptionIds, $foodmenuId);
         }
 
+        if ($request->deleteAddonIds) {
+            $addonData = $this->foodMenuAddonRepo->getByIdsAndFoodMenuId($request->deleteAddonIds, $foodmenuId);
+            if (empty($addonData)) {
+                throw new NotFoundException(trans('message.addOnNotFound'));
+            }
+            $this->foodMenuAddonRepo->deleteAddon($request->deleteAddonIds, $foodmenuId);
+        }
         $this->foodMenuRepo->updateFoodMenu($request, $data, $foodmenuId, $vendorUser->vendor_id, $foodShop->id);
 
-        return $this->foodMenuOptionRepo->createFoodMenuOption($request->options, $foodmenuId);
+        $this->foodMenuOptionRepo->createFoodMenuOption($request->options, $foodmenuId);
+        $this->foodMenuAddonRepo->createFoodMenuAddon($request->addons, $foodmenuId);
     }
 
     public function deleteFoodMenu($request, $foodmenuId)
@@ -103,6 +114,7 @@ class FoodMenuService
 
         $data->delete();
         $this->foodMenuOptionRepo->deleteOptionByFoodMenuId($foodmenuId);
+        $this->foodMenuAddonRepo->deleteAddonByFoodMenuId($foodmenuId);
     }
 
     public function checkValidation($request)

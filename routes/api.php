@@ -99,7 +99,7 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::group(['prefix' => 'food-shops', 'namespace' => 'API\Food'], function () {
             Route::put('{id}/update-available-time', 'FoodShopController@updateAvailabeTime');
-
+            Route::get('check-setup', 'FoodShopServiceController@checkSetup');
             Route::group(['prefix' => 'food-menu'], function () {
                 Route::get('/', 'FoodMenuController@getAllFoodMenu');
                 Route::post('/', 'FoodMenuController@create');
@@ -119,7 +119,14 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/{id}', 'FoodShopPostController@update');
                 Route::delete('/{id}', 'FoodShopPostController@delete');
 
-                Route::get('/{id}/comments', 'FoodShopPostCommentController@getCommentList');
+                Route::group(['prefix' => '/{id}/comments'], function () {
+                    Route::post('/{commentId}/reply', 'FoodShopPostCommentController@createCommentReply');
+                    Route::put('/{commentId}', 'FoodShopPostCommentController@updateComment');
+                    Route::delete('/{commentId}', 'FoodShopPostCommentController@deleteComment');
+                    Route::get('/', 'FoodShopPostCommentController@getCommentList');
+                    Route::get('/{commentId}/reply', 'FoodShopPostCommentController@getReplyList');
+                });
+
                 Route::get('/{id}/likes', 'FoodShopPostLikeController@getLikeList');
             });
             Route::group(['prefix' => 'orders'], function () {
@@ -135,33 +142,50 @@ Route::group(['middleware' => 'localization'], function () {
             Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@orderDetails');
             Route::get('/sub-service-categories', 'ElectricalServiceController@getSubserviceCategory');
             Route::get('/sub-service-categories/{id}/service-types', 'ElectricalServiceController@getServiceType');
+            Route::get('/accepted-orders', 'AcceptedOrderController@getAcceptedOrdersList');
+            Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@getAcceptedOrderDetails');
+
+            Route::group(['prefix' => 'areas'], function () {
+                Route::get('/', 'ServiceAreaController@getAllArea');
+                Route::post('/', 'ServiceAreaController@addArea');
+                Route::put('/{id}', 'ServiceAreaController@updateArea');
+                Route::delete('/{id}', 'ServiceAreaController@deleteArea');
+            });
+
+            Route::get('/service-types', 'ElectricalServiceController@getServiceTypes');
 
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'ElectricalServiceOrderController@getOrderList');
                 Route::get('/{id}', 'ElectricalServiceOrderController@getOrderDetails');
                 Route::post('/confirm', 'ElectricalServiceOrderController@orderConfirm');
                 Route::get('/{id}/cancelOrder', 'ElectricalServiceOrderController@cancelOrder');
+                Route::post('/done', 'ElectricalServiceOrderController@doneOrder');
             });
 
-            Route::get('prices', 'ElectricalServicePriceController@getAllServicePrice');
-            Route::post('prices', 'ElectricalServicePriceController@create');
-            Route::put('prices/{id}', 'ElectricalServicePriceController@update');
-            Route::delete('prices/{id}', 'ElectricalServicePriceController@delete');
+            Route::group(['prefix' => 'prices'], function () {
+                Route::get('/', 'ElectricalServicePriceController@getAllServicePrice');
+                Route::post('/', 'ElectricalServicePriceController@create');
+                Route::put('/{id}', 'ElectricalServicePriceController@update');
+                Route::delete('/{id}', 'ElectricalServicePriceController@delete');
+            });
         });
 
         Route::group(['prefix' => 'water-and-plumbing', 'namespace' => 'API\PlumbingService'], function () {
             Route::get('/accepted-orders', 'AcceptedOrderController@getOrderListsByServiceCategoryId');
             Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@orderDetails');
-            Route::get('/category', 'PlumbingServiceController@getSubServiceCategory');
-            Route::post('/service-price', 'PlumbingServiceController@createServiceTypeWithServicePrice');
-            Route::get('/service-price', 'PlumbingServiceController@getServiceTypeWithServicePrice');
+            Route::get('/service-types', 'WaterPlumbingController@getSubServiceCategory');
+            Route::post('/service-price', 'WaterPlumbingController@createServicePrice');
+            Route::get('/service-price', 'WaterPlumbingController@getServicePrice');
+            Route::put('service-price/{id}', 'WaterPlumbingController@updateServicePrice');
+            Route::delete('service-price/{id}', 'WaterPlumbingController@deleteServicePrice');
 
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'PlumbingServiceOrderController@getOrderList');
+                Route::get('/{id}', 'PlumbingServiceOrderController@getOrderDetails');
                 Route::post('/confirm', 'PlumbingServiceOrderController@orderConfirm');
                 Route::post('/done', 'PlumbingServiceOrderController@orderDone');
+                Route::get('/{id}/cancelOrder', 'PlumbingServiceOrderController@cancelOrder');
             });
-
         });
     });
 });

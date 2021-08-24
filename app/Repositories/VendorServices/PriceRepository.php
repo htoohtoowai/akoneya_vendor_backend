@@ -114,14 +114,4 @@ class PriceRepository extends BaseRepository
     {
         return $this->model::where('vendor_id', $vendorId)->where('service_category_id', $serviceCategoryId)->first();
     }
-
-    public function createPlumbingServicePrice($price, $serviceTypeId, $vendorId)
-    {
-        $this->model->create([
-            'service_category_id' => config('enums.serviceCategory.plumbing'),
-            'service_type_id' => $serviceTypeId,
-            'vendor_id' => $vendorId,
-            'price' => $price,
-        ]);
-    }
 }

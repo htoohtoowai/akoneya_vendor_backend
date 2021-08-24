@@ -48,11 +48,6 @@ class OrderRepository extends BaseRepository
         return OrderVendor::where('order_id', $order->id)->where('vendor_id', $userInfo->vendor_id)->first();
     }
 
-    public function getPendingOrderById($id)
-    {
-        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
-    }
-
     public function orderDetailAccept($id, $vendorId)
     {
         $vendorOrder = $this->getByIdWhenOrderStatusInProgess($id);
@@ -407,10 +402,5 @@ class OrderRepository extends BaseRepository
         $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
 
         return $this->model->where('id', $id)->where('vendor_id', $vendorUser->vendor_id)->first();
-    }
-
-    public function getAreaByOrderId($order, $vendorId)
-    {
-        return ServiceArea::where('zone_id', $order->zone_id)->where('township_id', $order->township_id)->where('vendor_id', $vendorId)->first();
     }
 }

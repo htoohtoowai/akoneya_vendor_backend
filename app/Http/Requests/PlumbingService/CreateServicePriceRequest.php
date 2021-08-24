@@ -4,7 +4,7 @@ namespace App\Http\Requests\PlumbingService;
 
 use App\Http\Requests\BaseRequest;
 
-class CreateServiceTypeRequest extends BaseRequest
+class CreateServicePriceRequest extends BaseRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,12 +24,9 @@ class CreateServiceTypeRequest extends BaseRequest
     public function rules()
     {
         return [
-            'serviceName' => 'required',
-            'mmServiceName' => 'nullable',
-            'description' => 'nullable',
-            'price' => 'required',
-            'subServiceCategoryId' => 'required',
-            'detailDescription' => 'nullable',
+            'subServiceCatId' => 'required',
+            'serviceTypeId' => 'required',
+            'price' => 'required|numeric|min:0',
         ];
     }
 }

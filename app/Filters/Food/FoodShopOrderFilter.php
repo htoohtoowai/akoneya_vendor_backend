@@ -6,12 +6,7 @@ use App\Filters\BaseFilter;
 
 class FoodShopOrderFilter extends BaseFilter
 {
-    protected $filters = ['orderStatus', 'keyword', 'fromDate', 'toDate'];
-
-    public function orderStatus($value)
-    {
-        return $this->builder->where('order_status', $value);
-    }
+    protected $filters = ['keyword', 'fromDate', 'toDate'];
 
     public function fromDate($value)
     {

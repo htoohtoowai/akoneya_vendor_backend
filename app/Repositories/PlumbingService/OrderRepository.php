@@ -3,7 +3,7 @@
 namespace App\Repositories\PlumbingService;
 
 use App\Exceptions\NotFoundException;
-use App\Models\PlumbingService\PlumbingServiceOrderDetail;
+use App\Models\PlumbingService\PlumbingServiceOrderDetails;
 use App\Models\Order;
 use App\Models\OrderVendor;
 use App\Models\PointHistory;
@@ -16,7 +16,7 @@ use App\User;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, PlumbingServiceOrderDetail $plumbingServiceOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel,  CustomerNotificationService $customerNotificationService)
+    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, PlumbingServiceOrderDetails $plumbingServiceOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel,  CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -214,5 +214,36 @@ class OrderRepository extends BaseRepository
     public function getOrderVendorInfo($vendorId)
     {
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->plumbingServiceId)->pluck('order_id');
+    }
+
+    public function cancelOrder($orderId, $request)
+    {
+        $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)
+                                            ->first();
+
+        $getOrder = $this->model->where('service_category_id', $this->plumbingServiceId)
+                                            ->where('id', $orderId)
+                                            ->where('vendor_id', $vendorUser->vendor_id)
+                                            ->where('order_status', $this->inProgessStatus)
+                                            ->first();
+
+        if (!$getOrder) throw new NotFoundException(trans('message.notFoundMsg'));
+
+        $getTransaction = $this->transactionModel->where('reference_id', $orderId)
+                                                ->where('service_id', $this->plumbingServiceId)
+                                                ->where('vendor_id', $vendorUser->vendor_id)
+                                                ->first();    
+        if (!$getTransaction) throw new NotFoundException(trans('message.notFoundMsg'));
+
+        // Cancel Order Status 
+        $getOrder->update(['order_status' => $this->cancelStatus]);
+        $getTransaction->update([
+            'vendor_user_id' => $request->auth_user_id,
+            'status' => $this->cancelStatus,
+        ]);
+        PointHistory::create(['order_id' => $orderId, 'vendor_id' => $vendorUser->vendor_id, 'point' => $getOrder->point, 'order_status' => $this->cancelStatus, 'date' => date('Y-m-d')]);
+
+        $getCustomer = $this->customerInfo($getTransaction->customer_id);
+        $getCustomer->update(['point' => $getCustomer->point + $getOrder->point]);
     }
 }

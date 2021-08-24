@@ -16,7 +16,8 @@ class SubServiceCategoryListResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => changeLanguage($request, $this->name, $this->mm_name, $this->zh_name)
+            'name' => changeLanguage($request, $this->name, $this->mm_name, $this->zh_name),
+
         ];
     }
 }

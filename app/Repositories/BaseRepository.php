@@ -21,6 +21,7 @@ abstract class BaseRepository
         $this->enableDeletedStatus = config('enums.enableDeletedStatus');
         $this->nextId = 0;
         $this->perPage = config('enums.perPage');
+        $this->pendingStatus = config('enums.orderStatus.pending');
     }
 
     public function create(array $data)
@@ -40,7 +41,7 @@ abstract class BaseRepository
                 $query->where('id', '<=', $nextId);
             }
         })
-                            ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
 
         $totalCount = $getAll->count();
 
@@ -144,5 +145,36 @@ abstract class BaseRepository
     public function getBypostIdAndAuthId($postId, $authId)
     {
         return $this->model->where('id', $postId)->where('vendor_id', $authId)->first();
+    }
+
+    public function getPendingOrderById($id)
+    {
+        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
+    }
+
+    public function getAreaByOrderId($order, $vendorId)
+    {
+        return ServiceArea::where('zone_id', $order->zone_id)->where('township_id', $order->township_id)->where('vendor_id', $vendorId)->first();
+    }
+
+    public function getServicePricePaginatedByCategoryId($request, $nextId, $categoryId)
+    {
+        $getAll = $this->model->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })
+            ->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
+            ->where('service_category_id', $categoryId)
+            ->orderBy('id', 'DESC')->limit(10 + 1)->get();
+        $totalCount = $getAll->count();
+        if ($totalCount > 10) {
+            $this->nextId = $getAll[10]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ["result"=>$getAll,"nextId"=>$this->nextId];
     }
 }
