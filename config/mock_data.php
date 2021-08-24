@@ -21,6 +21,7 @@ return [
     'houseKeepingServiceId' => 2,
     'airconServiceName' => 'Aircon Service',
     'hkServiceName' => 'House Keeping Service',
+    'electricalServiceName' => 'Electric Service',
     'zoneId' => 12,
     'zoneName' => 'Yangon Region',
     'townshipId' => 12,
@@ -123,4 +124,6 @@ return [
         'housekeeping' => 2,
     ],
     'foodCategoryName' => 'Chinese food',
+    'electricalItemType' => 'Breaker',
+    'enablePublishStatus' => 1
 ];
