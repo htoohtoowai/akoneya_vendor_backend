@@ -48,6 +48,7 @@ abstract class TestCase extends BaseTestCase
         $this->createHKCompanySubServiceCategory = $this->createHKCompanySubServiceCategory();
         $this->createSuccessMsg = trans('message.createSuccessMsg');
         $this->township = $this->createTownship();
+        $this->buildingType = $this->createBuildingType();
         $this->updateSuccessMsg = trans('message.updateSuccessMsg');
     }
 
@@ -366,6 +367,13 @@ abstract class TestCase extends BaseTestCase
             "vendor_id"=>$this->vendorInfo->id,
             "zone_id"=>config('mock_data.zoneId'),
             "township_id"=>config('mock_data.townshipId')
+        ]);
+    }
+
+    public function createBuildingType()
+    {
+        return  Building::create([
+            "name" => config('mock_data.buildingTypeName')
         ]);
     }
 }

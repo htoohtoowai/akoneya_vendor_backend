@@ -130,5 +130,6 @@ return [
         'name' => 'Maintenance and repair',
         'priceUnit' => 'hr',
     ],
-    'electricalServiceTypeName' => 'Light bulb'
+    'electricalServiceTypeName' => 'Light bulb',
+    'buildingTypeName'=> 'Apartment'
 ];

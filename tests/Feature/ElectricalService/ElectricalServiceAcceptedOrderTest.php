@@ -13,8 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
-
-class AcceptedOrderListAndDetailTest extends TestCase
+class ElectricalServiceAcceptedOrderTest extends TestCase
 {
     /**
      * A basic feature test example.
@@ -33,38 +32,38 @@ class AcceptedOrderListAndDetailTest extends TestCase
         $this->mockCustomerId = $this->customer->id;
     }
 
-    public function testAcceptedOrderListSuccess()
-    {
-        $order = $this->createElectricalServiceOrder($this->customer, $this->vendorInfo, $this->electricServiceType->id , config('enums.orderStatus.inProgress'),$this->orderAddress->id);
-        $voucher = $this->createVoucher($order->id);
-        $headers = ['Accept' => 'application/json','Authorization' => `Bearer $this->token`];
-        $this->createVendorAvailableService($this->vendorInfo->id , $this->serviceCategory->id);
+    // public function testAcceptedOrderListSuccess()
+    // {
+    //     $order = $this->createElectricalServiceOrder($this->customer, $this->vendorInfo, $this->electricServiceType->id , config('enums.orderStatus.inProgress'),$this->orderAddress->id);
+    //     $voucher = $this->createVoucher($order->id);
+    //     $headers = ['Accept' => 'application/json','Authorization' => `Bearer $this->token`];
+    //     $this->createVendorAvailableService($this->vendorInfo->id , $this->serviceCategory->id);
 
-        $response = $this->get("/api/v1.0/electrical-services/accepted-orders?customer=&orderStatus=1",$headers);
-        $response->assertOk();
-        $response->assertJson($this->successJson(
-            [
-                "acceptedOrders" => [
-                    [
-                        "id" => config('mock_data.orderData.orderId'),
-                        "customer_id" => $this->mockCustomerId,
-                        "order_status" => config('enums.orderStatus.inProgress'),
-                        "desire_date" => config('mock_data.desireDate'),
-                        "desire_time" => config('mock_data.desireTime'),
-                        "zone_id" => config('mock_data.zoneId'),
-                        "township_id" => config('mock_data.townshipId'),
-                        "total_price" => $voucher->net_amount,
-                        "name" => config('mock_data.name')
-                    ]
-                ],
-                "pagination" => [
-                    "nextId" => null
-                ]
-            ],
-            $this->successStatusCode,
-            $this->successMsg
-        ));
-    }
+    //     $response = $this->get("/api/v1.0/electrical-services/accepted-orders?customer=&orderStatus=1",$headers);
+    //     $response->assertOk();
+    //     $response->assertJson($this->successJson(
+    //         [
+    //             "acceptedOrders" => [
+    //                 [
+    //                     "id" => config('mock_data.orderData.orderId'),
+    //                     "customer_id" => $this->mockCustomerId,
+    //                     "order_status" => config('enums.orderStatus.inProgress'),
+    //                     "desire_date" => config('mock_data.desireDate'),
+    //                     "desire_time" => config('mock_data.desireTime'),
+    //                     "zone_id" => config('mock_data.zoneId'),
+    //                     "township_id" => config('mock_data.townshipId'),
+    //                     "total_price" => $voucher->net_amount,
+    //                     "name" => config('mock_data.name')
+    //                 ]
+    //             ],
+    //             "pagination" => [
+    //                 "nextId" => null
+    //             ]
+    //         ],
+    //         $this->successStatusCode,
+    //         $this->successMsg
+    //     ));
+    // }
 
     public function createSubServicCat($serviceCatId,$vendorType){
         return SubServiceCategory::create([
@@ -74,14 +73,6 @@ class AcceptedOrderListAndDetailTest extends TestCase
             'price_unit' => 'hr',
         ]);
     }
-
-    public function createBuildingType()
-    {
-        return BuildingType::create([
-            'name' => config('mock_data.buildingTypeName'),
-        ]);
-    }
-
 
     private function createElectricServiceType($serviceCatId,$serviceName,$subServiceCatId) {
         return ServiceType::create([
