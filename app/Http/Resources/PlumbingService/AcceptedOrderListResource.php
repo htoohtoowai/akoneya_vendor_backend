@@ -4,7 +4,7 @@ namespace App\Http\Resources\PlumbingService;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class AccptedOrderListResource extends JsonResource
+class AcceptedOrderListResource extends JsonResource
 {
     /**
      * Transform the resource into an array.

@@ -46,7 +46,7 @@ class ServiceAreaService
 
     public function updateArea(Request $request,int $id = 0)
     {
-        $userInfo = $this->serviceAreaRepo->getUserData($request->auth_user_id);
+        $userInfo = $this->serviceAreaRepo->getUserInfo($request->auth_user_id);
 
         $this->checkAccess($request->auth_user_id);
 
@@ -72,7 +72,7 @@ class ServiceAreaService
 
     public function deleteArea(Request $request, int $id = 0)
     {
-        $userInfo = $this->serviceAreaRepo->getUserData($request->auth_user_id);
+        $userInfo = $this->serviceAreaRepo->getUserInfo($request->auth_user_id);
         
         $this->checkAvailable($id, $userInfo->vendor_id);
         

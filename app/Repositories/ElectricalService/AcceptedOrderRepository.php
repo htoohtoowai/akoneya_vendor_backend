@@ -1,6 +1,6 @@
 <?php 
 
-namespace APP\Repositories\ElectricalService;
+namespace App\Repositories\ElectricalService;
 
 use App\Repositories\BaseRepository;
 use App\Exceptions\NotFoundException;
@@ -21,7 +21,7 @@ class AcceptedOrderRepository extends BaseRepository
         $this->rejectedStatus = config('enums.orderStatus.rejected');
     }
 
-    public function getAcceptedOrderList($filter, $vendorId, $serviceCategoryId, $orderStatus, $nextId = 0, $isIndividual = null)
+    public function getAcceptedOrderList($filter, $vendorId, $serviceCategoryId, $orderStatus, $nextId = 0, $isIndividual)
     {
         return  Order::select(
             'orders.id',
@@ -49,7 +49,7 @@ class AcceptedOrderRepository extends BaseRepository
             ->orderBy('orders.id', 'DESC')->limit(10 + 1)->get();
     }
 
-    public function getAcceptedOrderById($vendorId, $orderStatus, $orderId, $serviceCategoryId, $isIndividual = null)
+    public function getAcceptedOrderById($vendorId, $orderStatus, $orderId, $serviceCategoryId, $isIndividual)
     {
         return Order::where('vendor_id', $vendorId)
             ->where('service_category_id', $serviceCategoryId)
