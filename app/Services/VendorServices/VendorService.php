@@ -7,6 +7,7 @@ use App\Repositories\VendorServices\AreaRepository;
 use App\Repositories\VendorServices\PriceRepository;
 use App\Repositories\VendorServices\ServiceTypeRepository;
 use App\Repositories\VendorServices\VendorRepository;
+use App\Exceptions\NotFoundException;
 
 class VendorService
 {
@@ -75,5 +76,13 @@ class VendorService
         }
 
         return $this->vendorRepo->deleteHKCompanyServiceType($id, $request);
+    }
+
+    public function getSubCategoryListByCategoryIdCheckWithAvailableAuth($id, $authUserId)
+    {
+        if (!$this->vendorRepo->checkAvailableServiceWithAuthId($id, $authUserId)) {
+            throw new NotFoundException(trans('message.vendorServicePermission'));
+        }
+        return $this->vendorRepo->getSubCategoryListByCategoryId($id);
     }
 }
