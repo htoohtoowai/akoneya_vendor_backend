@@ -1,6 +1,6 @@
 <?php 
 
-namespace APP\Repositories\ElectricalService;
+namespace App\Repositories\ElectricalService;
 
 use App\Repositories\BaseRepository;
 use App\Exceptions\NotFoundException;
