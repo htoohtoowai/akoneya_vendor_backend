@@ -96,6 +96,7 @@ return [
     ],
     'orderCode' => '1064',
     'hkOrderCode' => '1065',
+    'electricalOrderCode' => '1066',
         'quantity' => 1,
     'point' => 0,
     'price' => 55000,
