@@ -21,9 +21,9 @@ class WaterPlumbingController extends Controller
         $this->vendorService = $vendorService;
     }
 
-    public function getSubServiceCategory()
+    public function getSubServiceCategory(Request $request)
     {
-        return $this->httpResponseUtility->successResponse(SubServiceCategoryListResource::collection($this->vendorService->getSubCategoryListByCategoryId(config('enums.serviceCategory.plumbing'))));
+        return $this->httpResponseUtility->successResponse(SubServiceCategoryListResource::collection($this->vendorService->getSubCategoryListByCategoryIdCheckWithAvailableAuth(config('enums.serviceCategory.plumbing'), $request->auth_user_id)));
     }
 
     public function createServicePrice(CreateServicePriceRequest $request)
