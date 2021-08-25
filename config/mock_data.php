@@ -108,7 +108,9 @@ return [
     'duration' => 3,
     'squareFeet' => 15,
     'hkfreelancer' => 1,
+    'electricFreelancer' => 1,
     'orderData' => [
+        'orderCode' => '1000',
         'serviceCatId' => 1,
         'airConServiceOrderCode' => 1,
         'manPower' => 5,
@@ -139,9 +141,11 @@ return [
     'electricalItemType' => 'Breaker',
     'enablePublishStatus' => 1,
     'electricalSubServiceCategory' => [
+        'id' => 1,
         'name' => 'Maintenance and repair',
         'priceUnit' => 'hr',
     ],
     'electricalServiceTypeName' => 'Light bulb',
-    'buildingTypeName'=> 'Apartment'
+    'buildingTypeName'=> 'Apartment',
+    'serviceCategoryElectronic' => 'Installation of main brakes',
 ];
