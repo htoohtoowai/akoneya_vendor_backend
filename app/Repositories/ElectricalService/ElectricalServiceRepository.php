@@ -1,6 +1,6 @@
 <?php
 
-namespace APP\Repositories\ElectricalService;
+namespace App\Repositories\ElectricalService;
 
 use Illuminate\Http\Request;
 use App\Repositories\BaseRepository;
