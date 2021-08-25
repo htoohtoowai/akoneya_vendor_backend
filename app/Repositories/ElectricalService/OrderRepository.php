@@ -7,15 +7,14 @@ use App\Models\ElectricalService\ElectricalServiceOrderDetails;
 use App\Models\Order;
 use App\Models\OrderVendor;
 use App\Models\PointHistory;
-use App\Repositories\BaseRepository;
 use App\Models\Service\ServiceArea;
 use App\Models\Service\ServicePrice;
 use App\Models\Service\ServiceType;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Transaction;
+use App\Repositories\BaseRepository;
 use App\Services\CustomerNotificationService;
 use App\User;
-use App\Filters\ElectricalService\DateFilter;
 
 class OrderRepository extends BaseRepository
 {
@@ -42,7 +41,7 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
-    public function getPendingOrderById($id, $isIndividual = null)
+    public function getPendingOrderById($id, $isIndividual)
     {
         return $this->model->where('order_status', $this->pendingStatus)->where('is_individual', $isIndividual)->where('id', $id)->first();
     }
@@ -62,7 +61,7 @@ class OrderRepository extends BaseRepository
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->electricalServiceId)->pluck('order_id');
     }
 
-    public function getOrderList($filter, $nextId = 0, $zones, $township, $orderVendorInfo, $isIndividual = null)
+    public function getOrderList($filter, $nextId = 0, $zones, $township, $orderVendorInfo, $isIndividual)
     {
         return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $isIndividual) {
             if ($nextId != 0) {
@@ -90,9 +89,9 @@ class OrderRepository extends BaseRepository
     public function orderConfirm($request, $serviceCategoryID)
     {
         $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
-  
+
         $vendorOrder = $this->model->where('id', $request->orderId)->where('order_status', $this->pendingStatus)->first();
-  
+
         $transOrder = $this->transactionModel->where('reference_id', $request->orderId)->first();
 
         if ($transOrder) {
@@ -100,7 +99,7 @@ class OrderRepository extends BaseRepository
         }
 
         $this->updatePointHistory($request->orderId, $vendorUser->vendor_id, $this->pendingStatus, $this->inProgessStatus);
-        
+
         // Order Confirm For Electrical Service
         $vendorOrderValidate = $this->model
         ->where('id', $request->orderId)
@@ -108,7 +107,7 @@ class OrderRepository extends BaseRepository
         ->where('vendor_id', 0)->first();
 
         $vendorOrderAvaliable = $this->orderVendorModel->where('order_id', $request->orderId)->where('vendor_id', $vendorUser->vendor_id)->first();
-       
+
         $vendorOrderExist = $this->orderVendorModel->where('order_id', $request->orderId)->first();
 
         if (!$vendorOrderValidate && !$vendorOrderValidate && !$vendorOrderExist || ($vendorOrderValidate && !$vendorOrderAvaliable && $vendorOrderExist)) {
@@ -116,7 +115,7 @@ class OrderRepository extends BaseRepository
         }
 
         $confirmPrice = $this->confirmPrice($request->orderId, $vendorUser->vendor_id);
-     
+
         $transaction = $this->transactionModel->create([
             'reference_id' => $request->orderId,
             'service_id' => $request->serviceCategoryId,
@@ -133,7 +132,8 @@ class OrderRepository extends BaseRepository
 
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
         $notiOrder = $this->model->where('id', $request->orderId)->first();
-        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder);// fcm
+        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder); // fcm
+
         return $transaction;
     }
 
@@ -170,7 +170,7 @@ class OrderRepository extends BaseRepository
         }
 
         $finalPrice = $this->calculateDiscountPrice($realPrice, $orderId, $vendorId);
-        
+
         $order = $this->model->where('id', $orderId)->first();
 
         $order->update([
@@ -187,7 +187,7 @@ class OrderRepository extends BaseRepository
                                             ->where('vendor_id', $vendorId)
                                             ->where('order_status', $this->inProgessStatus)
                                             ->first();
-       
+
         if (!$getPoint) {
             return $realPrice;
         } else {
@@ -205,7 +205,7 @@ class OrderRepository extends BaseRepository
     public function orderDetailAccept($id, $vendorId)
     {
         $vendorOrder = $this->model->where('order_status', 0)->where('id', $id)->first();
-       
+
         if (!$vendorOrder) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
@@ -222,7 +222,7 @@ class OrderRepository extends BaseRepository
     {
         $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)
                                             ->first();
-        
+
         $getOrder = $this->model->where('service_category_id', $this->electricServiceCategoryId)
                                             ->where('id', $orderId)
                                             ->where('vendor_id', $vendorUser->vendor_id)
@@ -244,7 +244,7 @@ class OrderRepository extends BaseRepository
 
         // Cancel Order Status
         $getOrder->update(['order_status' => $this->cancelStatus]);
-     
+
         $getTransaction->update([
             'vendor_user_id' => $request->auth_user_id,
             'status' => $this->cancelStatus,
@@ -286,6 +286,7 @@ class OrderRepository extends BaseRepository
         if ($serviceType) {
             return $this->subServiceCategoryModel->where('id', $serviceType->sub_service_category_id)->where('is_individual', $isIndividual)->first();
         }
+
         return null;
     }
 }
