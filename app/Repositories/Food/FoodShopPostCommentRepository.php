@@ -13,6 +13,15 @@ class FoodShopPostCommentRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
+    public function createComment($postId, $customerId, $comment)
+    {
+        return $this->model->create([
+            'customer_id' => $customerId,
+            'food_shop_post_id' => $postId,
+            'comment' => $comment,
+        ]);
+    }
+
     public function getAllCommentByNextId($nextId, $postId)
     {
         $commentInfos = $this->model->where('replied_post_comment_id', null)->where(function ($query) use ($nextId, $postId) {
@@ -92,6 +101,7 @@ class FoodShopPostCommentRepository extends BaseRepository
     public function deleteComment($postId, $commentId)
     {
         $this->delete($commentId);
-        return $this->model->where('food_shop_post_id',$postId)->count();
+
+        return $this->model->where('food_shop_post_id', $postId)->count();
     }
 }

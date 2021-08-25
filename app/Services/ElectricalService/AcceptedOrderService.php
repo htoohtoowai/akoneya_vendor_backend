@@ -5,14 +5,16 @@ namespace App\Services\ElectricalService;
 use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use Illuminate\Http\Request;
+use App\Repositories\VendorServices\VendorRepository;
 use App\Repositories\ElectricalService\AcceptedOrderRepository;
 use App\Filters\ElectricalService\AcceptedOrderFilter;
 
 class AcceptedOrderService
 {
-    public function __construct(AcceptedOrderRepository $acceptedOrderRepo)
+    public function __construct(AcceptedOrderRepository $acceptedOrderRepo,VendorRepository $vendorRepo)
     {
         $this->acceptedOrderRepo = $acceptedOrderRepo;
+        $this->vendorRepo = $vendorRepo;
         $this->inProgressStatus = config('enums.orderStatus.inProgress');
         $this->doneStatus = config('enums.orderStatus.done');
         $this->rejectedStatus = config('enums.orderStatus.rejected');
@@ -34,11 +36,10 @@ class AcceptedOrderService
         }
 
         $userInfo = $this->acceptedOrderRepo->getUserInfo($request->auth_user_id);
-        $isIndividual = $this->acceptedOrderRepo->isIndividual($userInfo->vendor_id);
-        if (!$isIndividual) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-        $orders = $this->acceptedOrderRepo->getAcceptedOrderList($filter, $userInfo->vendor_id, $serviceCategoryId, $this->orderStatus,(int) $request->nextId, $isIndividual->is_individual);
+
+        $vendor = $this->vendorRepo->getVendorInfo($userInfo->vendor_id);
+
+        $orders = $this->acceptedOrderRepo->getAcceptedOrderList($filter, $userInfo->vendor_id, $serviceCategoryId, $this->orderStatus,(int) $request->nextId, $vendor->is_individual);
 
         $totalCount = $orders->count();
 
@@ -63,11 +64,10 @@ class AcceptedOrderService
         }
 
         $userInfo = $this->acceptedOrderRepo->getUserInfo($request->auth_user_id);
-        $isIndividual = $this->acceptedOrderRepo->isIndividual($userInfo->vendor_id);
-        if (!$isIndividual) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-        $acceptedOrder = $this->acceptedOrderRepo->getAcceptedOrderById($userInfo->vendor_id, $this->orderStatus, $request->orderId, $serviceCategoryId, $isIndividual->is_individual);
+
+        $vendor = $this->vendorRepo->getVendorInfo($userInfo->vendor_id);
+
+        $acceptedOrder = $this->acceptedOrderRepo->getAcceptedOrderById($userInfo->vendor_id, $this->orderStatus, $request->orderId, $serviceCategoryId, $vendor->is_individual);
 
         if (!$acceptedOrder) {
             throw new NotFoundException(trans('message.notFoundMsg'));
