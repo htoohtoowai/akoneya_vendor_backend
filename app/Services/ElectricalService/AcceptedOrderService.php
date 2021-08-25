@@ -4,14 +4,12 @@ namespace App\Services\ElectricalService;
 
 use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
-use Illuminate\Http\Request;
-use App\Repositories\VendorServices\VendorRepository;
 use App\Repositories\ElectricalService\AcceptedOrderRepository;
-use App\Filters\ElectricalService\AcceptedOrderFilter;
+use App\Repositories\VendorServices\VendorRepository;
 
 class AcceptedOrderService
 {
-    public function __construct(AcceptedOrderRepository $acceptedOrderRepo,VendorRepository $vendorRepo)
+    public function __construct(AcceptedOrderRepository $acceptedOrderRepo, VendorRepository $vendorRepo)
     {
         $this->acceptedOrderRepo = $acceptedOrderRepo;
         $this->vendorRepo = $vendorRepo;
@@ -21,14 +19,14 @@ class AcceptedOrderService
         $this->orderStatus = [
             $this->inProgressStatus,
             $this->doneStatus,
-            $this->rejectedStatus
+            $this->rejectedStatus,
         ];
     }
 
     public function getAcceptedOrderList($filter, $request, $serviceCategoryId)
     {
         $this->checkAccess($request->auth_user_id, $serviceCategoryId);
-    
+
         $serviceCategory = $this->acceptedOrderRepo->getServiceCategoryById($serviceCategoryId);
 
         if (!$serviceCategory) {
@@ -39,7 +37,7 @@ class AcceptedOrderService
 
         $vendor = $this->vendorRepo->getVendorInfo($userInfo->vendor_id);
 
-        $orders = $this->acceptedOrderRepo->getAcceptedOrderList($filter, $userInfo->vendor_id, $serviceCategoryId, $this->orderStatus,(int) $request->nextId, $vendor->is_individual);
+        $orders = $this->acceptedOrderRepo->getAcceptedOrderList($filter, $userInfo->vendor_id, $serviceCategoryId, $this->orderStatus, (int) $request->nextId, $vendor->is_individual);
 
         $totalCount = $orders->count();
 
@@ -50,7 +48,7 @@ class AcceptedOrderService
             $this->nextId = null;
         }
 
-        return [ "result" => $orders, "nextId" => $this->nextId ];
+        return ['result' => $orders, 'nextId' => $this->nextId];
     }
 
     public function getOrderDetails($request, $serviceCategoryId)
@@ -75,7 +73,7 @@ class AcceptedOrderService
 
         $acceptedOrderDetails = $this->acceptedOrderRepo->getAcceptedOrderDetailsById($acceptedOrder->id);
 
-        return ["order" => $acceptedOrder, "orderDetails" => $acceptedOrderDetails];
+        return ['order' => $acceptedOrder, 'orderDetails' => $acceptedOrderDetails];
     }
 
     public function checkAccess($authId = 0, $serviceCategoryId = 0)
