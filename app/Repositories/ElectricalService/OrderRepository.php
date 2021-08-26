@@ -41,7 +41,7 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
-    public function getPendingOrderById($id, $isIndividual)
+    public function getElectricalPendingOrderById($id, $isIndividual)
     {
         return $this->model->where('order_status', $this->pendingStatus)->where('is_individual', $isIndividual)->where('id', $id)->first();
     }
