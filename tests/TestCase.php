@@ -20,6 +20,7 @@ use App\Models\Service\SubServiceCategory;
 use App\Models\Service\ServiceType;
 use App\Models\Service\ServiceCategory;
 use App\Models\Township;
+use App\Models\Building;
 use App\Models\Service\ServiceArea;
 use Aws\Api\Service;
 use Faker;
@@ -31,6 +32,7 @@ abstract class TestCase extends BaseTestCase
     public function setUp(): void
     {
         parent::setUp();
+
         $this->successStatusCode = config('http_status.success');
         $this->createStatusCode = config('http_status.created');
         $this->badRequestStatusCode = config('http_status.badRequest');
@@ -49,6 +51,7 @@ abstract class TestCase extends BaseTestCase
         $this->createHKCompanySubServiceCategory = $this->createHKCompanySubServiceCategory();
         $this->createSuccessMsg = trans('message.createSuccessMsg');
         $this->township = $this->createTownship();
+        $this->buildingType = $this->createBuildingType();
         $this->updateSuccessMsg = trans('message.updateSuccessMsg');
     }
 
@@ -373,6 +376,23 @@ abstract class TestCase extends BaseTestCase
             "vendor_id"=>$this->vendorInfo->id,
             "zone_id"=>config('mock_data.zoneId'),
             "township_id"=>config('mock_data.townshipId')
+        ]);
+    }
+
+    public function createBuildingType()
+    {
+        return  Building::create([
+            "name" => config('mock_data.buildingTypeName')
+        ]);
+    }
+
+    public function createElectricalServiceType($subServiceCategoryId)
+    {
+        return ServiceType::create([
+            'service_category_id' => config('mock_data.electricalService'),
+            'service_name' => "Light Switch",
+            'sub_service_category_id' => $subServiceCategoryId,
+            'item_type' => 2,
         ]);
     }
 }

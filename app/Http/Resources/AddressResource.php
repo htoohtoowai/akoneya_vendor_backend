@@ -22,8 +22,6 @@ class AddressResource extends JsonResource
             'address' => $this->address,
             'lat' => $this->lat,
             'long' => $this->long,
-            'zone' => trans('zones.zoneSelections.'.$this->zone_id),
-            'township' => new TownshipListResource($this->township),
         ];
     }
 }
