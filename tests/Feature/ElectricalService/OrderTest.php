@@ -192,7 +192,10 @@ class OrderTest extends TestCase {
                                 "name" => config('mock_data.electricalOrderData.subServiceCategory'),
                             ],
                             "categoryType" => null,
-                            "itemType" => config('mock_data.electricalOrderData.serviceType'),
+                            "itemType" => [
+                                "id" => $this->serviceType->id,
+                                "name" =>config('mock_data.electricalOrderData.serviceType'),
+                            ],
                             "buildingType" => config('mock_data.electricalOrderData.building')
                         ]
                     ],
