@@ -81,7 +81,7 @@ class OrderService
         
         $vendor = $this->vendorRepo->getVendorInfo($vendorId);
 
-        $order = $this->orderRepo->getPendingOrderById($id, $vendor->is_individual);
+        $order = $this->orderRepo->getElectricalPendingOrderById($id, $vendor->is_individual);
 
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
