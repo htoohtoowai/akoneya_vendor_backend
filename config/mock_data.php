@@ -123,9 +123,23 @@ return [
         'housekeeping' => 2,
     ],
     'foodCategoryName' => 'Chinese food',
+    'foodServiceName' => 'Food',
     'electricalSubServiceCategory' => [
         'name' => 'Maintenance and repair',
         'priceUnit' => 'hr',
     ],
-    'electricalServiceTypeName' => 'Light bulb'
+    'electricalServiceTypeName' => 'Light bulb',
+    'electricalServiceName' => 'Electrical Service',
+    'electricalOrderData' => [
+        'orderCode' => 11011,
+        'building' => 'House',
+        'subServiceCategory' => 'Maintenance and repair',
+        'serviceType' => 'Breaker',
+        'priceUnit' => 'hr',
+        'quantity' => 1,
+        'price' => 10000,
+        'note' => "Notes"
+    ],
+    'itemType' => 2,
+    'enablePublishStatus' => 1,
 ];

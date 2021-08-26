@@ -21,6 +21,7 @@ use App\Models\Service\ServiceType;
 use App\Models\Service\ServiceCategory;
 use App\Models\Township;
 use App\Models\Service\ServiceArea;
+use Aws\Api\Service;
 use Faker;
 
 abstract class TestCase extends BaseTestCase
@@ -279,10 +280,16 @@ abstract class TestCase extends BaseTestCase
     {
         $datas = [
             [
-            'name' => config('mock_data.airconServiceName')
+                'name' => config('mock_data.airconServiceName')
             ],
             [
-            'name' => config('mock_data.hkServiceName')
+                'name' => config('mock_data.hkServiceName')
+            ],
+            [
+                'name' => config('mock_data.foodServiceName')
+            ],
+            [
+                'name' => config('mock_data.electricalServiceName')
             ]
         ];
 
@@ -340,7 +347,7 @@ abstract class TestCase extends BaseTestCase
                 'zone_id' => config('zones.zoneSelections.11.id'),
             ],
             [
-                'township_name' => $faker->cityName,
+                'township_name' => config('mock_data.townshipName'),
                 'zone_id' => config('zones.zoneSelections.12.id'),
             ],
             [
