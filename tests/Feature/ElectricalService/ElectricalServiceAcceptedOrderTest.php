@@ -169,6 +169,7 @@ class ElectricalServiceAcceptedOrderTest extends TestCase
         return SubServiceCategory::create([
             'name' => config('mock_data.electricalSubServiceCategory.name'),
             'service_category_id' => $serviceCat->id,
+            'price_unit' => config('mock_data.electricalSubServiceCategory.priceUnit'),
             'is_individual' => null
         ]);
     }
