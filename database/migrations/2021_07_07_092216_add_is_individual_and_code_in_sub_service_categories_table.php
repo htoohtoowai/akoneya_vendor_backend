@@ -16,8 +16,8 @@ class AddIsIndividualAndCodeInSubServiceCategoriesTable extends Migration
         $driver = Schema::connection($this->getConnection())->getConnection()->getDriverName(); 
         Schema::table('sub_service_categories', function (Blueprint $table)  use ($driver) {
             if ('sqlite' === $driver) {
-                $table->boolean('is_individual')->default(''); 
-                $table->boolean('code')->default(''); 
+                $table->boolean('is_individual')->nullable();
+                $table->boolean('code')->nullable();
             } else {
                 $table->boolean('is_individual')->nullable();
                 $table->boolean('code')->nullable();
