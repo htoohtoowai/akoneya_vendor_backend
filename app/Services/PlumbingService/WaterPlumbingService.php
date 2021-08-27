@@ -26,10 +26,10 @@ class WaterPlumbingService
         if (!$this->serviceCatRepo->checkAvailableServiceWithAuthId($this->serviceCategoryId, $request->auth_user_id)) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        if (!$this->subServiceCatRepo->isExistSubCategoryMatchCategory($this->serviceCategoryId, $request->subServiceCatId)) {
+        if (!$this->subServiceCatRepo->isExistSubCategoryMatchCategory($this->serviceCategoryId, $request->subServiceCategoryId)) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
-        if (!$this->serviceTypeRepo->isExitServieTypeMathCategoryAndSubCategory($this->serviceCategoryId, $request->subServiceCatId, $request->serviceTypeId)) {
+        if (!$this->serviceTypeRepo->isExitServieTypeMathCategoryAndSubCategory($this->serviceCategoryId, $request->subServiceCategoryId, $request->serviceTypeId)) {
             throw new NotFoundException(trans('message.serviceTypeNotFound'));
         }
         if ($this->servicePriceRepo->isExistPriceWithServiceTypeAndAuthVendor($request->serviceTypeId, $request->auth_user_id)) {
@@ -44,24 +44,24 @@ class WaterPlumbingService
     }
     public function updateServicePrice($request, $id)
     {
-        $servicePrice = $this->servicePriceRepo->getById($id);
-        if (!$servicePrice) {
+        if (!$this->servicePriceRepo->getById($id)) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         if (!$this->serviceCatRepo->checkAvailableServiceWithAuthId($this->serviceCategoryId, $request->auth_user_id)) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        if (!$this->subServiceCatRepo->isExistSubCategoryMatchCategory($this->serviceCategoryId, $request->subServiceCatId)) {
+        if (!$this->subServiceCatRepo->isExistSubCategoryMatchCategory($this->serviceCategoryId, $request->subServiceCategoryId)) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
-        if (!$this->serviceTypeRepo->isExitServieTypeMathCategoryAndSubCategory($this->serviceCategoryId, $request->subServiceCatId, $request->serviceTypeId)) {
+        if (!$this->serviceTypeRepo->isExitServieTypeMathCategoryAndSubCategory($this->serviceCategoryId, $request->subServiceCategoryId, $request->serviceTypeId)) {
             throw new NotFoundException(trans('message.serviceTypeNotFound'));
         }
        
         $this->servicePriceRepo->update(['service_category_id'=>$this->serviceCategoryId, 'service_type_id'=>$request->serviceTypeId,
         'vendor_id'=>$this->servicePriceRepo->getUserInfo($request->auth_user_id)->vendor_id,'price'=>$request->price], $id);
 
-        return $servicePrice;
+        return $this->servicePriceRepo->getById($id);
+        ;
     }
 
     public function deleteServicePrice($request, $id)
