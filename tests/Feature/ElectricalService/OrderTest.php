@@ -109,7 +109,7 @@ class OrderTest extends TestCase {
         ]);
     }
 
-    public function testElectricalServiceOrderListSuccessfully()
+    public function testOrderListSuccessfully()
     {
         $this->serviceArea = $this->createServiceArea($this->serviceCatId);
         $this->availableService = $this->createVendorAvailableService($this->vendorInfo->id, $this->serviceCatId);
@@ -143,7 +143,7 @@ class OrderTest extends TestCase {
         ));
     }
 
-    public function testElectricalServiceOrderListFailedWithDifferentServiceCategory()
+    public function testOrderListFailedWithInvalidServiceCategory()
     {
         $this->createVendorAvailableService($this->vendorInfo->id, config("enums.serviceCategory.foodshop"));
         $response = $this->json('GET', 'api/electrical-services/orders', [], $this->headers);
@@ -157,7 +157,7 @@ class OrderTest extends TestCase {
 
     }
 
-    public function testElectricalServiceConfirmOrderDetailsSuccessfully()
+    public function testConfirmedOrderDetailSuccessfully()
     {
         $this->serviceArea = $this->createServiceArea($this->serviceCatId);
         $this->availableService = $this->createVendorAvailableService($this->vendorInfo->id, $this->serviceCatId);
@@ -223,7 +223,7 @@ class OrderTest extends TestCase {
         );
     }
 
-    public function testElectricalServiceConfirmOrderDetailsFailedWithWrongId()
+    public function testConfirmedOrderDetailFailedWithInvalidOrderId()
     {
         $wrongId = 190;
         $this->serviceArea = $this->createServiceArea($this->serviceCatId);
@@ -234,7 +234,7 @@ class OrderTest extends TestCase {
             ->assertJson($this->failedJson());
     }
 
-    public function testElectricalServiceCancelOrderSuccessfully()
+    public function testOrderCancelSuccessfully()
     {
         $response = $this->json("GET", "api/electrical-services/orders/{$this->acceptedOrder->id}/cancelOrder", [], $this->headers);
         $response
@@ -242,7 +242,7 @@ class OrderTest extends TestCase {
             ->assertJson($this->successJson(null, $this->successStatusCode, $this->successMsg));
     }
 
-    public function testElectricalServiceCancelOrderFailedWithWorngId()
+    public function testOrderCancelFailedWithInvalidOrderId()
     {
         $wrongId = 112;
         $response = $this->json("GET", "api/electrical-services/orders/{$wrongId}/cancelOrder", [], $this->headers);
@@ -251,7 +251,7 @@ class OrderTest extends TestCase {
             ->assertJson($this->failedJson());
     }
 
-    public function testElectricalServiceOrderDoneSuccessfully()
+    public function testDoneOrderSuccessfully()
     {
         $this->serviceArea = $this->createServiceArea($this->serviceCatId);
         $this->availableService = $this->createVendorAvailableService($this->vendorInfo->id, $this->serviceCatId);
@@ -280,7 +280,7 @@ class OrderTest extends TestCase {
             ->assertJson($this->successJson(null, $this->successStatusCode, $this->successMsg));
     }
 
-    public function testElectricalServiceOrderDoneFailedWithWrongId()
+    public function testDoneOrderFailedWithInvalidOrderId()
     {
         $wrongId = 1234;
         $this->serviceArea = $this->createServiceArea($this->serviceCatId);
