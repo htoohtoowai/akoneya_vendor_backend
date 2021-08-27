@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\ElectricalService;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\Models\Service\SubServiceCategory;
@@ -37,7 +36,7 @@ class ElectricalServicePriceTest extends TestCase
                     ],
                     "serviceType"=>[ 
                         "id"=> $this->serviceType->id,
-                        "name"=> $this->serviceType->service_name
+                        "name"=> config('mock_data.electricalServiceTypeName')
                     ],
                     "price"=>config('mock_data.price')
                 ],
@@ -83,7 +82,7 @@ class ElectricalServicePriceTest extends TestCase
                     ],
                     "serviceType"=>[
                         "id"=> $this->serviceType->id,
-                        "name"=> $this->serviceType->service_name
+                        "name"=> config('mock_data.electricalServiceTypeName')
                     ],
                     "price"=>config('mock_data.price')
                 ],
