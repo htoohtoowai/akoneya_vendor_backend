@@ -61,7 +61,6 @@ class WaterPlumbingService
         'vendor_id'=>$this->servicePriceRepo->getUserInfo($request->auth_user_id)->vendor_id,'price'=>$request->price], $id);
 
         return $this->servicePriceRepo->getById($id);
-        ;
     }
 
     public function deleteServicePrice($request, $id)
