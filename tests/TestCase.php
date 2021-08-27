@@ -390,7 +390,7 @@ abstract class TestCase extends BaseTestCase
     {
         return ServiceType::create([
             'service_category_id' => config('mock_data.electricalService'),
-            'service_name' => "Light Switch",
+            'service_name' => config('mock_data.electricalServiceTypeName'),
             'sub_service_category_id' => $subServiceCategoryId,
             'item_type' => 2,
         ]);

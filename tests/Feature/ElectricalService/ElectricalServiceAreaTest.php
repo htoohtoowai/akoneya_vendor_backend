@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\ElectricalService;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\Models\Township;
@@ -89,8 +88,8 @@ class ElectricalServiceAreaTest extends TestCase
                             'name' => config('zones.zoneSelections.'.$serviceArea->zone_id.'.name'),
                         ],
                         'township' => [
-                            'id' => $town->id,
-                            'name' => $town->township_name,
+                            "id"=>  config('mock_data.townshipId'),
+                            "name"=> config('mock_data.townshipName')
                         ],
                     ],
                 ],
