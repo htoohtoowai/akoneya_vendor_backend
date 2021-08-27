@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Service\ServiceCategory;
 use App\Models\Service\ServiceType;
 use App\Models\Service\SubServiceCategory;
+use App\Models\Transaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
@@ -23,13 +24,13 @@ class ElectricalServiceAcceptedOrderTest extends TestCase
         $this->zones = config('zones.zoneSelections');
         $this->voucher = $this->createVoucher(config('mock_data.orderData.orderId'));
         $this->serviceCat = $this->createServiceCategory();
-        $this->electricSubServiceCat = $this->createElectricSubServiceCat( $this->serviceCat);
+        $this->electricSubServiceCat = $this->createElectricSubServiceCategory( $this->serviceCat);
         $this->electricServiceType = $this->createElectricServiceType( $this->serviceCat->id,config('mock_data.electricalServiceTypeName'),$this->electricSubServiceCat->id);
         $this->electricServiceCategory = $this->createElectricServiceCategory(config('mock_data.serviceCategoryElectronic'));
         $this->createVendorAvailableService($this->vendorInfo->id,  $this->serviceCat->id );
-        $this->createdTownship = Township::where('zone_id', config('mock_data.zoneId'))->first();
         $this->electricOrder = $this->createElectricalServiceOrder($this->customer, $this->vendorInfo,  $this->serviceCat->id);
         $this->electricOrderDetail = $this->createElectricServiceOrderDetail( $this->electricOrder->id, $this->electricServiceType->id,$this->electricSubServiceCat->id);
+        $this->transaction = $this->createTransaction($this->electricOrder->id, $this->electricServiceCategory, $this->customer->id, $this->vendorInfo->id, $this->user->id);
     }
 
     public function testGetAcceptedOrderListSuccessfully()
@@ -41,15 +42,15 @@ class ElectricalServiceAcceptedOrderTest extends TestCase
                 "acceptedOrders" => [
                     [
                         "id" => $this->electricOrder->id,
-                        "customer" => $this->customer->name,
+                        "customer" => config('mock_data.name'),
                         "zone" => $this->zones[config('mock_data.zoneId')],
                         "township" => [
-                            "id"=>  $this->createdTownship->id,
-                            "name"=> $this->createdTownship->township_name
+                            "id"=>  config('mock_data.townshipId'),
+                            "name"=> config('mock_data.townshipName')
                         ],
                         "desireDate"=> config('mock_data.desireDate'),
                         "desireTime"=> config('mock_data.desireTime'),
-                        "totalPrice" => $this->voucher->net_amount,
+                        "totalPrice" => config('mock_data.voucherInfo.netAmount'),
                         "orderStatus" => config('mock_data.orderStatus.inProgress')
                     ]
                 ],
@@ -62,29 +63,6 @@ class ElectricalServiceAcceptedOrderTest extends TestCase
         ));
     }
 
-    public function testGetAcceptedOrderListWithoutData()
-    {
-        $response = $this->get('api/electrical-services/accepted-orders', $this->headers);
-        $response->assertOk();
-        $response->assertJson($this->successJson(
-            [
-                "acceptedOrders" => [],
-                "pagination" => [
-                    "nextId" => null
-                ]
-            ],
-            $this->successStatusCode,
-            $this->successMsg
-        ));
-    }
-
-    public function testAcceptedOrderDetailNotFound()
-    {
-        $response = $this->get("api/electrical-services/accepted-orders/".rand(10,100), $this->headers);
-        $response->assertStatus($this->badRequestStatusCode);
-        $response->assertJson($this->failedJsonForValidation());
-    }
-
     public function testGetAcceptedOrderDetailSuccessfully()
     {
         $response = $this->get('api/electrical-services/accepted-orders/'.$this->electricOrder->id, $this->headers);
@@ -94,14 +72,14 @@ class ElectricalServiceAcceptedOrderTest extends TestCase
                 "id" => $this->electricOrder->id,
                 "customer" => [
                     'id' => $this->customer->id,
-                    'name' => $this->customer->name,
+                    'name' =>  config('mock_data.name'),
                     'phone' => config('mock_data.phone'),
                     'address' => config('mock_data.address'),
                 ],
                 "zone" => $this->zones[config('mock_data.zoneId')],
                 "township" => [
-                    "id"=>  $this->createdTownship->id,
-                    "name"=> $this->createdTownship->township_name
+                    "id"=>  config('mock_data.townshipId'),
+                    "name"=> config('mock_data.townshipName')
                 ],
                 'details' => [
                     [
@@ -111,14 +89,14 @@ class ElectricalServiceAcceptedOrderTest extends TestCase
                         'price' => config('mock_data.electronicServicePrice'),
                         'serviceType' => [
                             'id' => $this->electricSubServiceCat->id,
-                            'name' => $this->electricSubServiceCat->name
+                            'name' => config('mock_data.electricalSubServiceCategory.name')
                         ],
                         'itemType' => [
                             'id' => $this->electricServiceType->id,
-                            'name' => $this->electricServiceType->service_name
+                            'name' => config('mock_data.electricalServiceTypeName')
                         ],
-                        "categoryType" => $this->electricServiceCategory->name,
-                        "buildingType" => $this->buildingType->name
+                        "categoryType" => config('mock_data.serviceCategoryElectronic'),
+                        "buildingType" => config('mock_data.buildingTypeName')
                     ],
                 ],
                 "point" => config('mock_data.point'),
@@ -126,28 +104,28 @@ class ElectricalServiceAcceptedOrderTest extends TestCase
                 "desireDate"=> config('mock_data.desireDate'),
                 "desireTime"=> config('mock_data.desireTime'),
                 "priceDiscount" => 0,
-                "totalPrice" => $this->voucher->net_amount,
+                "totalPrice" =>  config('mock_data.voucherInfo.netAmount'),
                 "orderCode" => config('mock_data.electricalOrderCode'),
                 "orderStatus" => config('mock_data.orderStatus.inProgress'),
                 "lat" => config('mock_data.latitude'),
                 "long" =>  config('mock_data.longitude'),
                 "orderConfirmationInfo" => [
-                    "arrivalTime" => null,
-                    "manPower" => null,
-                    "vehicle" => null,
-                    "estDuration" => null
+                    "arrivalTime" => config('mock_data.eta'),
+                    "manPower" => config('mock_data.manPower'),
+                    "vehicle" => config('mock_data.vehicle'),
+                    "estDuration" => config('mock_data.estDuration')
                 ],
                 "vouchers"=>[
                     [
                         "id" =>  $this->voucher->id,
-                        "code" => $this->voucher->voucher_code,
-                        "totalPrice" =>  $this->voucher->total_price,
-                        "discountPercent" =>  $this->voucher->discount_percent,
-                        "discountAmount" =>  $this->voucher->discount_amount,
-                        "netAmount" =>  $this->voucher->net_amount,
-                        "status"  =>  $this->voucher->status,
+                        "code" => config('mock_data.voucherInfo.voucherCode'),
+                        "totalPrice" => config('mock_data.voucherInfo.totalPrice'),
+                        "discountPercent" =>  config('mock_data.voucherInfo.discountPercent'),
+                        "discountAmount" => config('mock_data.voucherInfo.discountAmount'),
+                        "netAmount" => config('mock_data.voucherInfo.netAmount'),
+                        "status"  =>  config('mock_data.voucherInfo.activeStatus'),
                         "date" => date('Y-m-d H:i:s', strtotime($this->voucher->date)),
-                        "remark" => $this->voucher->remark,
+                        "remark" => config('mock_data.remark'),
                         "sign" => $this->voucher->sign
                     ]
                 ]
@@ -155,6 +133,13 @@ class ElectricalServiceAcceptedOrderTest extends TestCase
             $this->successStatusCode,
             $this->successMsg
         ));
+    }
+
+    public function testAcceptedOrderDetailWithInvalidOrderId()
+    {
+        $response = $this->get("api/electrical-services/accepted-orders/".rand(10,100), $this->headers);
+        $response->assertStatus($this->badRequestStatusCode);
+        $response->assertJson($this->failedJsonForValidation());
     }
 
     public function createServiceCategory()
@@ -165,7 +150,25 @@ class ElectricalServiceAcceptedOrderTest extends TestCase
         ]);
     }
 
-    public function createElectricSubServiceCat($serviceCat){
+    public function createTransaction($orderId, $serviceId, $customerId, $vendorId, $vendorUserId)
+    {
+        return Transaction::create([
+            'reference_id' => $orderId,
+            'service_id' => $serviceId,
+            'customer_id' => $customerId,
+            'vendor_id' => $vendorId,
+            'vehicle' => config('mock_data.vehicle'),
+            'man_power' => config('mock_data.manPower'),
+            'eta' => config('mock_data.eta'),
+            'price' => config('mock_data.electricalOrderData.price') * config('mock_data.electricalOrderData.quantity'),
+            'point' => config('mock_data.point'),
+            'desire_time' => config('mock_data.estDuration'),
+            'status' => config('mock_data.orderStatus.inProgress'),
+            'vendor_user_id'=>$vendorUserId
+        ]);
+    }
+
+    public function createElectricSubServiceCategory($serviceCat){
         return SubServiceCategory::create([
             'name' => config('mock_data.electricalSubServiceCategory.name'),
             'service_category_id' => $serviceCat->id,
