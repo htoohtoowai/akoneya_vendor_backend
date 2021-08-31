@@ -14,7 +14,7 @@ class AddBuildingTypeToWaterPlumbingOrderDetailsTable extends Migration
     public function up()
     {
         Schema::table('water_plumbing_order_details', function (Blueprint $table) {
-            $table->unsignedBigInteger('building_type_id')->after("note");
+            $table->unsignedBigInteger('building_type_id')->after('note')->nullable();
         });
     }
 

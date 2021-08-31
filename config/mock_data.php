@@ -34,6 +34,10 @@ return [
     'airconType' => 'Split Type',
     'airconPower' => '1.5hp',
     'airConserviceType' => 'Aircon installing',
+    'plumbingServiceCategoryName' => 'Plumbing Service',
+    'plumbingServiceType' => 'Water & Plumbing',
+    'plumbingServicePrice'  => 100,
+    'buildingType'  => 'Hall',
     'hkServiceType' => 'Deep Cleaning',
     'orderStatus' => [
         'pending' => 0,
@@ -65,6 +69,9 @@ return [
         'image' => config('mock_data.fakeProfile'),
         'price' => 9000,
         'detailDesc' => 'Cleaning, stocking and supplying designated facility areas (dusting, sweeping, vacuuming, mopping, cleaning ceiling vents, restroom cleaning etc) Performing and documenting routine inspection and maintenance activities. Carry out heavy cleaning tasks and special projects.',
+    ],
+    'plumbingSubServiceType' => [
+        'priceUnit' => 'hr'
     ],
     'deviceId' => '33333333',
     'deviceToken' => 'v1231231232341234',
