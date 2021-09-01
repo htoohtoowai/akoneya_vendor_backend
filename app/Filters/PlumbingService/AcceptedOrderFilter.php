@@ -13,7 +13,7 @@ class AcceptedOrderFilter extends BaseFilter
         return $this->builder->where('order_status',$value);
     }
 
-    public function customer($value)
+    public function personalInfo($value)
     {
         return $this->builder->where('name', 'LIKE', "%{$value}%");
     }

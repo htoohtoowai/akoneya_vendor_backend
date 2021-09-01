@@ -36,6 +36,7 @@ return [
     'airConserviceType' => 'Aircon installing',
     'plumbingServiceCategoryName' => 'Plumbing Service',
     'plumbingServiceType' => 'Water & Plumbing',
+    'plumbingServiceCategory' => 'Water & Plumbing',
     'plumbingServicePrice'  => 100,
     'buildingType'  => 'Hall',
     'hkServiceType' => 'Deep Cleaning',
