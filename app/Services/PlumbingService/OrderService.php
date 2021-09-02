@@ -126,7 +126,6 @@ class OrderService
     public function plumbingServiceOrderDone($serviceCategoryId, $request)
     {
         $vendorUser = $this->vendorUserRepo->getById($request->auth_user_id);
-
         if (!$vendorUser) {
             throw new BadRequestException(trans('message.notFoundMsg'));
         }
