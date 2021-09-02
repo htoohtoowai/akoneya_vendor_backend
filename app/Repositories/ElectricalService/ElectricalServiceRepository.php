@@ -2,24 +2,22 @@
 
 namespace App\Repositories\ElectricalService;
 
-use Illuminate\Http\Request;
-use App\Repositories\BaseRepository;
-use App\Models\Service\ServiceType;
 use App\Models\Service\SubServiceCategory;
-use App\Models\ElectricalService\ElectricalServiceOrderDetails;
+use App\Repositories\BaseRepository;
+use App\Repositories\VendorServices\ServiceTypeRepository;
 
 class ElectricalServiceRepository extends BaseRepository
 {
-    public function __construct(SubServiceCategory $subserviceModel, ServiceType $serviceTypeModel)
+    public function __construct(SubServiceCategory $subserviceModel, ServiceTypeRepository $serviceTypeRepo)
     {
         $this->subserviceModel = $subserviceModel;
-        $this->serviceTypeModel = $serviceTypeModel;
+        $this->serviceTypeRepo = $serviceTypeRepo;
         $this->freelancer = config('enums.vendorType.freelancer');
     }
 
-    public function getSubserviceCategory($serviceCategoryId, $isIndividual)
+    public function getServiceTypeAndPriceWithSubserviceCategory($serviceCategoryId, $isIndividual, $vendorInfoId)
     {
-        return $this->subserviceModel->select('id', 'name')
+        $subServiceCategories = $this->subserviceModel->select('id', 'name')
                                         ->where(function ($query) use ($isIndividual) {
                                             if ($isIndividual == $this->freelancer) {
                                                 $query->where('is_individual', $this->freelancer);
@@ -27,17 +25,10 @@ class ElectricalServiceRepository extends BaseRepository
                                                 $query->where('is_individual', null);
                                             }
                                         })->where('service_category_id', $serviceCategoryId)->get();
-    }
-    public function checkSubsubserviceCategory($subserviceCatId, $serviceCategoryId, $isIndividual)
-    {
-        return $this->subserviceModel->where('id', $subserviceCatId)
-                                    ->where('service_category_id', $serviceCategoryId)
-                                    ->where(function ($query) use ($isIndividual) {
-                                        if ($isIndividual == $this->freelancer) {
-                                            $query->where('is_individual', $this->freelancer);
-                                        } else {
-                                            $query->where('is_individual', null);
-                                        }
-                                    })->first();
+        foreach ($subServiceCategories as $subServiceCategory) {
+            $subServiceCategory['serviceType'] = $this->serviceTypeRepo->getServiceTypeWithPriceBySubserviceCategoryId($subServiceCategory->id, $vendorInfoId);
+        }
+
+        return$subServiceCategories;
     }
 }
