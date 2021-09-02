@@ -41,14 +41,14 @@ class VendorRepository extends BaseRepository
         return $this->vendorAvbSrvModel->where('vendor_id', $vendorUser->vendor_id)->get();
     }
 
-    public function getSubCategoryListByCategoryId($id)
+    public function getSubCategoryListByCategoryId($serviceCategoryid)
     {
-        $serviceCategory = $this->srvCtgModel->where('id', $id)->first();
+        $serviceCategory = $this->srvCtgModel->where('id', $serviceCategoryid)->first();
         if (!$serviceCategory) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
 
-        return SubServiceCategory::where('service_category_id', $id)->orderBy('id', 'DESC')->get();
+        return SubServiceCategory::where('service_category_id', $serviceCategoryid)->orderBy('id', 'DESC')->get();
     }
 
     public function getServiceTypeList($id, $request)
