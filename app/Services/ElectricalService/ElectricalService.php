@@ -2,11 +2,9 @@
 
 namespace App\Services\ElectricalService;
 
-use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
-use Illuminate\Http\Request;
-use App\Repositories\VendorServices\VendorRepository;
 use App\Repositories\ElectricalService\ElectricalServiceRepository;
+use App\Repositories\VendorServices\VendorRepository;
 
 class ElectricalService
 {
@@ -16,13 +14,14 @@ class ElectricalService
         $this->vendorRepo = $vendorRepo;
     }
 
-    public function getSubserviceCategory($authUserId, $serviceCategoryId)
+    public function getServiceTypeAndPriceWithSubserviceCategory($authUserId, $serviceCategoryId)
     {
         $electricalService = $this->serviceRepo->checkAvailableServiceWithAuthId($serviceCategoryId, $authUserId);
         if (!$electricalService) {
             throw new NotFoundException(trans('message.vendorServicePermission'));
         }
         $vendorInfo = $this->vendorRepo->getVendorInfo($electricalService->vendor_id);
-        return $this->serviceRepo->getSubserviceCategory($serviceCategoryId, $vendorInfo->is_individual);
+
+        return $this->serviceRepo->getServiceTypeAndPriceWithSubserviceCategory($serviceCategoryId, $vendorInfo->is_individual, $vendorInfo->id);
     }
 }

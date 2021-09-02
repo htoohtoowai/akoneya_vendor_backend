@@ -68,6 +68,106 @@ class ServicePriceTest extends TestCase {
         $response = $this->json('POST', 'api/water-and-plumbing/service-price', $requestBody, $this->headers);
         $response->assertJson($this->successJson([],$this->createStatusCode,$this->createSuccessMsg));
     }
+    
+    public function testServicePriceAlreadyExist()
+    {
+        $this->servicePrice = $this->createServicePrice($this->serviceType->service_category_id, $this->serviceType->id, $this->vendorInfo->id);
+        $this->createVendorAvaliableService($this->serviceCategory->id, $this->vendorInfo->id);
+        $requestBody = [
+            "subServiceCategoryId"  => $this->subServiceCategory->id,
+            "serviceTypeId"=>$this->serviceType->id,
+            "price"=> config('mock_data.price'),
+        ];
+        $response = $this->json('POST', 'api/water-and-plumbing/service-price', $requestBody, $this->headers);
+        $response->assertJson($this->successJson([],config('http_status.badRequest'),trans('message.alreadyExistServicePrice')));
+    }
+    
+    public function testServiceTypeNotFound()
+    {
+        $this->servicePrice = $this->createServicePrice($this->serviceType->service_category_id, $this->serviceType->id, $this->vendorInfo->id);
+        $this->createVendorAvaliableService($this->serviceCategory->id, $this->vendorInfo->id);
+        $requestBody = [
+            "subServiceCategoryId"  => $this->subServiceCategory->id,
+            "serviceTypeId"=>5,
+            "price"=> config('mock_data.price'),
+        ];
+        $response = $this->json('POST', 'api/water-and-plumbing/service-price', $requestBody, $this->headers);
+        $response->assertJson($this->successJson([],config('http_status.badRequest'),trans('message.serviceTypeNotFound')));
+    }
+    
+    public function testServiceCategoryNotFound()
+    {
+        $this->servicePrice = $this->createServicePrice($this->serviceType->service_category_id, $this->serviceType->id, $this->vendorInfo->id);
+        $this->createVendorAvaliableService($this->serviceCategory->id, $this->vendorInfo->id);
+        $requestBody = [
+            "subServiceCategoryId"  => 5,
+            "serviceTypeId"=>$this->serviceType->id,
+            "price"=> config('mock_data.price'),
+        ];
+        $response = $this->json('POST', 'api/water-and-plumbing/service-price', $requestBody, $this->headers);
+        $response->assertJson($this->successJson([],config('http_status.badRequest'),trans('message.serviceCategoryNotFound')));
+    }
+    
+    public function testUpdateServicePriceSuccessfully()
+    {
+        $this->servicePrice = $this->createServicePrice($this->serviceType->service_category_id, $this->serviceType->id, $this->vendorInfo->id);
+        $this->createVendorAvaliableService($this->serviceCategory->id, $this->vendorInfo->id);
+        $requestBody = [
+            "subServiceCategoryId"  => $this->subServiceCategory->id,
+            "serviceTypeId"=>$this->serviceType->id,
+            "price"=> config('mock_data.plumbingServicePrice'),
+        ];
+        $response = $this->json('PUT', 'api/water-and-plumbing/service-price/'. $this->servicePrice->id, $requestBody, $this->headers);
+        $response->assertOk();
+        $response->assertJson(
+            $this->successJson(
+                [
+                    "id"=>1,
+                    "vendorId"=>$this->vendorInfo->id,
+                    "serviceCategory"=>[
+                        "id"=> config('enums.serviceCategory.plumbing'),
+                        "name"=> config('mock_data.plumbingServiceCategory'),
+                    ],
+                    "serviceType"=>[
+                        "id"=> $this->serviceType->id,
+                        "name"=> config('mock_data.plumbingServiceCategoryName'),
+                    ],
+                    "price"=> config('mock_data.plumbingServicePrice'),
+                ],
+                $this->successStatusCode,
+                $this->successMsg
+            )
+        );
+    }
+
+    public function testDeleteServicePriceSuccessfully()
+    {
+        $this->createVendorAvaliableService($this->serviceCategory->id, $this->vendorInfo->id);
+        $this->servicePrice = $this->createServicePrice($this->serviceType->service_category_id, $this->serviceType->id, $this->vendorInfo->id);
+        $response = $this->json('DELETE', 'api/water-and-plumbing/service-price/'.$this->servicePrice->id, [], $this->headers);
+        $response->assertOk();
+        $response->assertJson(
+            $this->successJson(
+                null,
+                $this->successStatusCode,
+                $this->successMsg
+            )
+        );
+    }
+    
+    public function testDeleteNotFound()
+    {
+        $this->createVendorAvaliableService($this->serviceCategory->id, $this->vendorInfo->id);
+        $this->servicePrice = $this->createServicePrice($this->serviceType->service_category_id, $this->serviceType->id, $this->vendorInfo->id);
+        $response = $this->json('DELETE', 'api/water-and-plumbing/service-price/10', [], $this->headers);
+        $response->assertJson(
+            $this->successJson(
+                null,
+                config('http_status.badRequest'),
+                trans('message.notFoundMsg')
+            )
+        );
+    }
 
     public function createServiceCategory()
     {
