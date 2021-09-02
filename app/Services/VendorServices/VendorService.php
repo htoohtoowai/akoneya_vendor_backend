@@ -78,13 +78,17 @@ class VendorService
         return $this->vendorRepo->deleteHKCompanyServiceType($id, $request);
     }
 
-    public function getSubCategoryListByCategoryIdCheckWithAvailableAuth($serviceCategoryid, $authUserId)
+    public function getSubServiceCategoryWithServiceTypeAndPrice($serviceCategoryid, $authUserId)
     {
-        if (!$this->vendorRepo->checkAvailableServiceWithAuthId($serviceCategoryid, $authUserId)) {
+        $vendor = $this->vendorRepo->checkAvailableServiceWithAuthId($serviceCategoryid, $authUserId);
+        if (!$vendor) {
             throw new NotFoundException(trans('message.vendorServicePermission'));
         }
-        $serviceCategories = $this->vendorRepo->getSubCategoryListByCategoryId($serviceCategoryid);
+        $subServiceCategories = $this->vendorRepo->getSubCategoryListByCategoryId($serviceCategoryid);
+        foreach ($subServiceCategories as $subServiceCategory) {
+            $subServiceCategory['serviceType'] = $this->serviceTypeRepo->getServiceTypeWithPriceBySubserviceCategoryId($serviceCategoryid, $subServiceCategory->id, $vendor->vendor_id);
+        }
 
-        // return $this->vendorRepo->getSubCategoryListByCategoryId($serviceCategoryid);
+        return $subServiceCategories;
     }
 }

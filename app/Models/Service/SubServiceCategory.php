@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class SubServiceCategory extends Model
 {
-    protected $table = "sub_service_categories";
+    protected $table = 'sub_service_categories';
 
     protected $guarded = [];
 
