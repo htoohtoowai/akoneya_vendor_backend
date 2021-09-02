@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\API\ElectricalService;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Resources\ElectricalService\SubServiceCategoryResource;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\ElectricalService\ElectricalService;
-use App\Http\Resources\ElectricalService\SubServiceCategoryResource;
+use Illuminate\Http\Request;
 
 class ElectricalServiceController extends Controller
 {
@@ -21,7 +21,8 @@ class ElectricalServiceController extends Controller
 
     public function getServiceTypes(Request $request)
     {
-        $data = $this->electricalService->getSubserviceCategory($request->auth_user_id, $this->electricalServiceCategoryId);
+        $data = $this->electricalService->getServiceTypeAndPriceWithSubserviceCategory($request->auth_user_id, $this->electricalServiceCategoryId);
+
         return $this->httpResponseUtility->successResponse(SubServiceCategoryResource::collection($data));
     }
 }
