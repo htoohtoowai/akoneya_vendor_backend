@@ -37,7 +37,9 @@ return [
     'airConserviceType' => 'Aircon installing',
     'plumbingServiceCategoryName' => 'Plumbing Service',
     'plumbingServiceType' => 'Water & Plumbing',
+    'plumbingServiceCategory' => 'Water & Plumbing',
     'plumbingServicePrice'  => 100,
+    'servicePriceAlreadyExist'  => 'This service price has already exist.',
     'buildingType'  => 'Hall',
     'hkServiceType' => 'Deep Cleaning',
     'orderStatus' => [

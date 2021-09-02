@@ -15,7 +15,11 @@ class AcceptedOrderFilter extends BaseFilter
 
     public function customer($value)
     {
-        return $this->builder->where('name', 'LIKE', "%{$value}%");
+        return $this->builder->select('orders.*')
+            ->join('personal_information', 'personal_information.client_user_id', '=', 'orders.customer_id')
+            ->where(function ($query) use ($value) {
+                $query->orwhere('personal_information.name', 'LIKE', "%$value%");
+            });
     }
 
     public function fromDate($value)

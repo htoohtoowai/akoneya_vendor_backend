@@ -43,6 +43,11 @@ class Order extends Model
     {
         return $this->belongsTo(Customer::class, 'customer_id', 'id');
     }
+    
+    public function personalInfo()
+    {
+        return $this->belongsTo(PersonalInformation::class, 'client_user_id', 'id');
+    }
 
     public function orderConfirmationInfo()
     {
