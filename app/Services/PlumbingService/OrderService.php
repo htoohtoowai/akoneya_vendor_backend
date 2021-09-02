@@ -9,7 +9,7 @@ use App\Repositories\VendorServices\VendorRepository;
 use App\Repositories\VendorServices\VendorUserRepository;
 use App\Repositories\PointSettingRepository;
 use App\Repositories\TransactionRepository;
-use App\Repositories\Voucher\VoucherRepository;
+use App\Repositories\PlumbingService\VoucherRepository;
 use Illuminate\Http\Request;
 
 class OrderService

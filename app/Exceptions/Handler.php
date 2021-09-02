@@ -73,23 +73,23 @@ class Handler extends ExceptionHandler
             ],$exception->getStatusCode());
         }
 
-        // if ($exception instanceof QueryException) 
-        // {
-        //     return response()->json([
-        //         'result' => null,
-        //         'statusCode' => 500,
-        //         'message' => 'Internal Server Error.',
-        //     ], 500);          
-        // }
+        if ($exception instanceof QueryException) 
+        {
+            return response()->json([
+                'result' => null,
+                'statusCode' => 500,
+                'message' => 'Internal Server Error.',
+            ], 500);          
+        }
 
-        // if ($exception instanceof ErrorException) 
-        // {
-        //     return response()->json([
-        //         'result' => null,
-        //         'statusCode' => 500,
-        //         'message' => 'Internal Server Error.',
-        //     ], 500);          
-        // }
+        if ($exception instanceof ErrorException) 
+        {
+            return response()->json([
+                'result' => null,
+                'statusCode' => 500,
+                'message' => 'Internal Server Error.',
+            ], 500);          
+        }
         return parent::render($request, $exception);
     }
 

@@ -66,7 +66,7 @@ class OrderRepository extends BaseRepository
         $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
   
         $vendorOrder = $this->model->where('id', $request->orderId)->where('order_status', $this->pendingStatus)->first();
-  
+
         $transOrder = $this->transactionModel->where('reference_id', $request->orderId)->first();
 
         if ($transOrder) {
@@ -141,7 +141,7 @@ class OrderRepository extends BaseRepository
                 'price' => $servicePrice->price,
             ]);
 
-            $realPrice += $plumbing_detail->quantity * $servicePrice->price;
+            $realPrice += $servicePrice->price;
         }
 
         $finalPrice = $this->calculateDiscountPrice($realPrice, $orderId, $vendorId);
