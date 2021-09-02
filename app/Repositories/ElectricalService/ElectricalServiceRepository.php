@@ -26,9 +26,9 @@ class ElectricalServiceRepository extends BaseRepository
                                             }
                                         })->where('service_category_id', $serviceCategoryId)->get();
         foreach ($subServiceCategories as $subServiceCategory) {
-            $subServiceCategory['serviceType'] = $this->serviceTypeRepo->getServiceTypeWithPriceBySubserviceCategoryId($subServiceCategory->id, $vendorInfoId);
+            $subServiceCategory['serviceType'] = $this->serviceTypeRepo->getServiceTypeWithPriceBySubserviceCategoryId($serviceCategoryId, $subServiceCategory->id, $vendorInfoId);
         }
 
-        return$subServiceCategories;
+        return $subServiceCategories;
     }
 }
