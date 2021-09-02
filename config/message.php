@@ -44,5 +44,6 @@ return [
     'servicePricenotFoundMsg' => 'Service price not found.',
     'orderIdNotFound' => 'Order id not found',
     'arrivalTimeRequired' => 'The arrival time field is required.',
-    'estDurationRequired' => 'The est duration field is required.'
+    'estDurationRequired' => 'The est duration field is required.',
+    'vendorServicePermission' => 'This vendor does not have permission to access this service.',
 ];
