@@ -3,11 +3,11 @@
 namespace App\Services\VendorServices;
 
 use App\Exceptions\BadRequestException;
+use App\Exceptions\NotFoundException;
 use App\Repositories\VendorServices\AreaRepository;
 use App\Repositories\VendorServices\PriceRepository;
 use App\Repositories\VendorServices\ServiceTypeRepository;
 use App\Repositories\VendorServices\VendorRepository;
-use App\Exceptions\NotFoundException;
 
 class VendorService
 {
@@ -78,11 +78,17 @@ class VendorService
         return $this->vendorRepo->deleteHKCompanyServiceType($id, $request);
     }
 
-    public function getSubCategoryListByCategoryIdCheckWithAvailableAuth($id, $authUserId)
+    public function getSubServiceCategoryWithServiceTypeAndPrice($serviceCategoryid, $authUserId)
     {
-        if (!$this->vendorRepo->checkAvailableServiceWithAuthId($id, $authUserId)) {
+        $vendor = $this->vendorRepo->checkAvailableServiceWithAuthId($serviceCategoryid, $authUserId);
+        if (!$vendor) {
             throw new NotFoundException(trans('message.vendorServicePermission'));
         }
-        return $this->vendorRepo->getSubCategoryListByCategoryId($id);
+        $subServiceCategories = $this->vendorRepo->getSubCategoryListByCategoryId($serviceCategoryid);
+        foreach ($subServiceCategories as $subServiceCategory) {
+            $subServiceCategory['serviceType'] = $this->serviceTypeRepo->getServiceTypeWithPriceBySubserviceCategoryId($serviceCategoryid, $subServiceCategory->id, $vendor->vendor_id);
+        }
+
+        return $subServiceCategories;
     }
 }

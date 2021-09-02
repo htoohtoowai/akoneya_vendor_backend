@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\PlumbingService;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\ElectricalService\ServiceTypeResource;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 class SubServiceCategoryListResource extends JsonResource
 {
@@ -12,7 +12,7 @@ class SubServiceCategoryListResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => changeLanguage($request, $this->name, $this->mm_name, $this->zh_name),
-            'serviceType'=>ServiceTypeResource::collection($this->serviceType)
+            'serviceType' => ServiceTypeResource::collection($this->serviceType),
         ];
     }
 }

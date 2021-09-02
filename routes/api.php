@@ -174,7 +174,7 @@ Route::group(['middleware' => 'localization'], function () {
         Route::group(['prefix' => 'water-and-plumbing', 'namespace' => 'API\PlumbingService'], function () {
             Route::get('/accepted-orders', 'AcceptedOrderController@getOrderListsByServiceCategoryId');
             Route::get('/accepted-orders/{orderId}', 'AcceptedOrderController@orderDetails');
-            Route::get('/service-types', 'WaterPlumbingController@getSubServiceCategory');
+            Route::get('/service-types', 'WaterPlumbingController@getSubServiceCategoryWithServiceTypeAndPrice');
             Route::post('/service-price', 'WaterPlumbingController@createServicePrice');
             Route::get('/service-price', 'WaterPlumbingController@getServicePrice');
             Route::put('service-price/{id}', 'WaterPlumbingController@updateServicePrice');

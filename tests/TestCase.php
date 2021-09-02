@@ -20,7 +20,9 @@ use App\Models\Service\SubServiceCategory;
 use App\Models\Service\ServiceType;
 use App\Models\Service\ServiceCategory;
 use App\Models\Township;
+use App\Models\Building;
 use App\Models\Service\ServiceArea;
+use Aws\Api\Service;
 use Faker;
 
 abstract class TestCase extends BaseTestCase
@@ -49,6 +51,7 @@ abstract class TestCase extends BaseTestCase
         $this->createHKCompanySubServiceCategory = $this->createHKCompanySubServiceCategory();
         $this->createSuccessMsg = trans('message.createSuccessMsg');
         $this->township = $this->createTownship();
+        $this->buildingType = $this->createBuildingType();
         $this->updateSuccessMsg = trans('message.updateSuccessMsg');
     }
 
@@ -280,10 +283,16 @@ abstract class TestCase extends BaseTestCase
     {
         $datas = [
             [
-            'name' => config('mock_data.airconServiceName')
+                'name' => config('mock_data.airconServiceName')
             ],
             [
-            'name' => config('mock_data.hkServiceName')
+                'name' => config('mock_data.hkServiceName')
+            ],
+            [
+                'name' => config('mock_data.foodServiceName')
+            ],
+            [
+                'name' => config('mock_data.electricalServiceName')
             ]
         ];
 
@@ -341,7 +350,7 @@ abstract class TestCase extends BaseTestCase
                 'zone_id' => config('zones.zoneSelections.11.id'),
             ],
             [
-                'township_name' => $faker->cityName,
+                'township_name' => config('mock_data.townshipName'),
                 'zone_id' => config('zones.zoneSelections.12.id'),
             ],
             [
@@ -367,6 +376,23 @@ abstract class TestCase extends BaseTestCase
             "vendor_id"=>$this->vendorInfo->id,
             "zone_id"=>config('mock_data.zoneId'),
             "township_id"=>config('mock_data.townshipId')
+        ]);
+    }
+
+    public function createBuildingType()
+    {
+        return  Building::create([
+            "name" => config('mock_data.buildingTypeName')
+        ]);
+    }
+
+    public function createElectricalServiceType($subServiceCategoryId)
+    {
+        return ServiceType::create([
+            'service_category_id' => config('mock_data.electricalService'),
+            'service_name' => config('mock_data.electricalServiceTypeName'),
+            'sub_service_category_id' => $subServiceCategoryId,
+            'item_type' => 2,
         ]);
     }
 }
