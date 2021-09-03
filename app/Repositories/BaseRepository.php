@@ -132,7 +132,7 @@ abstract class BaseRepository
 
     public function checkAvailableServiceWithAuthId($categoryId, $authId)
     {
-        $vendorId = $this->getUserInfo($authId)->vendor_id; 
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
 
         return VendorAvaliableService::where('service_category_id', $categoryId)->where('vendor_id', $vendorId)->first();
     }
@@ -166,15 +166,15 @@ abstract class BaseRepository
         })
             ->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
             ->where('service_category_id', $categoryId)
-            ->orderBy('id', 'DESC')->limit(10 + 1)->get();
+            ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
         $totalCount = $getAll->count();
-        if ($totalCount > 10) {
-            $this->nextId = $getAll[10]->id;
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
             unset($getAll[$totalCount - 1]);
         } else {
             $this->nextId = null;
         }
 
-        return ["result"=>$getAll,"nextId"=>$this->nextId];
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 }

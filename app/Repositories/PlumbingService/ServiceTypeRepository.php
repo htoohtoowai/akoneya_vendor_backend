@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Repositories\PlumbingService;
 
-use App\Repositories\BaseRepository;
 use App\Models\Service\ServiceType;
+use App\Repositories\BaseRepository;
 
 class ServiceTypeRepository extends BaseRepository
 {
@@ -10,7 +11,8 @@ class ServiceTypeRepository extends BaseRepository
     {
         $this->model = $model;
     }
-    public function isExitServieTypeMathCategoryAndSubCategory($categoryId, $subCategoryId, $id)
+
+    public function getServiceTypeByCategoryAndSubService($categoryId, $subCategoryId, $id)
     {
         return $this->model->where('service_category_id', $categoryId)->where('sub_service_category_id', $subCategoryId)->find($id);
     }

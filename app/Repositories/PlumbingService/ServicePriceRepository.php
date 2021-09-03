@@ -1,20 +1,23 @@
 <?php
+
 namespace App\Repositories\PlumbingService;
 
-use App\Repositories\BaseRepository;
 use App\Models\Service\ServicePrice;
+use App\Repositories\BaseRepository;
 
 class ServicePriceRepository extends BaseRepository
 {
     public function __construct(ServicePrice $model)
     {
         $this->model = $model;
+        $this->perPage = config('enums.perPage');
     }
 
     public function isExistPriceWithServiceTypeAndAuthVendor($serviceTypeId, $authId)
     {
         return $this->model->where('service_type_id', $serviceTypeId)->where('vendor_id', $this->getUserInfo($authId)->vendor_id)->first();
     }
+
     public function createPlumbingServicePrice($serviceCategoryId, $request)
     {
         $this->model->create([
