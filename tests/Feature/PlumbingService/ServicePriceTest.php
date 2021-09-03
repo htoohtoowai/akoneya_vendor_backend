@@ -46,7 +46,7 @@ class ServicePriceTest extends TestCase {
                         ],
                         "serviceType"   => [
                             "id"    => $this->serviceType->id,
-                            "name"  => config('mock_data.plumbingServiceCategoryName')
+                            "name"  => config('mock_data.plumbingServiceType')
                         ],
                         "price"     => config('mock_data.plumbingServicePrice')
                     ]
@@ -130,7 +130,7 @@ class ServicePriceTest extends TestCase {
                     ],
                     "serviceType"=>[
                         "id"=> $this->serviceType->id,
-                        "name"=> config('mock_data.plumbingServiceCategoryName'),
+                        "name"=> config('mock_data.plumbingServiceType'),
                     ],
                     "price"=> config('mock_data.plumbingServicePrice'),
                 ],
@@ -181,7 +181,7 @@ class ServicePriceTest extends TestCase {
     {
         return SubServiceCategory::create([
             'service_category_id' => $this->serviceCategory->id,
-            'name' => config('mock_data.plumbingServiceType'),
+            'name' => config('mock_data.plumbingSubServiceCategory'),
             'price_unit' => config('mock_data.plumbingSubServiceType.priceUnit')
         ]);
     }
@@ -190,7 +190,7 @@ class ServicePriceTest extends TestCase {
     {
         return ServiceType::create([
             'service_category_id' => $serviceId,
-            'service_name' => config('mock_data.plumbingServiceCategoryName'),
+            'service_name' => config('mock_data.plumbingServiceType'),
             'sub_service_category_id' => $subServiceCatId
         ]);
     }

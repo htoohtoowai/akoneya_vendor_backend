@@ -18,8 +18,8 @@ class PlumbingOrderDetailsResource extends JsonResource
             'id' => $this->id,
             'note' => $this->note,
             'price' => $this->price,
-            'serviceType' => changeLanguage($request, $this->subServiceCategory->name, $this->subServiceCategory->mm_name, $this->subServiceCategory->zh_name),
-            'categoryType'=> changeLanguage($request, $this->serviceType->service_name, $this->serviceType->mm_service_name, $this->serviceType->zh_service_name),
+            'categoryType' => changeLanguage($request, $this->subServiceCategory->name, $this->subServiceCategory->mm_name, $this->subServiceCategory->zh_name),
+            'serviceType'=> changeLanguage($request, $this->serviceType->service_name, $this->serviceType->mm_service_name, $this->serviceType->zh_service_name),
             'buildingType' => changeLanguage($request, $this->buildingType->name, $this->buildingType->mm_name, $this->buildingType->zh_name),
         ];
     }

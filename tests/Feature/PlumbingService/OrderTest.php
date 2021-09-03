@@ -30,13 +30,11 @@ class OrderTest extends TestCase {
         $this->serviceType = $this->createPlumbingServiceType($this->serviceCategory->id, $this->subServiceCategory->id);
         $this->servicePrice = $this->createServicePrice($this->serviceType->service_category_id, $this->serviceType->id, $this->vendorInfo->id);
         $this->buildingType = $this->createBuildingType();
-        $this->plumbingOrderDetail = $this->createPlumbingOrderDetail();
+        $this->plumbingOrderDetail = $this->createPlumbingOrderDetail($this->plumbingOrder->id, $this->serviceType->id, $this->subServiceCategory->id, $this->buildingType->id);
     }
 
     public function testOrderListSuccessfully()
     {
-        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
-
         $this->createVendorAvaliableService($this->serviceCategory->id, $this->vendorInfo->id);
         $voucher = $this->createVoucher($this->plumbingOrder->id);
 
@@ -48,11 +46,11 @@ class OrderTest extends TestCase {
                 "orders" => [
                     [
                         "id" => $this->plumbingOrder->id,
-                        "customer" => $this->customer->name,
+                        "customer" => config('mock_data.name'),
                         "zone" => $this->zones[config('mock_data.zoneId')],
-                        "township" => [
-                            "id"=>  $township->id,
-                            "name"=> $township->township_name
+                        'township' => [
+                            'id' => config('mock_data.townshipId'),
+                            'name' => config('mock_data.townshipName'),
                         ],
                         "desireDate"=> config('mock_data.desireDate'),
                         "desireTime"=> config('mock_data.desireTime'),
@@ -70,8 +68,6 @@ class OrderTest extends TestCase {
 
     public function testOrderDetailSuccessfully()
     {
-        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
-
         $this->createVendorAvaliableService($this->serviceCategory->id, $this->vendorInfo->id);
         $voucher = $this->createVoucher($this->plumbingOrder->id);
 
@@ -81,15 +77,15 @@ class OrderTest extends TestCase {
                 [
                     "id" => $this->plumbingOrder->id,
                     "orderCode" => $this->plumbingOrder->order_code,
-                    "customerName" => $this->customer->name,
+                    "customerName" => config('mock_data.name'),
                     "desireDate" => config('mock_data.desireDate'),
                     "desireTime" => config('mock_data.desireTime'),
-                    "priceDiscount" => config('mock_data.point') * config('point.airconservice.price_per_point'),
+                    "priceDiscount" => config('mock_data.point') * config('point.plumbingService.price_per_point'),
                     "totalPrice" => $voucher->net_amount,
                     "zone" => $this->zones[config('mock_data.zoneId')],
                     "township" => [
-                        "id"=>  $township->id,
-                        "name"=> $township->township_name
+                        "id"=>  config('mock_data.townshipId'),
+                        "name"=> config('mock_data.townshipName'),
                     ],
                     "details" => [
                         [
@@ -97,7 +93,7 @@ class OrderTest extends TestCase {
                             "note"  => config('mock_data.note'),
                             "price" => config('mock_data.totalPrice'),
                             "serviceType"   => config('mock_data.plumbingServiceType'),
-                            "categoryType"  => config('mock_data.plumbingServiceCategoryName'),
+                            "categoryType"  => config('mock_data.plumbingSubServiceCategory'),
                             "buildingType"  => config('mock_data.buildingType')
                         ]
                     ]
@@ -119,7 +115,7 @@ class OrderTest extends TestCase {
             'arrivalTime' => $this->plumbingOrder->desire_time,
             'manPower' => config('mock_data.orderData.manPower'),
             'vehicle' => config('mock_data.orderData.vehicle'),
-            'estDuration' => config('mock_data.orderData.estDuration'),
+            'estDuration' => config('mock_data.estDuration'),
 
         ];
         $response = $this->json('POST', '/api/water-and-plumbing/orders/confirm', $requestBody, $this->headers);
@@ -133,7 +129,6 @@ class OrderTest extends TestCase {
     public function testAcceptedOrderListSuccessfully()
     {
         $this->inProgressOrder = $this->createPlumbingOrder($this->vendorInfo, $this->serviceCategory->id, config('enums.orderStatus.inProgress'));
-        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
         $voucher = $this->createVoucher($this->inProgressOrder->id);
         $response = $this->get('/api/water-and-plumbing/accepted-orders', $this->headers);
         $response->assertOk();
@@ -142,11 +137,11 @@ class OrderTest extends TestCase {
                 "acceptedOrders" => [
                     [
                         "id" => $this->inProgressOrder->id,
-                        "customer" => $this->customer->name,
+                        "customer" => config('mock_data.name'),
                         "zone" => $this->zones[config('mock_data.zoneId')],
                         "township" => [
-                            "id"=>  $township->id,
-                            "name"=> $township->township_name
+                            "id"=>  config('mock_data.townshipId'),
+                            "name"=> config('mock_data.townshipName'),
                         ],
                         "desireDate"=> config('mock_data.desireDate'),
                         "desireTime"=> config('mock_data.desireTime'),
@@ -167,7 +162,8 @@ class OrderTest extends TestCase {
     public function testAcceptedOrderDetailSuccessfully()
     {
         $this->inProgressOrder = $this->createPlumbingOrder($this->vendorInfo, $this->serviceCategory->id, config('enums.orderStatus.inProgress'));
-        $township = Township::where('zone_id', config('mock_data.zoneId'))->first();
+        $this->plumbingOrderDetail = $this->createPlumbingOrderDetail($this->inProgressOrder->id, $this->serviceType->id, $this->subServiceCategory->id, $this->buildingType->id);
+        $this->createTransaction($this->inProgressOrder);
         $voucher = $this->createVoucher($this->inProgressOrder->id);
         $response = $this->get('/api/water-and-plumbing/accepted-orders/'. $this->inProgressOrder->id, $this->headers);
         $response->assertOk();
@@ -182,16 +178,51 @@ class OrderTest extends TestCase {
                 ],
                 "zone" => $this->zones[config('mock_data.zoneId')],
                 "township" => [
-                    "id"=>  $township->id,
-                    "name"=> $township->township_name
+                    "id"=>  config('mock_data.townshipId'),
+                    "name"=> config('mock_data.townshipName'),
                 ],
-                "details"   => [
-
-                ],              
+                "details" => [
+                    [
+                        "id"    => $this->plumbingOrderDetail->id,
+                        "note"  => config('mock_data.note'),
+                        "price" => config('mock_data.totalPrice'),
+                        "serviceTypeId"   => $this->serviceType->id,
+                        "serviceType"   => config('mock_data.plumbingServiceType'),
+                        "subServiceCategoryId"  => $this->subServiceCategory->id,
+                        "subServiceCategory"  => config('mock_data.plumbingSubServiceCategory'),
+                        "buildingType"  => config('mock_data.buildingType')
+                    ]
+                ],
+                "point" => config('mock_data.point'),           
+                "pricePerPoint" => config('point.plumbingService.price_per_point'),     
                 "desireDate"=> config('mock_data.desireDate'),
                 "desireTime"=> config('mock_data.desireTime'),
+                "priceDiscount" => config('mock_data.point') * config('point.plumbingService.price_per_point'),
                 "totalPrice" => $voucher->net_amount,
-                "orderStatus"   => config('enums.orderStatus.inProgress')
+                "orderCode"     => $this->inProgressOrder->order_code,
+                "orderStatus"   => config('enums.orderStatus.inProgress'),
+                "lat" => config("mock_data.addressLatitude"),
+                "long" => config("mock_data.addressLongitude"),
+                'orderConfirmationInfo' => [
+                    'arrivalTime' => config('mock_data.eta'),
+                    'manPower' => config('mock_data.manPower'),
+                    'vehicle' => config('mock_data.vehicle'),
+                    'estDuration' => config('mock_data.estDuration'),
+                ],
+                'vouchers' => [
+                    [
+                        'id' => $voucher->id,
+                        'code' => config('mock_data.voucherInfo.voucherCode'),
+                        'totalPrice' => config('mock_data.voucherInfo.totalPrice'),
+                        'discountPercent' => config('mock_data.voucherInfo.discountPercent'),
+                        'discountAmount' => config('mock_data.voucherInfo.discountAmount'),
+                        'netAmount' => config('mock_data.voucherInfo.netAmount'),
+                        'status' => config('mock_data.voucherInfo.activeStatus'),
+                        'date' => date('Y-m-d H:i:s', strtotime($voucher->date)),
+                        'remark' => config('mock_data.remark'),
+                        'sign' => $voucher->sign,
+                    ],
+                ],
             ],
             $this->successStatusCode,
             $this->successMsg
@@ -206,19 +237,19 @@ class OrderTest extends TestCase {
 
         $requestBody = [
             'orderId' =>  $this->inProgressOrder->id,
-            'discountPercent' => "",
-            'discountAmount' => 2000,
-            'remark' => config('mock_data.orderData.manPower'),
+            'discountPercent' => config('mock_data.voucher_info.discountPercent'),
+            'discountAmount' => config('mock_data.voucher_info.discountAmount'),
+            'remark' => config('mock_data.voucher_info.manPower'),
+            "sign" => null,
             'details' => [
                 [
                     'serviceTypeId' => $this->serviceType->id,
                     'isFreeText' => true,
                     'description' => "Dosmetic Maintainance",
                     "isFoc" => false,
-                    "price" => 500,
-                    "qty"   => 5,
-                    "discountPercent"   =>  "",
-                    "discountAmount"    => 2000
+                    "price" => config('mock_data.plumbingServicePrice'),
+                    "discountPercent"   =>  config('mock_data.voucher_info.discountPercent'),
+                    "discountAmount"    => config('mock_data.voucher_info.discountAmount')
                 ]
             ],
         ];
@@ -290,18 +321,6 @@ class OrderTest extends TestCase {
         ]);
     }
 
-    public function createPlumbingOrderDetail()
-    {
-        return PlumbingServiceOrderDetails::create([
-            'order_id' => $this->plumbingOrder->id,
-            'service_type_id' => $this->serviceType->id,
-            'sub_service_category_id' => $this->subServiceCategory->id,
-            'building_type_id' => $this->buildingType->id,
-            'note' => config('mock_data.note'),
-            'price' => config('mock_data.totalPrice')
-        ]);
-    }
-
     public function createBuildingType()
     {
         return Building::create([
@@ -313,7 +332,7 @@ class OrderTest extends TestCase {
     {
         return SubServiceCategory::create([
             'service_category_id' => $this->serviceCategory->id,
-            'name' => config('mock_data.plumbingServiceType'),
+            'name' => config('mock_data.plumbingSubServiceCategory'),
             'price_unit' => config('mock_data.plumbingSubServiceType.priceUnit')
         ]);
     }
@@ -322,8 +341,20 @@ class OrderTest extends TestCase {
     {
         return ServiceType::create([
             'service_category_id' => $serviceId,
-            'service_name' => config('mock_data.plumbingServiceCategoryName'),
+            'service_name' => config('mock_data.plumbingServiceType'),
             'sub_service_category_id' => $subServiceCatId
+        ]);
+    }
+
+    public function createPlumbingOrderDetail($orderId, $serviceTypeId, $subCategoryId, $buildingTypeId)
+    {
+        return PlumbingServiceOrderDetails::create([
+            'order_id' => $orderId,
+            'service_type_id' => $serviceTypeId,
+            'sub_service_category_id' => $subCategoryId,
+            'building_type_id' => $buildingTypeId,
+            'note' => config('mock_data.note'),
+            'price' => config('mock_data.totalPrice')
         ]);
     }
     
@@ -347,9 +378,9 @@ class OrderTest extends TestCase {
             'vendor_user_id' => $this->user->id,
             'man_power' => config('mock_data.orderData.manPower'),
             'vehicle' => config('mock_data.orderData.vehicle'),
-            'eta' => config('mock_data.orderData.eta'),
+            'eta' => config('mock_data.eta'),
             'status' => config('enums.orderStatus.inProgress'),
-            'desire_time' => config('mock_data.desireTime'),
+            'desire_time' => config('mock_data.estDuration'),
         ]);
     }
 }
