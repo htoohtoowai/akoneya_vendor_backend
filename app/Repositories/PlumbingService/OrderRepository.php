@@ -3,20 +3,19 @@
 namespace App\Repositories\PlumbingService;
 
 use App\Exceptions\NotFoundException;
-use App\Models\PlumbingService\PlumbingServiceOrderDetails;
 use App\Models\Order;
 use App\Models\OrderVendor;
+use App\Models\PlumbingService\PlumbingServiceOrderDetails;
 use App\Models\PointHistory;
 use App\Models\Service\ServicePrice;
 use App\Models\Transaction;
-use App\Models\Vendors\VendorInformation;
 use App\Repositories\BaseRepository;
 use App\Services\CustomerNotificationService;
 use App\User;
 
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, PlumbingServiceOrderDetails $plumbingServiceOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel,  CustomerNotificationService $customerNotificationService)
+    public function __construct(Order $model, User $vendorUsrModel, Transaction $transactionModel, PlumbingServiceOrderDetails $plumbingServiceOrdDetailModel, ServicePrice $srvPriceModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel, CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -35,36 +34,34 @@ class OrderRepository extends BaseRepository
         $this->customerNotificationService = $customerNotificationService;
     }
 
-    public function getOrderList($filter,$nextId, $zones, $township, $orderVendorInfo)
+    public function getOrderList($filter, $nextId, $zones, $township, $orderVendorInfo)
     {
         return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
 
-                if ($nextId != 0) {
-                    $query->where('id', '<=', $nextId);
-                }
+            $query->where('service_category_id', $this->plumbingServiceId);
 
-                $query->where('service_category_id', $this->plumbingServiceId);
+            if (count($orderVendorInfo) != 0) {
+                $query->where(function ($q) use ($orderVendorInfo) {
+                    $q->whereIn('id', $orderVendorInfo);
+                    $q->where('vendor_id', 0);
+                    $q->orWhere('order_status', $this->pendingStatus);
+                });
+            }
 
-                if (count($orderVendorInfo) != 0) {
-                    $query->where(function ($q) use ($orderVendorInfo) {
-                        $q->whereIn('id', $orderVendorInfo);
-                        $q->where('vendor_id', 0);
-                        $q->orWhere('order_status', $this->pendingStatus);
-                    });
-                }
-
-                $query->where('vendor_id', 0);
-                $query->where('order_status', $this->pendingStatus);
-                $query->whereIn('zone_id', $zones);
-                $query->whereIn('township_id', $township);
-
-            })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+            $query->where('vendor_id', 0);
+            $query->where('order_status', $this->pendingStatus);
+            $query->whereIn('zone_id', $zones);
+            $query->whereIn('township_id', $township);
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
     }
-    
+
     public function orderConfirm($request, $serviceCategoryID)
     {
         $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
-  
+
         $vendorOrder = $this->model->where('id', $request->orderId)->where('order_status', $this->pendingStatus)->first();
 
         $transOrder = $this->transactionModel->where('reference_id', $request->orderId)->first();
@@ -74,7 +71,7 @@ class OrderRepository extends BaseRepository
         }
 
         $this->updatePointHistory($request->orderId, $vendorUser->vendor_id, $this->pendingStatus, $this->inProgessStatus);
-        
+
         // Order Confirm For Water and Plaming Service
         $vendorOrderValidate = $this->model
         ->where('id', $request->orderId)
@@ -82,7 +79,7 @@ class OrderRepository extends BaseRepository
         ->where('vendor_id', 0)->first();
 
         $vendorOrderAvaliable = $this->orderVendorModel->where('order_id', $request->orderId)->where('vendor_id', $vendorUser->vendor_id)->first();
-       
+
         $vendorOrderExist = $this->orderVendorModel->where('order_id', $request->orderId)->first();
 
         if (!$vendorOrderValidate && !$vendorOrderValidate && !$vendorOrderExist || ($vendorOrderValidate && !$vendorOrderAvaliable && $vendorOrderExist)) {
@@ -90,7 +87,7 @@ class OrderRepository extends BaseRepository
         }
 
         $confirmPrice = $this->confirmPrice($request->orderId, $vendorUser->vendor_id);
-     
+
         $transaction = $this->transactionModel->create([
             'reference_id' => $request->orderId,
             'service_id' => $request->serviceCategoryId,
@@ -107,7 +104,8 @@ class OrderRepository extends BaseRepository
 
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
         $notiOrder = $this->model->where('id', $request->orderId)->first();
-        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder);// fcm
+        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder); // fcm
+
         return $transaction;
     }
 
@@ -210,7 +208,7 @@ class OrderRepository extends BaseRepository
         ]);
         $this->updatePointHistory($order->id, $order->vendor_id, $this->inProgessStatus, $order->order_status);
     }
-    
+
     public function getOrderVendorInfo($vendorId)
     {
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->plumbingServiceId)->pluck('order_id');
@@ -227,15 +225,19 @@ class OrderRepository extends BaseRepository
                                             ->where('order_status', $this->inProgessStatus)
                                             ->first();
 
-        if (!$getOrder) throw new NotFoundException(trans('message.notFoundMsg'));
+        if (!$getOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
 
         $getTransaction = $this->transactionModel->where('reference_id', $orderId)
                                                 ->where('service_id', $this->plumbingServiceId)
                                                 ->where('vendor_id', $vendorUser->vendor_id)
-                                                ->first();    
-        if (!$getTransaction) throw new NotFoundException(trans('message.notFoundMsg'));
+                                                ->first();
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
 
-        // Cancel Order Status 
+        // Cancel Order Status
         $getOrder->update(['order_status' => $this->cancelStatus]);
         $getTransaction->update([
             'vendor_user_id' => $request->auth_user_id,

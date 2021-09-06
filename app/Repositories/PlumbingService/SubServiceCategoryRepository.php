@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Repositories\PlumbingService;
 
-use App\Repositories\BaseRepository;
 use App\Models\Service\SubServiceCategory;
+use App\Repositories\BaseRepository;
 
 class SubServiceCategoryRepository extends BaseRepository
 {
@@ -11,7 +12,7 @@ class SubServiceCategoryRepository extends BaseRepository
         $this->model = $model;
     }
 
-    public function isExistSubCategoryMatchCategory($categoryId, $id)
+    public function getSubServiceByIdAndCategoryId($categoryId, $id)
     {
         return $this->model->where('service_category_id', $categoryId)->find($id);
     }

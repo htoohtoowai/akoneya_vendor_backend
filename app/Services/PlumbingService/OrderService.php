@@ -5,16 +5,16 @@ namespace App\Services\PlumbingService;
 use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Repositories\PlumbingService\OrderRepository;
-use App\Repositories\VendorServices\VendorRepository;
-use App\Repositories\VendorServices\VendorUserRepository;
+use App\Repositories\PlumbingService\VoucherRepository;
 use App\Repositories\PointSettingRepository;
 use App\Repositories\TransactionRepository;
-use App\Repositories\PlumbingService\VoucherRepository;
+use App\Repositories\VendorServices\VendorRepository;
+use App\Repositories\VendorServices\VendorUserRepository;
 use Illuminate\Http\Request;
 
 class OrderService
 {
-    public function __construct(OrderRepository $orderRepo,VendorRepository $vendorRepo, VendorUserRepository $vendorUserRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, VoucherRepository $voucherRepo)
+    public function __construct(OrderRepository $orderRepo, VendorRepository $vendorRepo, VendorUserRepository $vendorUserRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, VoucherRepository $voucherRepo)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
@@ -60,16 +60,16 @@ class OrderService
 
         return ['result' => $orders, 'nextId' => $this->nextId];
     }
-    
+
     public function getOrderDetails($id, $authUserId)
     {
         $order = $this->orderRepo->getPendingOrderById($id);
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        
+
         $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
-       
+
         $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
 
         if (!$area) {
@@ -81,19 +81,21 @@ class OrderService
                 throw new BadRequestException(trans('message.notFoundMsg'));
             }
         }
+
         return $order;
     }
 
     public function confirmOrder($request)
     {
         $this->checkValidation($request);
+
         $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
-  
+
         return $this->orderRepo->orderConfirm($request, $serviceCategory->id);
     }
 
     public function checkValidation($request)
-    {   
+    {
         $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
         $order = $this->orderRepo->getById($request->orderId);
 
@@ -158,7 +160,7 @@ class OrderService
 
         $this->voucherRepo->storeVoucher($request, $order);
     }
-    
+
     public function doneOrder($serviceCatId, $request)
     {
         $vendorUser = $this->vendorUserRepo->getById($request->auth_user_id);
@@ -194,6 +196,6 @@ class OrderService
 
     public function cancelOrder($orderId, $request)
     {
-        return $this->orderRepo->cancelOrder( $orderId, $request);
+        return $this->orderRepo->cancelOrder($orderId, $request);
     }
 }
