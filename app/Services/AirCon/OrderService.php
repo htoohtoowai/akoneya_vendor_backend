@@ -65,6 +65,12 @@ class OrderService
 
     public function checkValidation($request)
     {
+        //Api for Aircon and HouseKeeping Service
+        if($request->serviceCategoryId != 1 && $request->serviceCategoryId != 2)
+        {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
         $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
         $order = $this->orderRepo->getById($request->orderId);
 
