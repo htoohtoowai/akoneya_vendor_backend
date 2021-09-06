@@ -41,8 +41,8 @@ class ServicePriceTest extends TestCase {
                         "id"    => $this->servicePrice->id,
                         "vendorId"  => $this->vendorInfo->id,
                         "serviceCategory"   => [
-                            "id"    => $this->serviceCategory->id,
-                            "name"  => config('mock_data.plumbingServiceCategory')
+                            "id"=> $this->subServiceCategory->id,
+                            "name"=> config('mock_data.plumbingSubServiceCategory'),
                         ],
                         "serviceType"   => [
                             "id"    => $this->serviceType->id,
@@ -164,7 +164,7 @@ class ServicePriceTest extends TestCase {
             $this->successJson(
                 null,
                 config('http_status.badRequest'),
-                trans('message.notFoundMsg')
+                trans('message.servicePricenotFoundMsg')
             )
         );
     }
