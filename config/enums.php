@@ -70,4 +70,18 @@ return [
             '4' => 'snack',
         ],
     ],
+    'survey' => [
+        'notSurvey' => 0,
+        'survey'    => 1,
+        'pending'   => 2,
+        'done'      => 3
+    ],
+    'quotation' => [
+        'createdByVendor'   => 0,
+        'sendToCustomer'    => 1,
+        'rejectCustomer'     => 2,
+        'acceptCustomer'     => 3,
+        'rejectOperator'     => 4,
+        'acceptOperator'    => 5,
+    ]
 ];

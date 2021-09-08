@@ -22,6 +22,7 @@ abstract class BaseRepository
         $this->nextId = 0;
         $this->perPage = config('enums.perPage');
         $this->pendingStatus = config('enums.orderStatus.pending');
+        $this->notSurvey = config('enums.survey.notSurvey');
     }
 
     public function create(array $data)
@@ -177,4 +178,9 @@ abstract class BaseRepository
 
         return ['result' => $getAll, 'nextId' => $this->nextId];
     }
+
+    // public function getPendingOrderByIdWithSurvey($id)
+    // {
+    //     return $this->model->where('survey_status', '<>', $this->notSurvey)->where('order_status', $this->pendingStatus)->where('id', $id)->first();
+    // }
 }
