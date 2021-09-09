@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\AirCon;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AirCon\QuotationCreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\AirCon\QuotationService;
 use Illuminate\Http\Request;

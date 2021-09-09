@@ -15,14 +15,17 @@ class CreateQuotationsTable extends Migration
     {
         Schema::create('quotations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('parent_quotation_id');
+            $table->unsignedBigInteger('parent_quotation_id')->default(0);
             $table->unsignedBigInteger('vendor_id');
             $table->unsignedBigInteger('order_id');
+            $table->text('cover_letter');
+            $table->string('quotation_code');
             $table->string('total');
             $table->double('discount')->nullable();
             $table->double('net_amount')->nullable();
             $table->integer('status')->default(0);
-            $table->tinyInteger('is_read');
+            $table->tinyInteger('is_read')->default(0);
+            $table->string('remark');
             $table->timestamps();
         });
     }

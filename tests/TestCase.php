@@ -395,4 +395,14 @@ abstract class TestCase extends BaseTestCase
             'item_type' => 2,
         ]);
     }
+
+    public function createAircon($subServiceCategoryId)
+    {
+        return ServiceType::create([
+            'service_category_id' => config('mock_data.ariconServiceId'),
+            'service_name' => config('mock_data.airConserviceType'),
+            'sub_service_category_id' => $subServiceCategoryId,
+            'item_type' => 2,
+        ]);
+    }
 }

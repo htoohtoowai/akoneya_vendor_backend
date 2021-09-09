@@ -23,6 +23,7 @@ class QuotationRepository extends BaseRepository
         $this->voucherDetailModel = $voucherDetailModel;
         $this->orderModel = $orderModel;
         $this->orderDetailModel = $orderDetailModel;
+        $this->serviceCategoryId = config('enums.serviceCategory.aircon');
         $this->serviceType = $serviceType;
         $this->surveyPending = config('enums.survey.pending');
         $this->surveyDone = config('enums.survey.done');
@@ -36,32 +37,46 @@ class QuotationRepository extends BaseRepository
 
     public function createQuotation($request)
     {
-        $order = $this->orderModel->find($request->id);
         $details = $request->details;
         $data = [
             'vendor_id' =>  $request->auth_user_id,
             'order_id' => $request->id,
-            'total' => $order->total_price,
+            'total' => 0,
             'discount' => $request->discount ?? 0,
-            'net_amount' => $order->total_price - 0,
-            'status' => $this->quoteCreated
+            'net_amount' => 0,
+            'status' => $this->quoteCreated,
+            'remark' => $request->remark,
+            'quotation_code' => $this->generateQuotationCode(),
+            'cover_letter' => $request->cover_letter
         ];
 
-        if ($request->has('oldQuotationId')) {
-            $data['parent_quotation_id'] = $request->oldQuotationId;
+        if($request->is_recreate == true)
+        {
+            $data['parent_quotation_id'] = ($this->model->where('vendor_id' , $request->auth_user_id)->where('status' , $this->surveyDone)->latest()->first())->id;
         }
 
+        $total_price = 0;
         $quotation = $this->model->create($data);
 
         foreach ($details as $detail) {
-            $this->detailModel->create([
+            $detailData = [
                 'quotation_id' => $quotation->id,
-                'name' =>  $detail->itemName,
-                'quantity' => $detail->quantity,
-                'price' => $detail->price,
-                'customer_remark' => $detail->remark
-            ]);
+                'service_type_id' =>  $detail['service_type_id'],
+                'quantity' => $detail['quantity'],
+                'price' => $detail['price'],
+                'line_total' => $detail['price'] * $detail['quantity'],
+                'is_free_text' => $detail['is_free_text'],
+            ];
+
+            if($detail['is_free_text'] == true)
+            {
+                $detailData['description'] = $detail['description'];
+            }
+            $total_price += $detail['price'] * $detail['quantity'];
+            $this->detailModel->create($detailData);
         }
+
+        $quotation->update(['total' => $total_price,'net_amount' => $total_price - $request->discount]);
     }
 
     public function checkOrderIsAvailable($orderId)
@@ -82,5 +97,20 @@ class QuotationRepository extends BaseRepository
     public function getQuotationListByOrderId($id)
     {
         return $this->model->where('order_id', $id)->get();
+    }
+
+    public function generateQuotationCode()
+    {
+        $lastQuotation = $this->model->orderBy('quotation_code', 'desc')->first();
+        if ($lastQuotation) {
+            return $lastQuotation->quotation_code + 1;
+        }
+
+        return '1000';
+    }
+
+    public function checkServiceTypeAvailable($serviceTypeId)
+    {
+        return $this->serviceType->where('service_category_id' , $this->serviceCategoryId )->where('id',$serviceTypeId)->first() !== null;
     }
 }

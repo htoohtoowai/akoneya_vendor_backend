@@ -39,11 +39,12 @@ return [
     'serviceCategoryNotFound' => 'Category not found.',
     'serviceTypeNotFound' => 'Service type not found.',
     'customerNotFound' => 'Customer not found.',
-    'orderIdNotFound' => 'Order not found.',
+    'orderNotFound' => 'Order not found.',
     'orderExist' => 'Order already exist.',
     'servicePricenotFoundMsg' => 'Service price not found.',
     'orderIdNotFound' => 'Order id not found',
     'arrivalTimeRequired' => 'The arrival time field is required.',
     'estDurationRequired' => 'The est duration field is required.',
     'vendorServicePermission' => 'This vendor does not have permission to access this service.',
+    'cantCreateQuotation' => 'This order cannot create quotation'
 ];
