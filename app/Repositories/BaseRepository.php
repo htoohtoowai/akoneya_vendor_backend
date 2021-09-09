@@ -9,6 +9,7 @@ use App\Models\Vendors\VendorAvaliableService;
 use App\Models\Vendors\VendorInformation;
 use App\User;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Order;
 
 abstract class BaseRepository
 {
@@ -22,6 +23,7 @@ abstract class BaseRepository
         $this->nextId = 0;
         $this->perPage = config('enums.perPage');
         $this->pendingStatus = config('enums.orderStatus.pending');
+        $this->notSurvey = config('enums.survey.notSurvey');
     }
 
     public function create(array $data)
@@ -176,5 +178,11 @@ abstract class BaseRepository
         }
 
         return ['result' => $getAll, 'nextId' => $this->nextId];
+    }
+
+    public function checkAvailableOrderWithAuthId($authId, $orderId)
+    {
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return Order::where('id', $orderId)->where('vendor_id', $vendorId)->first();
     }
 }

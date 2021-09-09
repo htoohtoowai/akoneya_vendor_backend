@@ -10,11 +10,12 @@ use App\Models\Service\ServiceType;
 use App\Models\Vouchers\VoucherDetail;
 use App\Models\Vouchers\VoucherMaster;
 use App\Repositories\BaseRepository;
+
 ;
 
 class QuotationRepository extends BaseRepository
 {
-    public function __construct(Quotation $model,AirconQuotationDetail $detailModel,VoucherMaster $voucherModel,VoucherDetail $voucherDetailModel,Order $orderModel,AirconOrderDetail $orderDetailModel,ServiceType $serviceType)
+    public function __construct(Quotation $model, AirconQuotationDetail $detailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, AirconOrderDetail $orderDetailModel, ServiceType $serviceType)
     {
         $this->model = $model;
         $this->detailModel = $detailModel;
@@ -86,10 +87,16 @@ class QuotationRepository extends BaseRepository
     public function quotationCanCreate($orderId)
     {
         $order = $this->orderModel->find($orderId);
-        if($order->survey_status == $this->surveyPending)
+        if ($order->survey_status == $this->surveyPending) {
             return true;
-        else
+        } else {
             return false;
+        }
+    }
+
+    public function getQuotationListByOrderId($id)
+    {
+        return $this->model->where('order_id', $id)->get();
     }
 
     public function generateQuotationCode()

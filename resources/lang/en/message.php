@@ -77,4 +77,6 @@ return [
     'addOnNotFound' => 'This deletedAddonId does not exist.',
     'postNotFound' => 'This post was not found.',
     'commentNotFound' => 'This comment was not found.',
+    'vendorOrderPermission' => 'This vendor does not have permission to access this order.',
+
 ];

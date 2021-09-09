@@ -12,6 +12,7 @@ use App\Models\Service\SubServiceCategory;
 use App\Models\Vouchers\VoucherMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Rating;
+use App\Models\Quotation;
 
 class Order extends Model
 {
@@ -117,5 +118,10 @@ class Order extends Model
     public function orderReview()
     {
         return $this->hasOne(Rating::class);
+    }
+
+    public function quotation()
+    {
+        return $this->hasMany(Quotation::class, 'order_id');
     }
 }
