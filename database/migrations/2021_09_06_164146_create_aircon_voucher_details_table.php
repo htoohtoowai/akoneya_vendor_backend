@@ -16,10 +16,14 @@ class CreateAirconVoucherDetailsTable extends Migration
         Schema::create('aircon_voucher_details', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('voucher_master_id');
-            $table->string('name');
+            $table->unsignedBigInteger('service_type_id')->default(0);
+            $table->string('description')->nullable();
             $table->integer('quantity');
-            $table->double('prince');
-            $table->text('customer_remark');
+            $table->double('price');
+            $table->double('discount_percent');
+            $table->double('discount_amount');
+            $table->double('line_total');
+            $table->boolean('is_free_text');
         });
     }
 

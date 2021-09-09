@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\AirCon;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AirCon\QuotationCreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\AirCon\QuotationService;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ class QuotationController extends Controller
         $this->httpResponseUtility = $httpResponseUtility;
     }
 
-    public function create(Request $request)
+    public function create(QuotationCreateRequest $request)
     {
         $this->quotationService->create($request);
         return $this->httpResponseUtility->createResponse();

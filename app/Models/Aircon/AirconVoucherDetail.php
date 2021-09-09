@@ -9,4 +9,6 @@ class AirconVoucherDetail extends Model
     protected $table = "aircon_voucher_details";
 
     protected $guarded = [];
+
+    public $timestamps = false;
 }

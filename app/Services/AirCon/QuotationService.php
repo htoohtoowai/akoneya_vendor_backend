@@ -16,11 +16,18 @@ class QuotationService
     public function create($request)
     {
         if (!$this->checkOrderIsAvailable($request)) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
+            throw new NotFoundException(trans('message.orderNotFound'));
         }
 
         if (!$this->canCreateQuotation($request)) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
+            throw new NotFoundException(trans('message.cantCreateQuotation'));
+        }
+
+        foreach($request->details as $detail)
+        {
+            if (!$this->checkServiceTypeIsAvailable($detail)) {
+                throw new NotFoundException(trans('message.serviceTypeNotFound'));
+            }
         }
 
         $this->quotationRepository->createQuotation($request);
@@ -34,5 +41,10 @@ class QuotationService
     private function canCreateQuotation($request)
     {
         return $this->quotationRepository->quotationCanCreate($request->id);
+    }
+
+    private function checkServiceTypeIsAvailable($detail)
+    {
+        return $this->quotationRepository->checkServiceTypeAvailable($detail['service_type_id']);
     }
 }

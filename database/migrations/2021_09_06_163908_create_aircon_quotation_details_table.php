@@ -16,10 +16,14 @@ class CreateAirconQuotationDetailsTable extends Migration
         Schema::create('aircon_quotation_details', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('quotation_id');
-            $table->string('name');
+            $table->integer('service_type_id');
+            $table->string('description');
             $table->integer('quantity');
             $table->double('price');
-            $table->text('customer_remark');
+            $table->double('line_total');
+            $table->double('discount_percent');
+            $table->double('discount_amount');
+            $table->boolean('is_free_text');
         });
     }
 
