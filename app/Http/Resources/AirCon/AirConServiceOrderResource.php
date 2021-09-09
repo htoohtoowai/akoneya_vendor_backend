@@ -21,7 +21,7 @@ class AirConServiceOrderResource extends JsonResource
         return [
             'id' => $this->id,
             'orderCode' => $this->order_code,
-            'customerName' => ($this->survey_status==config('enums.survey.survey')|| $this->survey_status==config('enums.survey.pending'))?optional($this->customer->personalInfo)->name:null,
+            'customerName' => ($this->survey_status!==config('enums.survey.survey')&& $this->survey_status !==config('enums.survey.pending'))?optional($this->customer->personalInfo)->name:null,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'priceDiscount' => $this->point * config('point.airconservice.price_per_point'),
