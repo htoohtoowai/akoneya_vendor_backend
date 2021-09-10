@@ -78,6 +78,10 @@ return [
     'postNotFound' => 'This post was not found.',
     'commentNotFound' => 'This comment was not found.',
     'vendorOrderPermission' => 'This vendor does not have permission to access this order.',
+    'cantCreateQuotation' => 'This order cannot create quotation',
+    'cantReCreateQuotation' => 'Cannot create new quotation',
+    'quotationAlreadyCreating' => 'New Quotation already created',
+    'duplicateQuotation' => 'Duplicate Quotation',
     'vendorQuotationPermission'=> 'This vendor does not have permission to access this quotation.',
 
 ];
