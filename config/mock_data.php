@@ -193,4 +193,8 @@ return [
     'enablePublishStatus' => 1,
     'buildingTypeName'=> 'Apartment',
     'serviceCategoryElectronic' => 'Installation of main brakes',
+    'quotation'=>[
+        'code'=>'1000',
+        'coverLetter'=>'This is cover letter'
+    ]
 ];
