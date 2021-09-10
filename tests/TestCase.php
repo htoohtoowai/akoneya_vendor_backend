@@ -57,7 +57,6 @@ abstract class TestCase extends BaseTestCase
 
     public function setUaaAuthHttpFake()
     {
-
         Http::fake([
             // Stub a JSON response for UAA Service Authenticate endpoint
             config('services.uaa_auth_service.url') => Http::response([
@@ -362,7 +361,7 @@ abstract class TestCase extends BaseTestCase
                 'zone_id' => config('zones.zoneSelections.14.id'),
             ],
             [
-                'township_name' => $faker->cityName,
+                'township_name' => config('zones.zoneSelections.15.name'),
                 'zone_id' => config('zones.zoneSelections.15.id'),
             ]
             ]
