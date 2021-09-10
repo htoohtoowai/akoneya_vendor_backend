@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Resources\AirCon;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class QuotationDetailListResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param \Illuminate\Http\Request $request
+     *
+     * @return array
+     */
+    public function toArray($request)
+    {
+        return [
+            'id' => $this->id,
+            'serviceTypeId' => $this->service_type_id,
+            'serviceName' => optional($this->serviceType)->service_name,
+            'price' => $this->price,
+            'qty' => $this->quantity,
+            'discountPercent' => $this->discount_percent,
+            'discountAmount' => $this->discount_amount,
+            'lineTotal' => $this->line_total,
+            'description' => $this->description,
+            'isFreeText' => (bool) $this->free_text,
+        ];
+    }
+}

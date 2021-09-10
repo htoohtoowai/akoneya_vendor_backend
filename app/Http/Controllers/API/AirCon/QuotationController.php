@@ -8,6 +8,7 @@ use App\Http\Utilities\HttpResponseUtility;
 use App\Services\AirCon\QuotationService;
 use Illuminate\Http\Request;
 use App\Http\Resources\QuotationListResource;
+use App\Http\Resources\AirCon\QuotationDetailResource;
 
 class QuotationController extends Controller
 {
@@ -27,5 +28,9 @@ class QuotationController extends Controller
     {
         $this->quotationService->create($request);
         return $this->httpResponseUtility->createResponse();
+    }
+    public function show(Request $request, $id)
+    {
+        return $this->httpResponseUtility->successResponse(new QuotationDetailResource($this->quotationService->detail($request->auth_user_id, $id)));
     }
 }

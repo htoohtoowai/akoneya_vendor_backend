@@ -70,8 +70,7 @@ class QuotationRepository extends BaseRepository
                 'is_free_text' => $detail['is_free_text'],
             ];
 
-            if($detail['is_free_text'] == true)
-            {
+            if ($detail['is_free_text'] == true) {
                 $detailData['description'] = $detail['description'];
             } else {
                 $detailData['description'] = "";
@@ -131,6 +130,8 @@ class QuotationRepository extends BaseRepository
 
     public function checkServiceTypeAvailable($serviceTypeId)
     {
-        return $this->serviceType->where('service_category_id' , $this->serviceCategoryId )->where('id',$serviceTypeId)->first() !== null;
+        return $this->serviceType->where('service_category_id', $this->serviceCategoryId)->where('id', $serviceTypeId)->first() !== null;
     }
+
+    
 }

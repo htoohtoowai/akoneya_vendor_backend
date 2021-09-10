@@ -44,8 +44,7 @@ class QuotationService
             }
         }
 
-        foreach($request->details as $detail)
-        {
+        foreach ($request->details as $detail) {
             if (!$this->checkServiceTypeIsAvailable($detail)) {
                 throw new NotFoundException(trans('message.serviceTypeNotFound'));
             }
@@ -100,5 +99,23 @@ class QuotationService
             throw new BadRequestException(trans('message.vendorOrderPermission'));
         }
         return $this->quotationRepository->getQuotationListByOrderId($id);
+    }
+
+    public function detail($authId, $id)
+    {
+        if (!$this->vendorUserRepo->getById($authId)) {
+            throw new BadRequestException(trans('message.notFoundMsg'));
+        }
+        if (!$this->quotationRepository->checkAvailableServiceWithAuthId($this->serviceCategoryId, $authId)) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+        $quotation = $this->quotationRepository->getById($id);
+        if (!$quotation) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        if (!$this->quotationRepository->checkAvailableQuotationWithAuthId($authId, $id)) {
+            throw new BadRequestException(trans('message.vendorQuotationPermission'));
+        }
+        return $quotation;
     }
 }

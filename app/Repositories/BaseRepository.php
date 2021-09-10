@@ -10,6 +10,7 @@ use App\Models\Vendors\VendorInformation;
 use App\User;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Order;
+use App\Models\Quotation;
 
 abstract class BaseRepository
 {
@@ -184,5 +185,10 @@ abstract class BaseRepository
     {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
         return Order::where('id', $orderId)->where('vendor_id', $vendorId)->first();
+    }
+    public function checkAvailableQuotationWithAuthId($authId, $id)
+    {
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return Quotation::where('id', $id)->where('vendor_id', $vendorId)->first();
     }
 }
