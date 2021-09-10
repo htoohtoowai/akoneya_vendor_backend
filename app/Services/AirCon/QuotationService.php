@@ -35,7 +35,6 @@ class QuotationService
             }
             
             if ($this->hasAlreadyRecreating($request) === true) {
-                dd(123123123123);
                 throw new NotFoundException(trans('message.quotationAlreadyCreating'));
             }
         } else {
@@ -51,6 +50,29 @@ class QuotationService
         }
 
         $this->quotationRepository->createQuotation($request);
+    }
+
+    public function acceptQuotation($request)
+    {
+        if (!$this->isQuotationExist($request)) {
+            throw new NotFoundException(trans('message.quotationNotFound'));
+        }
+
+        if ($this->isQuotationAlreadyConfirmed($request)) {
+            throw new NotFoundException(trans('message.quotationAlreadyConfirmed'));
+        }
+
+        $this->quotationRepository->acceptQuotation($request);
+    }
+
+    private function isQuotationExist($request)
+    {
+        return $this->quotationRepository->isQuotationExist($request);
+    }
+
+    private function isQuotationAlreadyConfirmed($request)
+    {
+        return $this->quotationRepository->isQuotationAlreadyConfirmed($request);
     }
 
     private function checkOrderIsAvailable($request)

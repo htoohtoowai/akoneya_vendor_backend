@@ -96,7 +96,6 @@ class QuotationCreateTest extends TestCase
             ]
         ];
 
-        $this->json('POST', "api/airConServices/orders/$order->id/quotations/create",  $requestBody, $this->headers);
         $response = $this->json('POST', "api/airConServices/orders/$order->id/quotations/create",  $requestBody, $this->headers);
         $response->assertJson(
             $this->successJson(

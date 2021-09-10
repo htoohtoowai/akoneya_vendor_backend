@@ -82,6 +82,22 @@ class QuotationRepository extends BaseRepository
         $quotation->update(['total' => $total_price,'net_amount' => $total_price - $request->discount]);
     }
 
+    public function acceptQuotation($request)
+    {
+        $order = $this->orderModel->find($request->id);
+        $order->update(['order_status' => config('enums.orderStatus.inProgress') , 'survey_status' => config('enums.survey.done')]);
+    }
+
+    public function isQuotationExist($request)
+    {
+        return $this->model->where('id',$request->quotationId)->where('order_id',$request->id)->where('vendor_id',$request->auth_user_id)->where('status',$this->quoteAccept)->first() !== null;
+    }
+
+    public function isQuotationAlreadyConfirmed($request)
+    {
+        return $this->orderModel->where('id',$request->id)->where('survey_status',$this->surveyDone)->where('order_status',config('enums.orderStatus.inProgress'))->first() !== null;
+    }
+
     public function checkOrderIsAvailable($orderId)
     {
         return $this->orderModel->find($orderId) !== null;

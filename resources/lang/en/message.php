@@ -82,6 +82,8 @@ return [
     'cantReCreateQuotation' => 'Cannot create new quotation',
     'quotationAlreadyCreating' => 'New Quotation already created',
     'duplicateQuotation' => 'Duplicate Quotation',
+    'quotationNotFound' => 'Quotation Not Found',
+    'quotationAlreadyConfirmed' => 'Quotation already confirmed',
     'vendorQuotationPermission'=> 'This vendor does not have permission to access this quotation.',
 
 ];
