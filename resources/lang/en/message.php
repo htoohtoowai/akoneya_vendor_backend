@@ -78,5 +78,6 @@ return [
     'postNotFound' => 'This post was not found.',
     'commentNotFound' => 'This comment was not found.',
     'vendorOrderPermission' => 'This vendor does not have permission to access this order.',
+    'vendorQuotationPermission'=> 'This vendor does not have permission to access this quotation.',
 
 ];

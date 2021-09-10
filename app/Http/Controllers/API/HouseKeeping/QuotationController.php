@@ -21,4 +21,8 @@ class QuotationController extends Controller
         $data = $this->quotationService->getList($request->auth_user_id, $id);
         return $this->httpResponseUtility->successResponse(QuotationListResource::collection($data));
     }
+    public function show(Request $request, $id)
+    {
+        return $this->httpResponseUtility->successResponse(new QuotationDetailResource($this->quotationService->voucherDetail($request->auth_id, $request)));
+    }
 }

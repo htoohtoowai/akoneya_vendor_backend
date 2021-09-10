@@ -3,6 +3,7 @@
 namespace App\Models\Aircon;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Service\ServiceType;
 
 class AirconQuotationDetail extends Model
 {
@@ -15,4 +16,10 @@ class AirconQuotationDetail extends Model
     ];
 
     public $timestamps = false;
+
+
+    public function serviceType()
+    {
+        return $this->belongsTo(ServiceType::class, 'service_type_id', 'id');
+    }
 }

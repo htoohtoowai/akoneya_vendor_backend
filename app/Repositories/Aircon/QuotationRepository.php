@@ -50,9 +50,8 @@ class QuotationRepository extends BaseRepository
             'cover_letter' => $request->cover_letter
         ];
 
-        if($request->is_recreate == true)
-        {
-            $data['parent_quotation_id'] = ($this->model->where('vendor_id' , $request->auth_user_id)->where('status' , $this->surveyDone)->latest()->first())->id;
+        if ($request->is_recreate == true) {
+            $data['parent_quotation_id'] = ($this->model->where('vendor_id', $request->auth_user_id)->where('status', $this->surveyDone)->latest()->first())->id;
         }
 
         $total_price = 0;
@@ -68,8 +67,7 @@ class QuotationRepository extends BaseRepository
                 'is_free_text' => $detail['is_free_text'],
             ];
 
-            if($detail['is_free_text'] == true)
-            {
+            if ($detail['is_free_text'] == true) {
                 $detailData['description'] = $detail['description'];
             }
             $total_price += $detail['price'] * $detail['quantity'];
@@ -111,6 +109,8 @@ class QuotationRepository extends BaseRepository
 
     public function checkServiceTypeAvailable($serviceTypeId)
     {
-        return $this->serviceType->where('service_category_id' , $this->serviceCategoryId )->where('id',$serviceTypeId)->first() !== null;
+        return $this->serviceType->where('service_category_id', $this->serviceCategoryId)->where('id', $serviceTypeId)->first() !== null;
     }
+
+    
 }
