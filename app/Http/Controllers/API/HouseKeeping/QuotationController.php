@@ -7,6 +7,7 @@ use App\Http\Utilities\HttpResponseUtility;
 use App\Services\HouseKeeping\QuotationService;
 use Illuminate\Http\Request;
 use App\Http\Resources\QuotationListResource;
+use App\Http\Resources\HouseKeeping\QuotationDetailResource;
 
 class QuotationController extends Controller
 {
@@ -23,6 +24,6 @@ class QuotationController extends Controller
     }
     public function show(Request $request, $id)
     {
-        return $this->httpResponseUtility->successResponse(new QuotationDetailResource($this->quotationService->voucherDetail($request->auth_id, $request)));
+        return $this->httpResponseUtility->successResponse(new QuotationDetailResource($this->quotationService->detail($request->auth_user_id, $id)));
     }
 }

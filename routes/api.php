@@ -92,6 +92,8 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::group(['prefix' => 'housekeeping'], function () {
             Route::get('orders/{id}/quotations', 'API\HouseKeeping\QuotationController@index');
+            Route::get('quotations/{id}', 'API\HouseKeeping\QuotationController@show');
+
         });
         
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
