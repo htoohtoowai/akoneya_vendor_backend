@@ -28,6 +28,22 @@ class QuotationService
             throw new NotFoundException(trans('message.cantCreateQuotation'));
         }
 
+        if($request->is_recreate == true)
+        {
+            if (!$this->canReCreateQuotation($request)) {
+                throw new NotFoundException(trans('message.cantReCreateQuotation'));
+            }
+            
+            if ($this->hasAlreadyRecreating($request) === true) {
+                dd(123123123123);
+                throw new NotFoundException(trans('message.quotationAlreadyCreating'));
+            }
+        } else {
+            if (!$this->checkQuotationIsDuplicate($request)) {
+                throw new NotFoundException(trans('message.duplicateQuotation'));
+            }
+        }
+
         foreach($request->details as $detail)
         {
             if (!$this->checkServiceTypeIsAvailable($detail)) {
@@ -46,6 +62,22 @@ class QuotationService
     private function canCreateQuotation($request)
     {
         return $this->quotationRepository->quotationCanCreate($request->id);
+    }
+    
+
+    private function canReCreateQuotation($request)
+    {
+        return $this->quotationRepository->canReCreateQuotation($request);
+    }
+
+    private function hasAlreadyRecreating($request)
+    {
+        return $this->quotationRepository->hasAlreadyRecreating($request);
+    }
+
+    private function checkQuotationIsDuplicate($request)
+    {
+        return $this->quotationRepository->checkQuotationIsDuplicate($request);
     }
 
     private function checkServiceTypeIsAvailable($detail)

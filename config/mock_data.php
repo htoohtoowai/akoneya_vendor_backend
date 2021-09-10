@@ -187,7 +187,12 @@ return [
         'priceUnit' => 'hr',
         'quantity' => 1,
         'price' => 10000,
-        'note' => "Notes"
+        'price2' => 15000,
+        'price3' => 18000,
+        'quotationCode' => '0001',
+        'note' => "Notes",
+        'discountPercent' => 0,
+        'discountAmount' => 0
     ],
     'itemType' => 2,
     'enablePublishStatus' => 1,

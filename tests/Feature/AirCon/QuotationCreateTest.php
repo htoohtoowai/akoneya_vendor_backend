@@ -2,15 +2,17 @@
 
 namespace Tests\Feature\AirCon;
 
+use App\Models\Aircon\AirconQuotationDetail;
 use App\Models\Building;
 use App\Models\Order;
+use App\Models\Quotation;
 use App\Models\Service\ServiceType;
 use App\Models\Service\SubServiceCategory;
 use Tests\TestCase;
 
 class QuotationCreateTest extends TestCase
 {
-    
+
     public function setUp(): void
     {
         parent::setUp();
@@ -27,7 +29,7 @@ class QuotationCreateTest extends TestCase
 
     public function testCreateQuotationSuccess()
     {
-        $order = $this->createOrder($this->airConServiceCategory,$this->vendorInfo->id);
+        $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
 
         $requestBody = [
             "discount" => config('mock_data.voucherInfo.discountAmount'),
@@ -39,19 +41,63 @@ class QuotationCreateTest extends TestCase
                     "service_type_id" => $this->serviceType->id,
                     "description" => config("mock_data.airconOrderData.note"),
                     "quantity" => config("mock_data.airconOrderData.quantity"),
-                    "price" => config("mock_data.airconOrderData.10000"),
-                    "is_free_test" => true
+                    "price" => config("mock_data.airconOrderData.price"),
+                    "discount_percent" => config("mock_data.airconOrderData.discountPercent"),
+                    "discount_amount" => config("mock_data.airconOrderData.discountAmount"),
+                    "is_free_text" => true
                 ],
                 [
                     "service_type_id" => $this->serviceTypeTwo->id,
                     "quantity" => config("mock_data.airconOrderData.quantity"),
-                    "price" => config("mock_data.airconOrderData.10000"),
-                    "is_free_test" => false
+                    "price" => config("mock_data.airconOrderData.price"),
+                    "discount_percent" => config("mock_data.airconOrderData.discountPercent"),
+                    "discount_amount" => config("mock_data.airconOrderData.discountAmount"),
+                    "is_free_text" => false
+                ]
+            ]
+        ];
+        $response = $this->json('POST', "api/airConServices/orders/$order->id/quotations/create",  $requestBody, $this->headers);
+        $response->assertJson(
+            $this->successJson(
+                null,
+                $this->createStatusCode,
+                $this->createSuccessMsg
+            )
+        );
+    }
+
+    public function testReCreateQuotationSuccess()
+    {
+        $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
+        $this->createQuotation($order->id);
+        $requestBody = [
+            "discount" => config('mock_data.voucherInfo.discountAmount'),
+            "remark" => config('mock_data.remark'),
+            "cover_letter" => config('mock_data.coverletter'),
+            "is_recreate" => true,
+            "details" => [
+                [
+                    "service_type_id" => $this->serviceType->id,
+                    "description" => config("mock_data.airconOrderData.note"),
+                    "quantity" => config("mock_data.airconOrderData.quantity"),
+                    "price" => config("mock_data.airconOrderData.price2"),
+                    "discount_percent" => config("mock_data.airconOrderData.discountPercent"),
+                    "discount_amount" => config("mock_data.airconOrderData.discountAmount"),
+                    "is_free_text" => true
+                ],
+                [
+                    "service_type_id" => $this->serviceTypeTwo->id,
+                    "quantity" => config("mock_data.airconOrderData.quantity"),
+                    "price" => config("mock_data.airconOrderData.price2"),
+                    "discount_percent" => config("mock_data.airconOrderData.discountPercent"),
+                    "discount_amount" => config("mock_data.airconOrderData.discountAmount"),
+                    "is_free_text" => false
                 ]
             ]
         ];
 
-        $response = $this->json('POST', `api/electrical-services/areas/{$order->id}`, $requestBody, $this->headers);
+        $this->json('POST', "api/airConServices/orders/$order->id/quotations/create",  $requestBody, $this->headers);
+        $response = $this->json('POST', "api/airConServices/orders/$order->id/quotations/create",  $requestBody, $this->headers);
         $response->assertJson(
             $this->successJson(
                 null,
@@ -111,4 +157,30 @@ class QuotationCreateTest extends TestCase
         ]);
     }
 
+    public function createQuotation($orderId)
+    {
+        $quotation = Quotation::create([
+            "vendor_id" => $this->user->id,
+            "order_id" => $orderId,
+            "quotation_code" => config("mock_data.airconOrderData.quotationCode"),
+            "total" => config("mock_data.airconOrderData.price"),
+            "net_amount" => config("mock_data.airconOrderData.price3"),
+            "discount" => config('mock_data.voucherInfo.discountAmount'),
+            "remark" => config('mock_data.remark'),
+            "cover_letter" => config('mock_data.coverletter'),
+            "status" => config('enums.quotation.rejectCustomer')
+        ]);
+
+        AirconQuotationDetail::create([
+            "quotation_id" => $quotation->id,
+            "service_type_id" => $this->serviceType->id,
+            "description" => config("mock_data.airconOrderData.note"),
+            "quantity" => config("mock_data.airconOrderData.quantity"),
+            "price" => config("mock_data.airconOrderData.price2"),
+            "discount_percent" => config("mock_data.airconOrderData.discountPercent"),
+            "discount_amount" => config("mock_data.airconOrderData.discountAmount"),
+            "is_free_text" => true,
+            "line_total" => config("mock_data.airconOrderData.price3")
+        ]);
+    }
 }

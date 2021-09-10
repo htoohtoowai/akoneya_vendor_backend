@@ -52,7 +52,7 @@ class QuotationRepository extends BaseRepository
 
         if($request->is_recreate == true)
         {
-            $data['parent_quotation_id'] = ($this->model->where('vendor_id' , $request->auth_user_id)->where('status' , $this->surveyDone)->latest()->first())->id;
+            $data['parent_quotation_id'] = ($this->model->where('vendor_id' , $request->auth_user_id)->where('status' , $this->quoteReject)->latest()->first())->id;
         }
 
         $total_price = 0;
@@ -65,12 +65,16 @@ class QuotationRepository extends BaseRepository
                 'quantity' => $detail['quantity'],
                 'price' => $detail['price'],
                 'line_total' => $detail['price'] * $detail['quantity'],
+                'discount_percent' => $detail['discount_percent'],
+                'discount_amount' => $detail['discount_amount'],
                 'is_free_text' => $detail['is_free_text'],
             ];
 
             if($detail['is_free_text'] == true)
             {
                 $detailData['description'] = $detail['description'];
+            } else {
+                $detailData['description'] = "";
             }
             $total_price += $detail['price'] * $detail['quantity'];
             $this->detailModel->create($detailData);
@@ -84,6 +88,16 @@ class QuotationRepository extends BaseRepository
         return $this->orderModel->find($orderId) !== null;
     }
 
+    public function canReCreateQuotation($request)
+    {
+        return $this->model->where('vendor_id' , $request->auth_user_id)->where('status' , $this->quoteReject)->where('order_id' , $request->id)->latest()->first() !== null;
+    }
+
+    public function hasAlreadyRecreating($request)
+    {
+        return $this->model->where('vendor_id' , $request->auth_user_id)->where('status' , $this->quoteCreated)->where('order_id' , $request->id)->where('parent_quotation_id' ,'<>',0)->first() !== null;
+    }
+
     public function quotationCanCreate($orderId)
     {
         $order = $this->orderModel->find($orderId);
@@ -92,6 +106,12 @@ class QuotationRepository extends BaseRepository
         } else {
             return false;
         }
+    }
+
+    public function checkQuotationIsDuplicate($request)
+    {
+        $order = $this->orderModel->find($request->id);
+        return $this->model->where('vendor_id' , $request->auth_user_id)->where('order_id' , $order->id)->first() == null;
     }
 
     public function getQuotationListByOrderId($id)
