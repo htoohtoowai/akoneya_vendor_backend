@@ -23,6 +23,8 @@ class CreateAirconQuotationDetailsTable extends Migration
             $table->double('line_total');
             $table->double('discount_percent');
             $table->double('discount_amount');
+            $table->unsignedBigInteger('aircon_type_id');
+            $table->unsignedBigInteger('aircon_power_id');
             $table->boolean('is_free_text');
         });
     }

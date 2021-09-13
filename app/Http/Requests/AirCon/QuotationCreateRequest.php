@@ -33,6 +33,8 @@ class QuotationCreateRequest extends BaseRequest
             'details.*.is_free_text' => 'boolean|required',
             'details.*.quantity' => 'numeric|required',
             'details.*.price' => 'numeric|required',
+            'details.*.discount_amount' => 'numeric|required',
+            'details.*.discount_percent' => 'numeric|required',
             'details.*.description' => 'string|required_if:details.*.is_free_text,true',
         ];
     }

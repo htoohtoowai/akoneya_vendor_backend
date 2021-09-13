@@ -7,6 +7,8 @@ use App\Models\Aircon\AirconQuotationDetail;
 use App\Models\Order;
 use App\Models\Quotation;
 use App\Models\Service\ServiceType;
+use App\Models\SurveyInformation;
+use App\Models\SurveyOrderVendor;
 use App\Models\Vouchers\VoucherDetail;
 use App\Models\Vouchers\VoucherMaster;
 use App\Repositories\BaseRepository;
@@ -15,7 +17,7 @@ use App\Repositories\BaseRepository;
 
 class QuotationRepository extends BaseRepository
 {
-    public function __construct(Quotation $model, AirconQuotationDetail $detailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, AirconOrderDetail $orderDetailModel, ServiceType $serviceType)
+    public function __construct(Quotation $model, AirconQuotationDetail $detailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, AirconOrderDetail $orderDetailModel, ServiceType $serviceType, SurveyInformation $surveyInfoModel, SurveyOrderVendor $surveyOrderVendorModel)
     {
         $this->model = $model;
         $this->detailModel = $detailModel;
@@ -25,6 +27,9 @@ class QuotationRepository extends BaseRepository
         $this->orderDetailModel = $orderDetailModel;
         $this->serviceCategoryId = config('enums.serviceCategory.aircon');
         $this->serviceType = $serviceType;
+        $this->surveyInfoModel = $surveyInfoModel;
+        $this->surveyOrderVendorModel = $surveyOrderVendorModel;
+        $this->notSurvey = config('enums.survey.notSurvey');
         $this->surveyPending = config('enums.survey.pending');
         $this->surveyDone = config('enums.survey.done');
         $this->quoteCreated = config('enums.quotation.createdByVendor');
@@ -39,7 +44,7 @@ class QuotationRepository extends BaseRepository
     {
         $details = $request->details;
         $data = [
-            'vendor_id' =>  $request->auth_user_id,
+            'vendor_id' =>  $this->getUserInfo($request->auth_user_id)->vendor_id,
             'order_id' => $request->id,
             'total' => 0,
             'discount' => $request->discount ?? 0,
@@ -52,7 +57,7 @@ class QuotationRepository extends BaseRepository
 
         if($request->is_recreate == true)
         {
-            $data['parent_quotation_id'] = ($this->model->where('vendor_id' , $request->auth_user_id)->where('status' , $this->quoteReject)->latest()->first())->id;
+            $data['parent_quotation_id'] = ($this->model->where('vendor_id' , $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status' , $this->quoteReject)->latest()->first())->id;
         }
 
         $total_price = 0;
@@ -67,6 +72,8 @@ class QuotationRepository extends BaseRepository
                 'line_total' => $detail['price'] * $detail['quantity'],
                 'discount_percent' => $detail['discount_percent'],
                 'discount_amount' => $detail['discount_amount'],
+                'aircon_type_id' => $detail['aircon_type_id'],
+                'aircon_power_id' => $detail['aircon_power_id'],
                 'is_free_text' => $detail['is_free_text'],
             ];
 
@@ -82,19 +89,45 @@ class QuotationRepository extends BaseRepository
         $quotation->update(['total' => $total_price,'net_amount' => $total_price - $request->discount]);
     }
 
-    public function checkOrderIsAvailable($orderId)
+    public function acceptQuotation($request)
     {
-        return $this->orderModel->find($orderId) !== null;
+        $order = $this->orderModel->find($request->id);
+        $order->update(['order_status' => config('enums.orderStatus.inProgress') , 'survey_status' => config('enums.survey.done')]);
+    }
+
+    public function getSurveyInformations($request)
+    {
+        return $this->surveyInfoModel->where('order_id',$request->id)->get();
+    }
+
+    public function isQuotationExist($request)
+    {
+        return $this->model->where('id',$request->quotationId)->where('order_id',$request->id)->where('vendor_id',$this->getUserInfo($request->auth_user_id)->vendor_id)->where('status',$this->quoteAccept)->first() !== null;
+    }
+
+    public function isQuotationAlreadyConfirmed($request)
+    {
+        return $this->orderModel->where('id',$request->id)->where('survey_status',$this->surveyDone)->where('order_status',config('enums.orderStatus.inProgress'))->first() !== null;
+    }
+
+    public function checkOrderIsAvailable($request)
+    {
+        return $this->orderModel->where('id',$request->id)->where('survey_status','<>',$this->notSurvey)->first() !== null;
+    }
+
+    public function checkOrderHasVendor($request)
+    {
+        return $this->surveyOrderVendorModel->where('order_id',$request->id)->where('vendor_id',$this->getUserInfo($request->auth_user_id)->vendor_id)->first() !== null;
     }
 
     public function canReCreateQuotation($request)
     {
-        return $this->model->where('vendor_id' , $request->auth_user_id)->where('status' , $this->quoteReject)->where('order_id' , $request->id)->latest()->first() !== null;
+        return $this->model->where('vendor_id' , $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status' , $this->quoteReject)->where('order_id' , $request->id)->latest()->first() !== null;
     }
 
     public function hasAlreadyRecreating($request)
     {
-        return $this->model->where('vendor_id' , $request->auth_user_id)->where('status' , $this->quoteCreated)->where('order_id' , $request->id)->where('parent_quotation_id' ,'<>',0)->first() !== null;
+        return $this->model->where('vendor_id' , $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status' , $this->quoteCreated)->where('order_id' , $request->id)->where('parent_quotation_id' ,'<>',0)->first() !== null;
     }
 
     public function quotationCanCreate($orderId)
@@ -110,7 +143,7 @@ class QuotationRepository extends BaseRepository
     public function checkQuotationIsDuplicate($request)
     {
         $order = $this->orderModel->find($request->id);
-        return $this->model->where('vendor_id' , $request->auth_user_id)->where('order_id' , $order->id)->first() == null;
+        return $this->model->where('vendor_id' , $this->getUserInfo($request->auth_user_id)->vendor_id)->where('order_id' , $order->id)->first() == null;
     }
 
     public function getQuotationListByOrderId($id)

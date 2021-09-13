@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Http\Resources\Aircon;
+
+use App\Http\Resources\BaseResourceCollection;
+use Illuminate\Http\Resources\Json\ResourceCollection;
+
+class SurveyInformationResourceCollection extends ResourceCollection
+{
+    /**
+     * Transform the resource collection into an array.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return array
+     */
+    use BaseResourceCollection;
+
+    public function toArray($request)
+    {
+        return [
+            'surveys' => $this->collection
+        ];    
+    }
+}

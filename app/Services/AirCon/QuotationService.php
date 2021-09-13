@@ -24,6 +24,10 @@ class QuotationService
             throw new NotFoundException(trans('message.orderNotFound'));
         }
 
+        if (!$this->checkOrderHasVendor($request)) {
+            throw new NotFoundException(trans('message.vendorOrderNoPermission'));
+        }
+
         if (!$this->canCreateQuotation($request)) {
             throw new NotFoundException(trans('message.cantCreateQuotation'));
         }
@@ -35,7 +39,6 @@ class QuotationService
             }
             
             if ($this->hasAlreadyRecreating($request) === true) {
-                dd(123123123123);
                 throw new NotFoundException(trans('message.quotationAlreadyCreating'));
             }
         } else {
@@ -53,9 +56,46 @@ class QuotationService
         $this->quotationRepository->createQuotation($request);
     }
 
+    public function acceptQuotation($request)
+    {
+        if (!$this->isQuotationExist($request)) {
+            throw new NotFoundException(trans('message.quotationNotFound'));
+        }
+
+        if ($this->isQuotationAlreadyConfirmed($request)) {
+            throw new NotFoundException(trans('message.quotationAlreadyConfirmed'));
+        }
+
+        $this->quotationRepository->acceptQuotation($request);
+    }
+
+    public function getSurveyInformations($request)
+    {
+        if (!$this->checkOrderIsAvailable($request)) {
+            throw new NotFoundException(trans('message.orderNotFound'));
+        }
+
+        return $this->quotationRepository->getSurveyInformations($request);
+    }
+
+    private function isQuotationExist($request)
+    {
+        return $this->quotationRepository->isQuotationExist($request);
+    }
+
+    private function isQuotationAlreadyConfirmed($request)
+    {
+        return $this->quotationRepository->isQuotationAlreadyConfirmed($request);
+    }
+
     private function checkOrderIsAvailable($request)
     {
-        return $this->quotationRepository->checkOrderIsAvailable($request->id);
+        return $this->quotationRepository->checkOrderIsAvailable($request);
+    }
+
+    private function checkOrderHasVendor($request)
+    {
+        return $this->quotationRepository->checkOrderHasVendor($request);
     }
 
     private function canCreateQuotation($request)

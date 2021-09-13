@@ -192,6 +192,8 @@ return [
         'price' => 10000,
         'price2' => 15000,
         'price3' => 18000,
+        'airconTypeId' => 1,
+        'airconPowerId' => 1,
         'quotationCode' => '0001',
         'note' => "Notes",
         'discountPercent' => 0,
