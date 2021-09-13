@@ -118,7 +118,7 @@ class HKCompanyOrderTest extends TestCase
         HousekeepingServiceOrderDetail::create([
             'order_id' => $orderId,
             'service_type_id' => $serviceTypeId,
-            'duration' => config('mock_data.duration'),
+            'duration' => null,
             'square_feet' => config('mock_data.squareFeet'),
             'note' =>config('mock_data.note'),
             'price'=>config('mock_data.price') ,
@@ -310,7 +310,7 @@ class HKCompanyOrderTest extends TestCase
     }
 
 
-    public function testHousekeepingOrderDetailSuccessfully()
+    public function testHousekeepingCompanyOrderDetailSuccessfully()
     {
         $order= $this->createHKCompanyOrder($this->pendingOrderStatus);
         $this->createHKCompanyOrderDetail($order->id);
@@ -324,7 +324,7 @@ class HKCompanyOrderTest extends TestCase
                 "desireDate" => config('mock_data.desireDate'),
                 "desireTime" => config('mock_data.desireTime'),
                 "category" => config('mock_data.hkCompanySubServiceType.name'),
-                "serviceName" => "Hourly",
+                "serviceName" => config('mock_data.hkCompanySubServiceType.serviceName'),
                 "duration" =>  null,
                 "squareFeet" => config('mock_data.squareFeet'),
                 "point" => config('mock_data.point'),
