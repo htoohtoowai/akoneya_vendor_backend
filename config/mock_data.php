@@ -25,7 +25,7 @@ return [
     'electricalServiceName' => 'Electric Service',
     'foodServiceName' => 'Food Shop Service',
     'zoneId' => 12,
-    'zoneName' => 'Yangon Region',
+    'zoneName' => 'Sagaing Region',
     'townshipId' => 12,
     'townshipName' => 'Chyamtang',
     'latitude' => 122332.4,
@@ -66,6 +66,8 @@ return [
         'name' => 'Cleaner Company',
         'licensePhoto' => config('mock_data.fakeProfile'),
         'priceUnit' => 'hr',
+        'qty'=>5,
+        'serviceName' => "Hourly"
     ],
     'hkCompanyServiceType' => [
         'serviceName' => '8 Hr Cleaning',
