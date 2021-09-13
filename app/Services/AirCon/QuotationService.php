@@ -24,6 +24,10 @@ class QuotationService
             throw new NotFoundException(trans('message.orderNotFound'));
         }
 
+        if (!$this->checkOrderHasVendor($request)) {
+            throw new NotFoundException(trans('message.vendorOrderNoPermission'));
+        }
+
         if (!$this->canCreateQuotation($request)) {
             throw new NotFoundException(trans('message.cantCreateQuotation'));
         }
@@ -65,6 +69,15 @@ class QuotationService
         $this->quotationRepository->acceptQuotation($request);
     }
 
+    public function getSurveyInformations($request)
+    {
+        if (!$this->checkOrderIsAvailable($request)) {
+            throw new NotFoundException(trans('message.orderNotFound'));
+        }
+
+        return $this->quotationRepository->getSurveyInformations($request);
+    }
+
     private function isQuotationExist($request)
     {
         return $this->quotationRepository->isQuotationExist($request);
@@ -77,7 +90,12 @@ class QuotationService
 
     private function checkOrderIsAvailable($request)
     {
-        return $this->quotationRepository->checkOrderIsAvailable($request->id);
+        return $this->quotationRepository->checkOrderIsAvailable($request);
+    }
+
+    private function checkOrderHasVendor($request)
+    {
+        return $this->quotationRepository->checkOrderHasVendor($request);
     }
 
     private function canCreateQuotation($request)
