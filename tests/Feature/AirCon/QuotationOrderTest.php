@@ -9,11 +9,11 @@ use App\Models\Quotation;
 use App\Models\Service\ServiceType;
 use App\Models\Service\SubServiceCategory;
 use App\Models\SurveyOrderVendor;
+use App\Models\Vendors\VendorAvaliableService;
 use Tests\TestCase;
 
 class QuotationOrderTest extends TestCase
 {
-
     public function setUp(): void
     {
         parent::setUp();
@@ -29,7 +29,7 @@ class QuotationOrderTest extends TestCase
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
         $quotation = $this->createQuotation($order->id);
 
-        $response = $this->json('PUT', "api/airConServices/orders/$order->id/quotations/$quotation->id/accept",  [] , $this->headers);
+        $response = $this->json('PUT', "api/airConServices/orders/$order->id/quotations/$quotation->id/accept", [], $this->headers);
         $response->assertJson(
             $this->successJson(
                 null,
@@ -120,8 +120,43 @@ class QuotationOrderTest extends TestCase
         return $quotation;
     }
 
-    private function createSurveyOrderVendor($orderId , $vendorId)
+    private function createSurveyOrderVendor($orderId, $vendorId)
     {
         SurveyOrderVendor::create(['order_id' => $orderId , 'vendor_id' => $vendorId]);
+    }
+
+    public function createVendorAvaliableService($ariconServiceId, $order)
+    {
+        return VendorAvaliableService::create([
+            'service_category_id' => $ariconServiceId,
+            'vendor_id'     => $order->vendor_id,
+        ]);
+    }
+
+    public function testQuotationListByOrderId()
+    {
+        $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
+        $this->createVendorAvaliableService($this->vendorInfo->id, $order);
+        $quotation = $this->createQuotation($order->id);
+        $response = $this->json('GET', "api/airConServices/orders/$order->id/quotations", [], $this->headers);
+        $response->assertJson(
+            $this->successJson(
+                [
+                    [
+                    "id"=>  1,
+                    "code"=> config("mock_data.airconOrderData.quotationCode"),
+                    "discount"=> config('mock_data.voucherInfo.discountAmount'),
+                    "total"=> config("mock_data.airconOrderData.price"),
+                    "netAmount"=> config("mock_data.airconOrderData.price3"),
+                    "status"=>config('enums.quotation.acceptCustomer'),
+                    "isRead"=> 0,
+                    "createdAt"=> strTo24hrFormat($quotation->created_at),
+                    "updatedAt"=> strTo24hrFormat($quotation->created_at),
+                    ]
+                ],
+                $this->successStatusCode,
+                $this->successMsg
+            )
+        );
     }
 }
