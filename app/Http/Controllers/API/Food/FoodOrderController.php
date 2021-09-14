@@ -46,4 +46,11 @@ class FoodOrderController extends Controller
 
         return $this->httpResponseUtility->successResponse();
     }
+
+    public function finishCookOrder(Request $request, $id)
+    {
+        $this->foodOrderService->finishCookOrder($id, $request->auth_user_id);
+
+        return $this->httpResponseUtility->successResponse();
+    }
 }

@@ -80,4 +80,9 @@ class FoodMenuRepository extends BaseRepository
     {
         return $this->model->where('vendor_id', $authId)->first();
     }
+
+    public function checkFoodMenu($request, $foodMenuId)
+    {
+        $this->foodMenuRepo->checkFoodMenu($request, $foodMenuId);
+    }
 }

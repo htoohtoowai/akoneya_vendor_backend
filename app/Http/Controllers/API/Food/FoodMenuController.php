@@ -49,4 +49,11 @@ class FoodMenuController extends Controller
 
         return $this->httpResponseUtility->deleteResponse();
     }
+
+    public function checkFoodMenu(Request $request)
+    {
+        $this->foodMenuService->checkFoodMenu($request);
+
+        return $this->httpResponseUtility->successResponse();
+    }
 }

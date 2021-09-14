@@ -130,4 +130,9 @@ class FoodMenuService
             throw new NotFoundException(trans('message.foodShopCategoryNotFound'));
         }
     }
+
+    public function checkFoodMenu($request, $foodMenuId)
+    {
+        $this->foodMenuRepo->checkFoodMenu($request, $foodMenuId);
+    }
 }

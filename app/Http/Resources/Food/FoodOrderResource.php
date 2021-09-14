@@ -20,6 +20,7 @@ class FoodOrderResource extends JsonResource
             'id' => $this->id,
             'orderCode' => $this->order_code,
             'orderStatus' => $this->order_status,
+            'orderType' => $this->order_type?$this->order_type : "",
             'deliveryFee' => config('enums.deliveryFee'),
             'totalPrice' => $this->total_price,
             'customer' => optional($this->customer->personalInfo)->name,

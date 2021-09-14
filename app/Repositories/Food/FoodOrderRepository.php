@@ -5,14 +5,25 @@ namespace App\Repositories\Food;
 use App\Models\Order;
 use App\Repositories\BaseRepository;
 use App\User;
+use App\Models\Foods\Rider;
+use App\Models\Foods\RiderOrder;
+use App\Models\Foods\FoodShop;
+use Illuminate\Support\Facades\DB;
+use App\Services\RiderNotificationService;
+use App\Models\RiderQueue\Queue;
+use Carbon\Carbon;
 
 class FoodOrderRepository extends BaseRepository
 {
-    public function __construct(Order $model, User $vendorUsrModel)
+    public function __construct(Order $model, User $vendorUsrModel, Rider $riderModel, FoodShop $foodshopModel,RiderOrder $riderOrderModel, RiderNotificationService $riderNotificationService)
     {
         $this->model = $model;
         $this->perPage = config('enums.perPage');
         $this->foodShopCategoryId = config('enums.serviceCategory.foodshop');
+        $this->riderModel = $riderModel;
+        $this->foodshopModel = $foodshopModel;
+        $this->riderOrderModel = $riderOrderModel;
+        $this->riderNotificationService = $riderNotificationService;
     }
 
     public function getAllFoodOrder($foodOrderFilter, $request, $nextId)
@@ -53,5 +64,78 @@ class FoodOrderRepository extends BaseRepository
     public function getInprogressOrder($id, $authId)
     {
         return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.inProgress'))->where('vendor_id', $authId)->first();
+    }
+
+    public function getRider($order, $authId)
+    {
+        $foodShop = $this->foodshopModel->where('vendor_id', $authId)->first();
+        $this->updateQueue($order, $authId);
+        $riders = $this->riderModel->select('riders.*', DB::raw('6371 * acos(cos(radians('.$foodShop->lat.')) * cos(radians(riders.lat)) 
+                * cos(radians(riders.long) - radians('.$foodShop->long.')) 
+                + sin(radians('.$foodShop->lat.')) 
+                * sin(radians(riders.lat))) AS distance'))
+                ->having('distance', '<=', 500)
+                ->where('status',1)
+                ->get();
+
+                $riderIds = $riders->pluck('id');
+                $riderOrders = $this->riderOrderModel->whereIn('rider_id',$riderIds)
+                        ->whereDate('created_at', '=', date('Y-m-d'))
+                        ->get();
+                $riderOrdersRiderIds= $riderOrders->where('order_id',$order->id)->where('order_status','<>',2)->pluck('rider_id');
+                $availbleRider = $riderIds->diff($riderOrdersRiderIds);;
+                if($availbleRider){
+                    $notiRiderId =$availbleRider->random();
+                    $notiRider = $this->riderModel->select('riders.*', DB::raw('6371 * acos(cos(radians('.$foodShop->lat.')) * cos(radians(riders.lat)) 
+                    * cos(radians(riders.long) - radians('.$foodShop->long.')) 
+                    + sin(radians('.$foodShop->lat.')) 
+                    * sin(radians(riders.lat))) AS distance'))
+                    ->having('distance', '<=', 500)
+                    ->where('id', $notiRiderId )
+                    ->first();
+
+                    $this->riderNotificationService->sendRiderNoti($notiRider,$order,$authId,$foodShop);
+                }else{
+
+                    $notiRiderId =$riderOrders->countBy('rider_id')->sort()->keys()->first();
+                    $notiRider = $this->riderModel->select('riders.*', DB::raw('6371 * acos(cos(radians('.$foodShop->lat.')) * cos(radians(riders.lat)) 
+                    * cos(radians(riders.long) - radians('.$foodShop->long.')) 
+                    + sin(radians('.$foodShop->lat.')) 
+                    * sin(radians(riders.lat))) AS distance'))
+                    ->having('distance', '<=', 500)
+                    ->where('id', $notiRiderId )
+                    ->first();
+
+                    $this->riderNotificationService->sendRiderNoti($notiRider,$order,$authId,$foodShop);
+
+                }
+
+    }
+
+    public function assignRider()
+    {
+        $queues = Queue::where('updated_at','<=',Carbon::now()->subMinutes(3)->toDateTimeString())->get();
+        foreach($queues as $queue){
+            if($queue->accept_status==0){ 
+                $this->getRider($this->getById($queue->order_id),$queue->vendor_id);
+            }
+        }
+    }
+
+    public function updateQueue($order,$vendorId)
+    {
+        $queue = Queue::where('order_id',$order->id)->first();
+        if(!$queue){
+            Queue::insert([
+                'order_id' => $order->id,
+                'vendor_id' => $vendorId,
+                'accept_status' => 1,
+                'updated_at' => now()
+            ]);
+        }else{
+            $queue->update([
+                'updated_at' => now()
+            ]);
+        }
     }
 }

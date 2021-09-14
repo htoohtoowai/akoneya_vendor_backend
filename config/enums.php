@@ -40,6 +40,7 @@ return [
         'done' => 2,
         'rejected' => 3,
         'cancelled' => 4,
+        'finishCook' => 6,
     ],
     'serviceCategory' => [
         'aircon' => 1,
