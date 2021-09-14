@@ -102,6 +102,8 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::group(['prefix' => 'food-shops', 'namespace' => 'API\Food'], function () {
             Route::put('{id}/update-available-time', 'FoodShopController@updateAvailabeTime');
+            Route::post('{id}/time-setup','FoodShopController@updateTimeSetup');
+            
             Route::get('check-setup', 'FoodShopServiceController@checkSetup');
             Route::group(['prefix' => 'food-menu'], function () {
                 Route::get('/', 'FoodMenuController@getAllFoodMenu');

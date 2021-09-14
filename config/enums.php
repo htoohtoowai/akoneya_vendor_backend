@@ -70,5 +70,11 @@ return [
             '3' => 'dinner',
             '4' => 'snack',
         ],
+
+        'timeSetup' => [
+            'openingDaily'    => 0,
+            'weeklyCloseDate' => 1,
+            'daily' => "Mon,Tue,Wed,Thu,Fri,Sat,Sun"
+        ]
     ],
 ];
