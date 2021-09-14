@@ -25,7 +25,7 @@ class QuotationDetailListResource extends JsonResource
             'discountAmount' => $this->discount_amount,
             'lineTotal' => $this->line_total,
             'description' => $this->description,
-            'isFreeText' => (bool) $this->free_text,
+            'isFreeText' => (bool) $this->is_free_text,
         ];
     }
 }

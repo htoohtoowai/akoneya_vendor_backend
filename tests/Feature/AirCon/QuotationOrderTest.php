@@ -133,7 +133,7 @@ class QuotationOrderTest extends TestCase
         ]);
     }
 
-    public function testQuotationListByOrderId()
+    public function testQuotationListByOrderIdSuccessfully()
     {
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
         $this->createVendorAvaliableService($this->vendorInfo->id, $order);
@@ -143,6 +143,32 @@ class QuotationOrderTest extends TestCase
             $this->successJson(
                 [
                     [
+                    "id"=>  $quotation->id,
+                    "code"=> config("mock_data.airconOrderData.quotationCode"),
+                    "discount"=> config('mock_data.voucherInfo.discountAmount'),
+                    "total"=> config("mock_data.airconOrderData.price"),
+                    "netAmount"=> config("mock_data.airconOrderData.price3"),
+                    "status"=>config('enums.quotation.acceptCustomer'),
+                    "isRead"=> 0,
+                    "createdAt"=> strTo24hrFormat($quotation->created_at),
+                    "updatedAt"=> strTo24hrFormat($quotation->updated_at),
+                    ]
+                ],
+                $this->successStatusCode,
+                $this->successMsg
+            )
+        );
+    }
+
+    public function testQuotationDetailsSuccessfully()
+    {
+        $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
+        $this->createVendorAvaliableService($this->vendorInfo->id, $order);
+        $quotation = $this->createQuotation($order->id);
+        $response = $this->json('GET', "api/airConServices/quotations/$order->id", [], $this->headers);
+        $response->assertJson(
+            $this->successJson(
+                [
                     "id"=>  1,
                     "code"=> config("mock_data.airconOrderData.quotationCode"),
                     "discount"=> config('mock_data.voucherInfo.discountAmount'),
@@ -151,7 +177,20 @@ class QuotationOrderTest extends TestCase
                     "status"=>config('enums.quotation.acceptCustomer'),
                     "isRead"=> 0,
                     "createdAt"=> strTo24hrFormat($quotation->created_at),
-                    "updatedAt"=> strTo24hrFormat($quotation->created_at),
+                    "updatedAt"=> strTo24hrFormat($quotation->updated_at),
+                    "details"=>[
+                        [
+                            "id"=>$quotation->id,
+                            "serviceTypeId"=> $this->serviceType->id,
+                            "serviceName"=> config('mock_data.airconOrderData.serviceType'),
+                            "price"=> config("mock_data.airconOrderData.price2"),
+                            "qty"=> config("mock_data.airconOrderData.quantity"),
+                            "discountPercent"=> config("mock_data.airconOrderData.discountPercent"),
+                            "discountAmount"=> config("mock_data.airconOrderData.discountAmount"),
+                            "lineTotal"=> config("mock_data.airconOrderData.price3"),
+                            "description"=>  config("mock_data.airconOrderData.note"),
+                            "isFreeText"=> true
+                        ]
                     ]
                 ],
                 $this->successStatusCode,
