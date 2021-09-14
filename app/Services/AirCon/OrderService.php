@@ -132,8 +132,9 @@ class OrderService
         }
 
         $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
-
+        
         $this->voucherRepo->storeVoucher($request, $order);
+
     }
 
     public function doneOrder($serviceCategoryId, $orderId, $request)
