@@ -19,7 +19,7 @@ class FoodMenuAddonRepository extends BaseRepository
                 $this->model->create([
                 'food_menu_id' => $foodMenuId,
                 'name' => $addon['name'],
-                'price' => $addon['price'],
+                'price' => isset($addon['price']) ? $addon['price']: null,
             ]);
             }
         }

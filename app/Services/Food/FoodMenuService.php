@@ -133,6 +133,12 @@ class FoodMenuService
 
     public function checkFoodMenu($request, $foodMenuId)
     {
+        $userInfo = $this->foodMenuRepo->getUserInfo($request->auth_user_id);
+        $data = $this->foodMenuRepo->getBypostIdAndAuthId($foodMenuId, $userInfo->vendor_id);
+
+        if (!$data) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
         $this->foodMenuRepo->checkFoodMenu($request, $foodMenuId);
     }
 }

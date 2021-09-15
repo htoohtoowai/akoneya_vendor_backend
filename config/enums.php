@@ -41,6 +41,8 @@ return [
         'rejected' => 3,
         'cancelled' => 4,
         'finishCook' => 6,
+        'arrivedAtShop' => 7,
+        'riderPickup' => 8,
     ],
     'serviceCategory' => [
         'aircon' => 1,
@@ -70,5 +72,13 @@ return [
             '3' => 'dinner',
             '4' => 'snack',
         ],
+    ],
+    'riderType' => [
+        'akoneyaDeliver' => 1,
+        'selfDeliver' => 2,
+    ],
+    'orderType' => [
+        'deliver' => 1,
+        'pickup' => 2,
     ],
 ];

@@ -108,7 +108,7 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/', 'FoodMenuController@create');
                 Route::post('/{id}', 'FoodMenuController@update');
                 Route::delete('/{id}', 'FoodMenuController@delete');
-                Route::get('/check-food-menu', 'FoodMenuController@checkFoodMenu');
+                Route::get('/{id}/check-food-menu', 'FoodMenuController@checkFoodMenu');
             });
             Route::group(['prefix' => 'food-categories'], function () {
                 Route::get('/', 'FoodShopCategoryController@getAllFoodShopCategory');
