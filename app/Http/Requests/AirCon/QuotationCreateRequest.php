@@ -26,15 +26,15 @@ class QuotationCreateRequest extends BaseRequest
         return [
             'discount' => 'numeric|required',
             'remark' => 'string|nullable',
-            'cover_letter' => 'string|nullable',
-            'is_recreate' => 'boolean|required',
+            'coverLetter' => 'string|nullable',
+            'isRecreate' => 'boolean|required',
             'details' => 'required',
-            'details.*.service_type_id' => 'numeric|required',
-            'details.*.is_free_text' => 'boolean|required',
+            'details.*.serviceTypeId' => 'numeric|required',
+            'details.*.isFreeText' => 'boolean|required',
             'details.*.quantity' => 'numeric|required',
             'details.*.price' => 'numeric|required',
-            'details.*.discount_amount' => 'numeric|required',
-            'details.*.discount_percent' => 'numeric|required',
+            'details.*.discountAmount' => 'numeric|required',
+            'details.*.discountPercent' => 'numeric|required',
             'details.*.description' => 'string|required_if:details.*.is_free_text,true',
         ];
     }

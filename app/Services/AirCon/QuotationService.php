@@ -32,7 +32,7 @@ class QuotationService
             throw new NotFoundException(trans('message.cantCreateQuotation'));
         }
 
-        if($request->is_recreate == true)
+        if($request->isRecreate == true)
         {
             if (!$this->canReCreateQuotation($request)) {
                 throw new NotFoundException(trans('message.cantReCreateQuotation'));
@@ -121,7 +121,7 @@ class QuotationService
 
     private function checkServiceTypeIsAvailable($detail)
     {
-        return $this->quotationRepository->checkServiceTypeAvailable($detail['service_type_id']);
+        return $this->quotationRepository->checkServiceTypeAvailable($detail['serviceTypeId']);
     }
     
     public function getList($authId, $id)

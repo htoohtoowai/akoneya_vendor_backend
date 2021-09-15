@@ -53,10 +53,10 @@ class QuotationRepository extends BaseRepository
             'status' => $this->quoteCreated,
             'remark' => $request->remark,
             'quotation_code' => $this->generateQuotationCode(),
-            'cover_letter' => $request->cover_letter
+            'cover_letter' => $request->coverLetter
         ];
 
-        if($request->is_recreate == true)
+        if($request->isRecreate == true)
         {
             $data['parent_quotation_id'] = ($this->model->where('vendor_id' , $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status' , $this->quoteReject)->latest()->first())->id;
         }
@@ -67,18 +67,18 @@ class QuotationRepository extends BaseRepository
         foreach ($details as $detail) {
             $detailData = [
                 'quotation_id' => $quotation->id,
-                'service_type_id' =>  $detail['service_type_id'],
+                'service_type_id' =>  $detail['serviceTypeId'],
                 'quantity' => $detail['quantity'],
                 'price' => $detail['price'],
                 'line_total' => $detail['price'] * $detail['quantity'],
-                'discount_percent' => $detail['discount_percent'],
-                'discount_amount' => $detail['discount_amount'],
-                'aircon_type_id' => $detail['aircon_type_id'],
-                'aircon_power_id' => $detail['aircon_power_id'],
-                'is_free_text' => $detail['is_free_text'],
+                'discount_percent' => $detail['discountPercent'],
+                'discount_amount' => $detail['discountAmount'],
+                'aircon_type_id' => $detail['airconTypeId'],
+                'aircon_power_id' => $detail['airconPowerId'],
+                'is_free_text' => $detail['isFreeText'],
             ];
 
-            if ($detail['is_free_text'] == true) {
+            if ($detail['isFreeText'] == true) {
                 $detailData['description'] = $detail['description'];
             } else {
                 $detailData['description'] = "";
@@ -105,7 +105,7 @@ class QuotationRepository extends BaseRepository
 
     public function isQuotationExist($request)
     {
-        return $this->model->where('id',$request->quotationId)->where('order_id',$request->id)->where('vendor_id',$this->getUserInfo($request->auth_user_id)->vendor_id)->where('status',$this->quoteAccept)->first() !== null;
+        return $this->model->where('id',$request->quotationId)->where('order_id',$request->id)->where('vendor_id',$this->getUserInfo($request->auth_user_id)->vendor_id)->where('status',$this->quoteAcceptOperator)->first() !== null;
     }
 
     public function isQuotationAlreadyConfirmed($request)

@@ -69,7 +69,7 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('airConServices/orders', 'API\AirCon\OrderController@getAirConServiceOrderLists');
         Route::get('airconServices/orders/{id}', 'API\AirCon\OrderController@airConServiceOrderDetail');
 
-        Route::group(['prefix' => 'airConServices'], function () {
+        Route::group(['prefix' => 'aircon-services'], function () {
             Route::post('orders/{id}/quotations/create', 'API\AirCon\QuotationController@create');
             Route::get('orders/{id}/quotations', 'API\AirCon\QuotationController@index');
             Route::get('orders/{id}/survey-informations', 'API\AirCon\QuotationController@surveyInformations');

@@ -79,10 +79,15 @@ return [
     'quotation' => [
         'createdByVendor'   => 0,
         'sendToCustomer'    => 1,
-        'rejectCustomer'     => 2,
-        'acceptCustomer'     => 3,
-        'rejectOperator'     => 4,
+        'rejectCustomer'    => 2,
+        'acceptCustomer'    => 3,
+        'rejectOperator'    => 4,
         'acceptOperator'    => 5,
-        'acceptVendor'    => 6,
+        'acceptVendor'      => 6
+    ],
+    'voucher' => [
+        'createdByVendor'   => 0,
+        'sendToCustomer'    => 1,
+        'PaidVoucherByCustomer'       => 2
     ]
 ];

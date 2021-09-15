@@ -32,33 +32,33 @@ class QuotationCreateTest extends TestCase
         $requestBody = [
             "discount" => config('mock_data.voucherInfo.discountAmount'),
             "remark" => config('mock_data.remark'),
-            "cover_letter" => config('mock_data.coverletter'),
-            "is_recreate" => false,
+            "coverLetter" => config('mock_data.coverletter'),
+            "isRecreate" => false,
             "details" => [
                 [
-                    "service_type_id" => $this->serviceType->id,
+                    "serviceTypeId" => $this->serviceType->id,
                     "description" => config("mock_data.airconOrderData.note"),
                     "quantity" => config("mock_data.airconOrderData.quantity"),
                     "price" => config("mock_data.airconOrderData.price"),
-                    "discount_percent" => config("mock_data.airconOrderData.discountPercent"),
-                    "discount_amount" => config("mock_data.airconOrderData.discountAmount"),
-                    "aircon_type_id" => config("mock_data.airconOrderData.airconTypeId"),
-                    "aircon_power_id" => config("mock_data.airconOrderData.airconPowerId"),
-                    "is_free_text" => true
+                    "discountPercent" => config("mock_data.airconOrderData.discountPercent"),
+                    "discountAmount" => config("mock_data.airconOrderData.discountAmount"),
+                    "airconTypeId" => config("mock_data.airconOrderData.airconTypeId"),
+                    "airconPowerId" => config("mock_data.airconOrderData.airconPowerId"),
+                    "isFreeText" => true
                 ],
                 [
-                    "service_type_id" => $this->serviceTypeTwo->id,
+                    "serviceTypeId" => $this->serviceTypeTwo->id,
                     "quantity" => config("mock_data.airconOrderData.quantity"),
                     "price" => config("mock_data.airconOrderData.price"),
-                    "discount_percent" => config("mock_data.airconOrderData.discountPercent"),
-                    "discount_amount" => config("mock_data.airconOrderData.discountAmount"),
-                    "aircon_type_id" => config("mock_data.airconOrderData.airconTypeId"),
-                    "aircon_power_id" => config("mock_data.airconOrderData.airconPowerId"),
-                    "is_free_text" => false
+                    "discountPercent" => config("mock_data.airconOrderData.discountPercent"),
+                    "discountAmount" => config("mock_data.airconOrderData.discountAmount"),
+                    "airconTypeId" => config("mock_data.airconOrderData.airconTypeId"),
+                    "airconPowerId" => config("mock_data.airconOrderData.airconPowerId"),
+                    "isFreeText" => false
                 ]
             ]
         ];
-        $response = $this->json('POST', "api/airConServices/orders/$order->id/quotations/create",  $requestBody, $this->headers);
+        $response = $this->json('POST', "api/aircon-services/orders/$order->id/quotations/create",  $requestBody, $this->headers);
         $response->assertJson(
             $this->successJson(
                 null,
@@ -76,34 +76,34 @@ class QuotationCreateTest extends TestCase
         $requestBody = [
             "discount" => config('mock_data.voucherInfo.discountAmount'),
             "remark" => config('mock_data.remark'),
-            "cover_letter" => config('mock_data.coverletter'),
-            "is_recreate" => true,
+            "coverLetter" => config('mock_data.coverletter'),
+            "isRecreate" => true,
             "details" => [
                 [
-                    "service_type_id" => $this->serviceType->id,
+                    "serviceTypeId" => $this->serviceType->id,
                     "description" => config("mock_data.airconOrderData.note"),
                     "quantity" => config("mock_data.airconOrderData.quantity"),
                     "price" => config("mock_data.airconOrderData.price2"),
-                    "discount_percent" => config("mock_data.airconOrderData.discountPercent"),
-                    "discount_amount" => config("mock_data.airconOrderData.discountAmount"),
-                    "aircon_type_id" => config("mock_data.airconOrderData.airconTypeId"),
-                    "aircon_power_id" => config("mock_data.airconOrderData.airconPowerId"),
-                    "is_free_text" => true
+                    "discountPercent" => config("mock_data.airconOrderData.discountPercent"),
+                    "discountAmount" => config("mock_data.airconOrderData.discountAmount"),
+                    "airconTypeId" => config("mock_data.airconOrderData.airconTypeId"),
+                    "airconPowerId" => config("mock_data.airconOrderData.airconPowerId"),
+                    "isFreeText" => true
                 ],
                 [
-                    "service_type_id" => $this->serviceTypeTwo->id,
+                    "serviceTypeId" => $this->serviceTypeTwo->id,
                     "quantity" => config("mock_data.airconOrderData.quantity"),
                     "price" => config("mock_data.airconOrderData.price2"),
-                    "discount_percent" => config("mock_data.airconOrderData.discountPercent"),
-                    "discount_amount" => config("mock_data.airconOrderData.discountAmount"),
-                    "aircon_type_id" => config("mock_data.airconOrderData.airconTypeId"),
-                    "aircon_power_id" => config("mock_data.airconOrderData.airconPowerId"),
-                    "is_free_text" => false
+                    "discountPercent" => config("mock_data.airconOrderData.discountPercent"),
+                    "discountAmount" => config("mock_data.airconOrderData.discountAmount"),
+                    "airconTypeId" => config("mock_data.airconOrderData.airconTypeId"),
+                    "airconPowerId" => config("mock_data.airconOrderData.airconPowerId"),
+                    "isFreeText" => false
                 ]
             ]
         ];
 
-        $response = $this->json('POST', "api/airConServices/orders/$order->id/quotations/create",  $requestBody, $this->headers);
+        $response = $this->json('POST', "api/aircon-services/orders/$order->id/quotations/create",  $requestBody, $this->headers);
         $response->assertJson(
             $this->successJson(
                 null,

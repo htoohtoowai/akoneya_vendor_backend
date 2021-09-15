@@ -8,7 +8,6 @@ use App\Models\Aircon\AirconType;
 use App\Models\Aircon\SurveyInformation;
 use App\Models\Building;
 use App\Models\Order;
-use App\Models\OrderVendor;
 use App\Models\Quotation;
 use App\Models\Service\ServiceType;
 use App\Models\Service\SubServiceCategory;
@@ -34,7 +33,7 @@ class QuotationOrderTest extends TestCase
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
         $quotation = $this->createQuotation($order->id);
 
-        $response = $this->json('PUT', "api/airConServices/orders/$order->id/quotations/$quotation->id/accept",  [], $this->headers);
+        $response = $this->json('PUT', "api/aircon-services/orders/$order->id/quotations/$quotation->id/accept",  [], $this->headers);
         $response->assertJson(
             $this->successJson(
                 null,
@@ -49,7 +48,7 @@ class QuotationOrderTest extends TestCase
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
         $this->createSurveyInformations($order->id);
 
-        $response = $this->get("api/airConServices/orders/$order->id/survey-informations", $this->headers);
+        $response = $this->get("api/aircon-services/orders/$order->id/survey-informations", $this->headers);
         $response->assertOk();
         $response->assertJson($this->successJson(
             [
@@ -153,7 +152,7 @@ class QuotationOrderTest extends TestCase
             "discount" => config('mock_data.voucherInfo.discountAmount'),
             "remark" => config('mock_data.remark'),
             "cover_letter" => config('mock_data.coverletter'),
-            "status" => config('enums.quotation.acceptCustomer')
+            "status" => config('enums.quotation.acceptOperator')
         ]);
 
         AirconQuotationDetail::create([
