@@ -25,14 +25,14 @@ return [
     'electricalServiceName' => 'Electric Service',
     'foodServiceName' => 'Food Shop Service',
     'zoneId' => 12,
-    'zoneName' => 'Yangon Region',
+    'zoneName' => 'Sagaing Region',
     'townshipId' => 12,
     'townshipName' => 'Chyamtang',
     'latitude' => 122332.4,
     'longitude' => 3433.544,
     'desireDate' => '2021-12-18',
     'desireTime' => '18:14:00',
-    'desireTimeTo' => '15:00:00',
+    'desireTimeTo' => '20:00:00',
     'airconType' => 'Split Type',
     'airconPower' => '1.5hp',
     'airConserviceType' => 'Aircon installing',
@@ -66,6 +66,8 @@ return [
         'name' => 'Cleaner Company',
         'licensePhoto' => config('mock_data.fakeProfile'),
         'priceUnit' => 'hr',
+        'qty'=>5,
+        'serviceName' => "Hourly"
     ],
     'hkCompanyServiceType' => [
         'serviceName' => '8 Hr Cleaning',
@@ -79,6 +81,7 @@ return [
     ],
     'deviceId' => '33333333',
     'deviceToken' => 'v1231231232341234',
+    'updateDeviceId' => 'update33333333',
     'updateDeviceToken' => 'update231231232341234',
     'voucherInfo' => [
         'voucherCode' => 1000,
@@ -205,5 +208,7 @@ return [
     'quotation'=>[
         'code'=>'1000',
         'coverLetter'=>'This is cover letter'
-    ]
+    ],
+    'customerId'=>1,
+    'isIndividual'=>1
 ];

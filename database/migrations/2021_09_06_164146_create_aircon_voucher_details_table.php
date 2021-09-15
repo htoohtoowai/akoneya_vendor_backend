@@ -18,12 +18,12 @@ class CreateAirconVoucherDetailsTable extends Migration
             $table->unsignedBigInteger('voucher_master_id');
             $table->unsignedBigInteger('service_type_id')->default(0);
             $table->string('description')->nullable();
-            $table->integer('quantity');
+            $table->integer('qty');
             $table->double('price');
             $table->double('discount_percent');
             $table->double('discount_amount');
             $table->double('line_total');
-            $table->boolean('is_free_text');
+            $table->boolean('free_text');
         });
     }
 
