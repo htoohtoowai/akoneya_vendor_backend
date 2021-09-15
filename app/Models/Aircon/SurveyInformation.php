@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Aircon;
 
 use App\Models\Aircon\AirconPower;
 use App\Models\Aircon\AirconType;
@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class SurveyInformation extends Model
 {
-    protected $table = "survey_information";
+    protected $table = "aircon_survey_information";
     protected $guarded = [];
     public $timestamps = false;
 

@@ -83,5 +83,6 @@ return [
         'acceptCustomer'     => 3,
         'rejectOperator'     => 4,
         'acceptOperator'    => 5,
+        'acceptVendor'    => 6,
     ]
 ];
