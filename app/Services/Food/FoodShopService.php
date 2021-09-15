@@ -19,6 +19,8 @@ class FoodShopService
         $this->openingDaily = config('enums.foodShop.timeSetup.openingDaily');
         $this->weeklyCloseDate = config('enums.foodShop.timeSetup.weeklyCloseDate');
         $this->daily = config('enums.foodShop.timeSetup.daily');
+        $this->closeByDateRange = config('enums.foodShop.openCloseStatus.closeByDateRange');
+        $this->closeForToday =  config('enums.foodShop.openCloseStatus.closeForToday');
     }
 
     public function updateAvailabeTime($request, $id)
@@ -44,13 +46,7 @@ class FoodShopService
 
     public function updateTimeSetup($request,$id)
     {
-        $avaService = $this->foodShopRepo->checkAvailableServiceWithAuthId($this->serviceCategoryId, $request->auth_user_id);
-        if (!$avaService) throw new BadRequestException(trans('message.vendorServicePermission'));
-
-        $userInfo = $this->foodShopRepo->getUserInfo($request->auth_user_id);
-
-        $foodShop = $this->foodShopRepo->checkFoodShopByVendorId($id, $userInfo->vendor_id);
-        if (!$foodShop) throw new NotFoundException(trans('message.notFoundMsg'));
+        $foodShop = $this->validateToGetFoodShop($request,$id);
 
         if(!in_array($request->setupType,[0,1])) throw new NotFoundException(trans('message.notFoundMsg'));
     
@@ -79,6 +75,47 @@ class FoodShopService
             if(in_array($val,$closeDates)) unset($dates[$key]);
         }
         return implode(',', $dates);
+    }
+
+    public function validateToGetFoodShop($request,$id)
+    {
+        $avaService = $this->foodShopRepo->checkAvailableServiceWithAuthId($this->serviceCategoryId, $request->auth_user_id);
+        if (!$avaService) throw new BadRequestException(trans('message.vendorServicePermission'));
+
+        $userInfo = $this->foodShopRepo->getUserInfo($request->auth_user_id);
+
+        $foodShop = $this->foodShopRepo->checkFoodShopByVendorId($id, $userInfo->vendor_id);
+        if (!$foodShop) throw new NotFoundException(trans('message.notFoundMsg'));
+
+        return $foodShop;
+    }
+
+    public function changeTimeStatus($request,$id)
+    {
+        $foodShop = $this->validateToGetFoodShop($request,$id);
+
+        if(!in_array($request->status,range(0,3))) throw new NotFoundException(trans('message.notFoundMsg'));
+        
+        //! close by date range
+        if($request->status == $this->closeByDateRange){
+            return $foodShop->update([
+                'close_start_date' => $request->closeStartDate,
+                'close_end_date' => $request->closeEndDate,
+            ]);
+        }
+
+        //! close for today status
+        if($request->status == $this->closeForToday){
+            //! Make Cron job to change status to 0(open) when tomorrow
+            return $foodShop->update([
+                'status' => $request->status
+            ]);
+        }
+
+        //! temp close status & open status
+        return $foodShop->update([
+            'status' => $request->status
+        ]);
     }
 
     public function checkSetup($request)

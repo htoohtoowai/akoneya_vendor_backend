@@ -75,6 +75,12 @@ return [
             'openingDaily'    => 0,
             'weeklyCloseDate' => 1,
             'daily' => "Mon,Tue,Wed,Thu,Fri,Sat,Sun"
+        ],
+        'openCloseStatus' => [
+            'open' => 0,
+            'closeForToday' => 1,
+            'temporaryClose' => 2,
+            'closeByDateRange' => 3,
         ]
     ],
 ];
