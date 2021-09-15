@@ -5,10 +5,10 @@ namespace Tests\Feature\AirCon;
 use App\Models\Aircon\AirconQuotationDetail;
 use App\Models\Building;
 use App\Models\Order;
+use App\Models\OrderVendor;
 use App\Models\Quotation;
 use App\Models\Service\ServiceType;
 use App\Models\Service\SubServiceCategory;
-use App\Models\SurveyOrderVendor;
 use Tests\TestCase;
 
 class QuotationCreateTest extends TestCase
@@ -194,6 +194,6 @@ class QuotationCreateTest extends TestCase
 
     private function createSurveyOrderVendor($orderId , $vendorId)
     {
-        SurveyOrderVendor::create(['order_id' => $orderId , 'vendor_id' => $vendorId]);
+        OrderVendor::create(['order_id' => $orderId , 'vendor_id' => $vendorId , 'service_category_id' => $this->airConServiceCategory]);
     }
 }
