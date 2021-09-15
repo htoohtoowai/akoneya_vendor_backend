@@ -98,6 +98,18 @@ class FoodShopService
         
         //! close by date range
         if($request->status == $this->closeByDateRange){
+            $today = date('Ymd');
+            $closeStartDate = str_replace('-', '', $request->closeStartDate);
+            $closeEndDate = str_replace('-', '', $request->closeStartDate);
+            
+            if($today >= $closeStartDate && $today <= $closeEndDate){
+                return $foodShop->update([
+                    'status' => $request->status,
+                    'close_start_date' => $request->closeStartDate,
+                    'close_end_date' => $request->closeEndDate,
+                ]);
+            }
+
             return $foodShop->update([
                 'close_start_date' => $request->closeStartDate,
                 'close_end_date' => $request->closeEndDate,
