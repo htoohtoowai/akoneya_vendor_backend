@@ -35,7 +35,7 @@ class VoucherRepository extends BaseRepository
             'discount_percent' => $request->discountPercent,
             'discount_amount' => $request->discountAmount,
             'net_amount' => 0,
-            'status' => 0,
+            'status' => 2,
             'date' => date('Y-m-d H:i:s'),
             'remark' => $request->remark,
             'sign' => $request->sign != null ? base64ImageUploadToAkoneyaMedia($request->sign, $this->voucherSignDirectory) : null,
@@ -57,15 +57,13 @@ class VoucherRepository extends BaseRepository
             $data['discount_amount'] = $item['discountAmount'];
             $data['line_total'] = $lineTotal;
             $data['description'] = $item['description'];
+            $data['free_text'] = $item['isFreeText'];
+            $data['qty'] = $item['qty'];
             
             if (isset($order->survey_status) && $order->survey_status == $this->surveyDoneStatus) {
-                $data['quantity'] = $item['qty'];
-                $data['is_free_text'] = $item['isFreeText'];
                 $this->voucherAirconDetail->create($data);
             } else {
-                $data['qty'] = $item['qty'];
                 $data['foc'] = $item['isFoc'];
-                $data['free_text'] = $item['isFreeText'];
                 $this->vourcharDetailModel->create($data);
             }
 
