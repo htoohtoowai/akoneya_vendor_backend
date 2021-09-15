@@ -83,6 +83,19 @@ class FoodMenuRepository extends BaseRepository
 
     public function checkFoodMenu($request, $foodMenuId)
     {
-        $this->foodMenuRepo->checkFoodMenu($request, $foodMenuId);
+        $menu = $this->model->where('id', $foodMenuId)->first();
+        
+        if($request->disableStatus==0){
+            return  $menu->update([
+                'disable_status' => $request->disableStatus,
+                'stock_out_status' => 0
+            ]);
+        }
+
+        if($request->outOfStockStatus==0){
+            return  $menu->update([
+                'stock_out_status' => 0
+            ]);
+        }
     }
 }

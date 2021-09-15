@@ -35,7 +35,7 @@ class FoodOrderController extends Controller
 
     public function confirmOrder(Request $request, $id)
     {
-        $this->foodOrderService->confirmOrder($id, $request->auth_user_id);
+        $this->foodOrderService->confirmOrder($id, $request->auth_user_id, $request);
 
         return $this->httpResponseUtility->successResponse();
     }

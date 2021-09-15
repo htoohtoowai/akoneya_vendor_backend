@@ -24,6 +24,7 @@ class FoodOrderResource extends JsonResource
             'deliveryFee' => config('enums.deliveryFee'),
             'totalPrice' => $this->total_price,
             'customer' => optional($this->customer->personalInfo)->name,
+            'phone' => optional($this->customer->personalInfo)->phone,
             'orderedAddress' => new AddressResource($this->customerAddress),
             'details' => FoodOrderDetailResource::collection(optional($this->foodOrderDetails)),
             'review' => new FoodOrderReviewResource($this->orderReview),
