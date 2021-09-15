@@ -17,14 +17,14 @@ class CreateAirconQuotationDetailsTable extends Migration
             $table->id();
             $table->unsignedBigInteger('quotation_id');
             $table->integer('service_type_id');
+            $table->integer('aircon_type_id');
+            $table->integer('aircon_power_id');
             $table->string('description');
             $table->integer('quantity');
             $table->double('price');
             $table->double('line_total');
             $table->double('discount_percent');
             $table->double('discount_amount');
-            $table->unsignedBigInteger('aircon_type_id');
-            $table->unsignedBigInteger('aircon_power_id');
             $table->boolean('is_free_text');
         });
     }

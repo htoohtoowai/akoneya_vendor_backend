@@ -7,8 +7,8 @@ use App\Models\Aircon\AirconQuotationDetail;
 use App\Models\Order;
 use App\Models\Quotation;
 use App\Models\Service\ServiceType;
-use App\Models\SurveyInformation;
-use App\Models\SurveyOrderVendor;
+use App\Models\Aircon\SurveyInformation;
+use App\Models\OrderVendor;
 use App\Models\Vouchers\VoucherDetail;
 use App\Models\Vouchers\VoucherMaster;
 use App\Repositories\BaseRepository;
@@ -17,7 +17,7 @@ use App\Repositories\BaseRepository;
 
 class QuotationRepository extends BaseRepository
 {
-    public function __construct(Quotation $model, AirconQuotationDetail $detailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, AirconOrderDetail $orderDetailModel, ServiceType $serviceType, SurveyInformation $surveyInfoModel, SurveyOrderVendor $surveyOrderVendorModel)
+    public function __construct(Quotation $model, AirconQuotationDetail $detailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, AirconOrderDetail $orderDetailModel, ServiceType $serviceType, SurveyInformation $surveyInfoModel, OrderVendor $surveyOrderVendorModel)
     {
         $this->model = $model;
         $this->detailModel = $detailModel;
@@ -38,6 +38,7 @@ class QuotationRepository extends BaseRepository
         $this->quoteAccept = config('enums.quotation.acceptCustomer');
         $this->quoteRejectOperator = config('enums.quotation.rejectOperator');
         $this->quoteAcceptOperator = config('enums.quotation.acceptOperator');
+        $this->quoteAcceptVendor = config('enums.quotation.acceptVendor');
     }
 
     public function createQuotation($request)
@@ -92,7 +93,9 @@ class QuotationRepository extends BaseRepository
     public function acceptQuotation($request)
     {
         $order = $this->orderModel->find($request->id);
+        $quotation = $this->model->find($request->quotationId);
         $order->update(['order_status' => config('enums.orderStatus.inProgress') , 'survey_status' => config('enums.survey.done')]);
+        $quotation->update(['status' => $this->quoteAcceptVendor]);
     }
 
     public function getSurveyInformations($request)
@@ -107,7 +110,7 @@ class QuotationRepository extends BaseRepository
 
     public function isQuotationAlreadyConfirmed($request)
     {
-        return $this->orderModel->where('id',$request->id)->where('survey_status',$this->surveyDone)->where('order_status',config('enums.orderStatus.inProgress'))->first() !== null;
+        return $this->orderModel->where('id',$request->id)->where('survey_status',$this->surveyDone)->where('order_status',config('enums.orderStatus.inProgress'))->where('vendor_id',0)->first() !== null;
     }
 
     public function checkOrderIsAvailable($request)

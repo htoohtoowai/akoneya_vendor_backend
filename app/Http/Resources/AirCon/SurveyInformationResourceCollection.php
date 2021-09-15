@@ -18,7 +18,8 @@ class SurveyInformationResourceCollection extends ResourceCollection
     public function toArray($request)
     {
         return [
-            'surveys' => $this->collection
+            'data' => $this->collection,
+            'pagination' => $this->pagination
         ];    
     }
 }
