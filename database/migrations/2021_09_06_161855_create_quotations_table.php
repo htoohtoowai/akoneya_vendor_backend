@@ -20,12 +20,12 @@ class CreateQuotationsTable extends Migration
             $table->unsignedBigInteger('order_id');
             $table->text('cover_letter');
             $table->string('quotation_code');
-            $table->string('total');
+            $table->string('total')->default(0);
             $table->double('discount')->nullable();
             $table->double('net_amount')->nullable();
             $table->integer('status')->default(0);
             $table->tinyInteger('is_read')->default(0);
-            $table->string('remark');
+            $table->string('remark')->nullable();
             $table->timestamps();
         });
     }

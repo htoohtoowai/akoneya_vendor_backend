@@ -34,7 +34,7 @@ class QuotationOrderTest extends TestCase
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
         $quotation = $this->createQuotation($order->id , 'pending');
 
-        $response = $this->json('PUT', "api/aircon-services/orders/$order->id/quotations/$quotation->id/accept",  [], $this->headers);
+        $response = $this->json('PUT', "api/aircon-services/orders/$order->id/quotations/$quotation->id/accept", [], $this->headers);
         $response->assertJson(
             $this->successJson(
                 null,
@@ -223,20 +223,20 @@ class QuotationOrderTest extends TestCase
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
         $this->createVendorAvaliableService($this->vendorInfo->id, $order);
         $quotation = $this->createQuotation($order->id);
-        $response = $this->json('GET', "api/airConServices/orders/$order->id/quotations", [], $this->headers);
+        $response = $this->json('GET', "api/aircon-services/orders/$order->id/quotations", [], $this->headers);
         $response->assertJson(
             $this->successJson(
                 [
                     [
-                        "id" =>  $quotation->id,
-                        "code" => config("mock_data.airconOrderData.quotationCode"),
-                        "discount" => config('mock_data.voucherInfo.discountAmount'),
-                        "total" => config("mock_data.airconOrderData.price"),
-                        "netAmount" => config("mock_data.airconOrderData.price3"),
-                        "status" => config('enums.quotation.acceptCustomer'),
-                        "isRead" => 0,
-                        "createdAt" => strTo24hrFormat($quotation->created_at),
-                        "updatedAt" => strTo24hrFormat($quotation->updated_at),
+                    "id"=>  $quotation->id,
+                    "code"=> config("mock_data.airconOrderData.quotationCode"),
+                    "discount"=> config('mock_data.voucherInfo.discountAmount'),
+                    "total"=> config("mock_data.airconOrderData.price"),
+                    "netAmount"=> config("mock_data.airconOrderData.price3"),
+                    "status" => config('enums.quotation.acceptOperator'),
+                    "isRead"=> 0,
+                    "createdAt"=> strTo24hrFormat($quotation->created_at),
+                    "updatedAt"=> strTo24hrFormat($quotation->updated_at),
                     ]
                 ],
                 $this->successStatusCode,
@@ -250,20 +250,20 @@ class QuotationOrderTest extends TestCase
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
         $this->createVendorAvaliableService($this->vendorInfo->id, $order);
         $quotation = $this->createQuotation($order->id);
-        $response = $this->json('GET', "api/airConServices/quotations/$order->id", [], $this->headers);
+        $response = $this->json('GET', "api/aircon-services/quotations/$order->id", [], $this->headers);
         $response->assertJson(
             $this->successJson(
                 [
-                    "id" =>  1,
-                    "code" => config("mock_data.airconOrderData.quotationCode"),
-                    "discount" => config('mock_data.voucherInfo.discountAmount'),
-                    "total" => config("mock_data.airconOrderData.price"),
-                    "netAmount" => config("mock_data.airconOrderData.price3"),
-                    "status" => config('enums.quotation.acceptCustomer'),
-                    "isRead" => 0,
-                    "createdAt" => strTo24hrFormat($quotation->created_at),
-                    "updatedAt" => strTo24hrFormat($quotation->updated_at),
-                    "details" => [
+                    "id"=>  1,
+                    "code"=> config("mock_data.airconOrderData.quotationCode"),
+                    "discount"=> config('mock_data.voucherInfo.discountAmount'),
+                    "total"=> config("mock_data.airconOrderData.price"),
+                    "netAmount"=> config("mock_data.airconOrderData.price3"),
+                    "status" => config('enums.quotation.acceptOperator'),
+                    "isRead"=> 0,
+                    "createdAt"=> strTo24hrFormat($quotation->created_at),
+                    "updatedAt"=> strTo24hrFormat($quotation->updated_at),
+                    "details"=>[
                         [
                             "id" => $quotation->id,
                             "serviceTypeId" => $this->serviceType->id,

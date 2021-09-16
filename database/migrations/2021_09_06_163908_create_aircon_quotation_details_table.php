@@ -23,9 +23,9 @@ class CreateAirconQuotationDetailsTable extends Migration
             $table->integer('quantity');
             $table->double('price');
             $table->double('line_total');
-            $table->double('discount_percent');
-            $table->double('discount_amount');
-            $table->boolean('is_free_text');
+            $table->double('discount_percent')->default(0);
+            $table->double('discount_amount')->default(0);
+            $table->boolean('is_free_text')->default(0);
         });
     }
 
