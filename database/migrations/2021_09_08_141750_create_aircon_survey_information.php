@@ -22,7 +22,7 @@ class CreateAirconSurveyInformation extends Migration
             $table->string('description')->nullable();
             $table->integer('quantity');
             $table->boolean('is_free_text')->default(0);
-            $table->string('remark');
+            $table->string('remark')->nullable();
         });
     }
 

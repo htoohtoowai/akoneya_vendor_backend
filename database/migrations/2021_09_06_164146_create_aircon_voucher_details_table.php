@@ -20,10 +20,10 @@ class CreateAirconVoucherDetailsTable extends Migration
             $table->string('description')->nullable();
             $table->integer('qty');
             $table->double('price');
-            $table->double('discount_percent');
-            $table->double('discount_amount');
+            $table->double('discount_percent')->default(0);
+            $table->double('discount_amount')->default(0);
             $table->double('line_total');
-            $table->boolean('free_text');
+            $table->boolean('free_text')->default(0);
         });
     }
 
