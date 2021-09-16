@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\AirCon;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AirCon\OrderConfirmRequest;
 use App\Http\Requests\AirCon\QuotationCreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\AirCon\QuotationService;
@@ -47,4 +48,12 @@ class QuotationController extends Controller
         $this->quotationService->acceptQuotation($request);
         return $this->httpResponseUtility->successResponse();
     }
+
+    public function confirm(OrderConfirmRequest $request)
+    {
+        $this->quotationService->orderConfirm($request);
+        return $this->httpResponseUtility->successResponse();
+    }
+
+
 }

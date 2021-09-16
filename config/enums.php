@@ -89,5 +89,10 @@ return [
         'createdByVendor'   => 0,
         'sendToCustomer'    => 1,
         'PaidVoucherByCustomer'       => 2
+    ],
+    'order' => [
+        'pending' => 0,
+        'confirmed' => 1,
+        'done' => 2
     ]
 ];
