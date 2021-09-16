@@ -68,4 +68,5 @@ return [
     'addOnNotFound' => '此deletedAddonId 不存在。',
     'postNotFound' => '没有找到帖子信息。',
     'commentNotFound' => '未找到此评论。',
+    'riderNotArriveMsg' => '骑手没有到达商店。',
 ];

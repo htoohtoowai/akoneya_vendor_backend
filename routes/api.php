@@ -32,6 +32,9 @@ Route::group(['prefix' => 'v1.0'], function () {
 
 Route::post('login', 'API\Auth\LoginController@login');
 
+Route::get('search-rider', 'API\RiderQueue\RiderQueueController@searchRider');
+Route::get('order/{id}/rider-order', 'API\RiderQueue\RiderQueueController@acceptRider');
+
 Route::group(['middleware' => 'localization'], function () {
     Route::get('zones/{zoneId}/townships', 'API\TownshipController@getByZoneId');
     Route::get('zones', 'API\ZoneController@getZoneList');
@@ -98,13 +101,16 @@ Route::group(['middleware' => 'localization'], function () {
         });
 
         Route::group(['prefix' => 'food-shops', 'namespace' => 'API\Food'], function () {
-            Route::put('{id}/update-available-time', 'FoodShopController@updateAvailabeTime');
+            Route::post('/time-setup','FoodShopController@updateTimeSetup');
+            Route::post('/time-setup/change-status','FoodShopController@changeTimeSetupStatus');
+            
             Route::get('check-setup', 'FoodShopServiceController@checkSetup');
             Route::group(['prefix' => 'food-menu'], function () {
                 Route::get('/', 'FoodMenuController@getAllFoodMenu');
                 Route::post('/', 'FoodMenuController@create');
                 Route::post('/{id}', 'FoodMenuController@update');
                 Route::delete('/{id}', 'FoodMenuController@delete');
+                Route::get('/{id}/check-food-menu', 'FoodMenuController@checkFoodMenu');
             });
             Route::group(['prefix' => 'food-categories'], function () {
                 Route::get('/', 'FoodShopCategoryController@getAllFoodShopCategory');
@@ -135,6 +141,7 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::get('/{id}', 'FoodOrderController@getOrderDeatil');
                 Route::post('/{id}/confirm', 'FoodOrderController@confirmOrder');
                 Route::post('/{id}/done', 'FoodOrderController@doneOrder');
+                Route::get('/{id}/finishCook', 'FoodOrderController@finishCookOrder');
             });
         });
 

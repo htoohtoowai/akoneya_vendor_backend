@@ -25,6 +25,7 @@ class FoodOrderListResource extends JsonResource
             'desireTime' => $this->desire_time,
             'totalPrice' => $this->total_price,
             'orderStatus' => $this->order_status,
+            'orderType' => $this->order_type?$this->order_type : "",
         ];
     }
 }
