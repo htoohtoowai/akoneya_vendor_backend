@@ -14,6 +14,7 @@ use App\Models\Service\SubServiceCategory;
 use App\Models\SurveyOrderVendor;
 use App\Models\Vendors\VendorAvaliableService;
 use Tests\TestCase;
+use App\Models\OrderVendor;
 
 class QuotationOrderTest extends TestCase
 {
@@ -32,7 +33,7 @@ class QuotationOrderTest extends TestCase
     public function testAcceptQuotationSuccess()
     {
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
-        $quotation = $this->createQuotation($order->id , 'pending');
+        $quotation = $this->createQuotation($order->id, 'pending');
 
         $response = $this->json('PUT', "api/aircon-services/orders/$order->id/quotations/$quotation->id/accept", [], $this->headers);
         $response->assertJson(
@@ -91,7 +92,7 @@ class QuotationOrderTest extends TestCase
             "estDuration" => config('mock_data.estDuration')
         ];
 
-        $response = $this->json('POST', "api/aircon-services/orders/confirm",  $data, $this->headers);
+        $response = $this->json('POST', "api/aircon-services/orders/confirm", $data, $this->headers);
         $response->assertJson(
             $this->successJson(
                 null,
@@ -217,11 +218,19 @@ class QuotationOrderTest extends TestCase
             'vendor_id'     => $order->vendor_id,
         ]);
     }
-
+    public function createOrderVendor($vendorInfoId, $orderId)
+    {
+        return OrderVendor::create([
+            'order_id' =>$orderId,
+            'vendor_id'     => $vendorInfoId,
+            'service_category_id' => $this->airConServiceCategory
+        ]);
+    }
     public function testQuotationListByOrderIdSuccessfully()
     {
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
         $this->createVendorAvaliableService($this->vendorInfo->id, $order);
+        $this->createOrderVendor($this->vendorInfo->id, $order->id);
         $quotation = $this->createQuotation($order->id);
         $response = $this->json('GET', "api/aircon-services/orders/$order->id/quotations", [], $this->headers);
         $response->assertJson(
@@ -233,7 +242,7 @@ class QuotationOrderTest extends TestCase
                     "discount"=> config('mock_data.voucherInfo.discountAmount'),
                     "total"=> config("mock_data.airconOrderData.price"),
                     "netAmount"=> config("mock_data.airconOrderData.price3"),
-                    "status" => config('enums.quotation.acceptOperator'),
+                    "status" => config('enums.quotation.acceptVendor') ,
                     "isRead"=> 0,
                     "createdAt"=> strTo24hrFormat($quotation->created_at),
                     "updatedAt"=> strTo24hrFormat($quotation->updated_at),
@@ -249,6 +258,7 @@ class QuotationOrderTest extends TestCase
     {
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
         $this->createVendorAvaliableService($this->vendorInfo->id, $order);
+        $this->createOrderVendor($this->vendorInfo->id, $order->id);
         $quotation = $this->createQuotation($order->id);
         $response = $this->json('GET', "api/aircon-services/quotations/$order->id", [], $this->headers);
         $response->assertJson(
@@ -259,7 +269,7 @@ class QuotationOrderTest extends TestCase
                     "discount"=> config('mock_data.voucherInfo.discountAmount'),
                     "total"=> config("mock_data.airconOrderData.price"),
                     "netAmount"=> config("mock_data.airconOrderData.price3"),
-                    "status" => config('enums.quotation.acceptOperator'),
+                    "status" => config('enums.quotation.acceptVendor') ,
                     "isRead"=> 0,
                     "createdAt"=> strTo24hrFormat($quotation->created_at),
                     "updatedAt"=> strTo24hrFormat($quotation->updated_at),
