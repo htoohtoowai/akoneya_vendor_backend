@@ -93,4 +93,10 @@ return [
         'deliver' => 1,
         'pickup' => 2,
     ],
+    'riderOrderStatus' => [
+        'acceptedOrder' => 1,
+        'arrivedAtShop' => 2 ,
+        'completeDeliver'=> 3,
+        'deniedOrder' => 4,
+    ]
 ];

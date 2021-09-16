@@ -66,6 +66,11 @@ class FoodOrderRepository extends BaseRepository
         return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.inProgress'))->where('vendor_id', $authId)->first();
     }
 
+    public function getInprogressOrderAndArrivedRider($id, $authId)
+    {
+        return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.inProgress'))->orWhere('order_status', config('enums.orderStatus.arrivedAtShop'))->where('vendor_id', $authId)->first();
+    }
+
     public function getFinishCookOrder($id, $authId)
     {
         return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.finishCook'))->orWhere('order_status', config('enums.orderStatus.arrivedAtShop'))->where('vendor_id', $authId)->first();
@@ -80,13 +85,15 @@ class FoodOrderRepository extends BaseRepository
                 + sin(radians('.$foodShop->lat.')) 
                 * sin(radians(riders.lat))) AS distance'))
                 ->having('distance', '<=', 100)
-                ->where('status',1)
+                ->where('status',0)
                 ->get();
 
                 $riderIds = $riders->pluck('id');
+                
                 $riderOrders = $this->riderOrderModel->whereIn('rider_id',$riderIds)
                         ->whereDate('created_at', '=', date('Y-m-d'))
                         ->get();
+
                 $riderOrdersRiderIds= $riderOrders->where('order_id',$order->id)->where('order_status','<>',2)->pluck('rider_id');
                 $availbleRider = $riderIds->diff($riderOrdersRiderIds);;
                 if($availbleRider){
@@ -134,7 +141,7 @@ class FoodOrderRepository extends BaseRepository
             Queue::insert([
                 'order_id' => $order->id,
                 'vendor_id' => $vendorId,
-                'accept_status' => 1,
+                'accept_status' => 0,
                 'updated_at' => now()
             ]);
         }else{
@@ -142,5 +149,10 @@ class FoodOrderRepository extends BaseRepository
                 'updated_at' => now()
             ]);
         }
+    }
+
+    public function getArrivedRider($orderId)
+    {
+        return $this->riderOrderModel->where('order_id',$orderId)->first();
     }
 }
