@@ -55,7 +55,8 @@ class ElectricalServiceTypeTest extends TestCase
         return ServiceType::create([
             'service_category_id' => $this->electricalServiceId,
             'service_name' => config('mock_data.electricalServiceTypeName'),
-            'sub_service_category_id' => $subServiceCategoryId
+            'sub_service_category_id' => $subServiceCategoryId,
+            'publish_status'    => config('enums.enablePublishStatus')
         ]);
     }
 
