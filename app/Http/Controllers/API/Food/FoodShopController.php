@@ -18,40 +18,15 @@ class FoodShopController extends Controller
         $this->httpResponseUtility = $httpResponseUtility;
     }
 
-    public function updateAvailabeTime(FoodShopUpdateRequest $request, $id)
+    public function updateTimeSetup(FoodShopTimeSetupRequest $request)
     {
-        $this->foodShopService->updateAvailabeTime($request, $id);
+        $this->foodShopService->updateTimeSetup($request);
         return $this->httpResponseUtility->updateResponse();
     }
 
-    public function updateTimeSetup(FoodShopTimeSetupRequest $request,$id)
-    {
-        $this->foodShopService->updateTimeSetup($request, $id);
-        return $this->httpResponseUtility->updateResponse();
-    }
-
-    public function changeTimeSetupStatus(FoodShopTimeStatusRequest $request,$id)
+    public function changeTimeSetupStatus(FoodShopTimeStatusRequest $request)
     {   
-        $this->foodShopService->changeTimeStatus($request,$id);
+        $this->foodShopService->changeTimeStatus($request);
         return $this->httpResponseUtility->updateResponse();
-
-        // //! close date by range
-        // // status 3
-        // // if status 3,
-        // // update foodShop status to 3
-        // // update foodShop close start/end date
-
-        // //! close for today
-        // // status 1
-        // // update foodShop status to 1
-        // // make cron job to change status 0 when tomorrow
-
-        // //! temp close
-        // // status 2
-        // // update foodShop status to 2
-
-        // //! open from temp close
-        // // status 0
-        // // update foodShop status to 0
     }
 }
