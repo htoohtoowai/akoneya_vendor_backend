@@ -9,15 +9,19 @@ use App\Models\Quotation;
 use App\Models\Service\ServiceType;
 use App\Models\Aircon\SurveyInformation;
 use App\Models\OrderVendor;
+use App\Models\PointHistory;
+use App\Models\Service\ServicePrice;
+use App\Models\Transaction;
 use App\Models\Vouchers\VoucherDetail;
 use App\Models\Vouchers\VoucherMaster;
 use App\Repositories\BaseRepository;
+use App\Services\CustomerNotificationService;
 
 ;
 
 class QuotationRepository extends BaseRepository
 {
-    public function __construct(Quotation $model, AirconQuotationDetail $detailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, AirconOrderDetail $orderDetailModel, ServiceType $serviceType, SurveyInformation $surveyInfoModel, OrderVendor $surveyOrderVendorModel)
+    public function __construct(Quotation $model, AirconQuotationDetail $detailModel, AirconOrderDetail $airconOrdDetailModel, ServicePrice $srvPriceModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, AirconOrderDetail $orderDetailModel, ServiceType $serviceType, SurveyInformation $surveyInfoModel, OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel,CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->detailModel = $detailModel;
@@ -29,6 +33,12 @@ class QuotationRepository extends BaseRepository
         $this->serviceType = $serviceType;
         $this->surveyInfoModel = $surveyInfoModel;
         $this->surveyOrderVendorModel = $surveyOrderVendorModel;
+        $this->transactionModel = $transactionModel;
+        $this->pointHistoryModel = $pointHistoryModel;
+        $this->airconOrdDetailModel = $airconOrdDetailModel;
+        $this->srvPriceModel = $srvPriceModel;
+        $this->customerNotificationService = $customerNotificationService;
+        $this->pricePerPoint = config('point.airconservice.price_per_point');
         $this->notSurvey = config('enums.survey.notSurvey');
         $this->surveyPending = config('enums.survey.pending');
         $this->surveyDone = config('enums.survey.done');
@@ -39,6 +49,9 @@ class QuotationRepository extends BaseRepository
         $this->quoteRejectOperator = config('enums.quotation.rejectOperator');
         $this->quoteAcceptOperator = config('enums.quotation.acceptOperator');
         $this->quoteAcceptVendor = config('enums.quotation.acceptVendor');
+        $this->orderPending = config('enums.order.pending');
+        $this->orderConfirmed = config('enums.order.confirmed');
+        $this->orderDone = config('enums.order.done');
     }
 
     public function createQuotation($request)
@@ -56,9 +69,8 @@ class QuotationRepository extends BaseRepository
             'cover_letter' => $request->coverLetter
         ];
 
-        if($request->isRecreate == true)
-        {
-            $data['parent_quotation_id'] = ($this->model->where('vendor_id' , $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status' , $this->quoteReject)->latest()->first())->id;
+        if ($request->isRecreate == true) {
+            $data['parent_quotation_id'] = ($this->model->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteRejectOperator)->latest()->first())->id;
         }
 
         $total_price = 0;
@@ -87,50 +99,96 @@ class QuotationRepository extends BaseRepository
             $this->detailModel->create($detailData);
         }
 
-        $quotation->update(['total' => $total_price,'net_amount' => $total_price - $request->discount]);
+        $quotation->update(['total' => $total_price, 'net_amount' => $total_price - $request->discount]);
     }
 
     public function acceptQuotation($request)
     {
-        $order = $this->orderModel->find($request->id);
         $quotation = $this->model->find($request->quotationId);
-        $order->update(['order_status' => config('enums.orderStatus.inProgress') , 'survey_status' => config('enums.survey.done')]);
         $quotation->update(['status' => $this->quoteAcceptVendor]);
+    }
+
+    public function orderConfirm($request)
+    {
+        $order = $this->orderModel->find($request->orderId);
+        $vendorId = $this->getUserInfo($request->auth_user_id)->vendor_id;
+
+        $this->updatePointHistory($order->id, $vendorId, $this->orderPending, $this->orderConfirmed);
+        $confirmPrice = $this->confirmPrice($order->id, $vendorId,$order->survey_status);
+
+        $this->transactionModel->create([
+            'reference_id' => $order->id,
+            'service_id' => $this->serviceCategoryId,
+            'customer_id' => $order->customer_id,
+            'vendor_id' => $vendorId,
+            'vendor_user_id' => $request->auth_user_id,
+            'vehicle' => $request->vehicle,
+            'man_power' => $request->manPower,
+            'eta' => $request->arrivalTime,
+            'status' => $this->orderConfirmed,
+            'desire_time' => $request->estDuration,
+            'price' => $confirmPrice,
+        ]);
+
+        $order->update(['vendor_id' => $this->getUserInfo($request->auth_user_id)->vendor_id,'order_status' => config('enums.orderStatus.inProgress') , 'survey_status' => $order->survey_status == 0 ? 0 : config('enums.survey.done')]);
+        $notiOrder = $this->orderModel->where('id', $request->orderId)->first();
+        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder);
     }
 
     public function getSurveyInformations($request)
     {
-        return $this->surveyInfoModel->where('order_id',$request->id)->get();
+        return $this->surveyInfoModel->where('order_id', $request->id)->get();
     }
 
     public function isQuotationExist($request)
     {
-        return $this->model->where('id',$request->quotationId)->where('order_id',$request->id)->where('vendor_id',$this->getUserInfo($request->auth_user_id)->vendor_id)->where('status',$this->quoteAcceptOperator)->first() !== null;
+        return $this->model->where('id', $request->quotationId)->where('order_id', $request->id)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteAcceptOperator)->first() !== null;
     }
+
+    public function checkAcceptedQuotationExist($request)
+    {
+        return $this->model->where('order_id', $request->orderId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteAcceptVendor)->first() !== null;
+    }
+
+    public function checkOrderCanConfirm($request,$isSurvey)
+    {
+        if($isSurvey)
+        {
+            return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->surveyPending)->where('vendor_id', 0)->first() !== null;
+        } else {
+            return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->notSurvey)->where('vendor_id', 0)->first() !== null;
+        }
+    }
+
+    public function transactionExists($request)
+    {
+        return $this->transactionModel->where('reference_id', $request->orderId)->first() !== null;
+    }
+
 
     public function isQuotationAlreadyConfirmed($request)
     {
-        return $this->orderModel->where('id',$request->id)->where('survey_status',$this->surveyDone)->where('order_status',config('enums.orderStatus.inProgress'))->where('vendor_id',0)->first() !== null;
+        return $this->orderModel->where('id', $request->id)->where('survey_status', $this->surveyDone)->where('order_status', config('enums.orderStatus.inProgress'))->where('vendor_id', 0)->first() !== null;
     }
 
     public function checkOrderIsAvailable($request)
     {
-        return $this->orderModel->where('id',$request->id)->where('survey_status','<>',$this->notSurvey)->first() !== null;
+        return $this->orderModel->where('id', $request->id)->where('survey_status', '<>', $this->notSurvey)->first() !== null;
     }
 
     public function checkOrderHasVendor($request)
     {
-        return $this->surveyOrderVendorModel->where('order_id',$request->id)->where('vendor_id',$this->getUserInfo($request->auth_user_id)->vendor_id)->first() !== null;
+        return $this->surveyOrderVendorModel->where('order_id', $request->id)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->first() !== null;
     }
 
     public function canReCreateQuotation($request)
     {
-        return $this->model->where('vendor_id' , $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status' , $this->quoteReject)->where('order_id' , $request->id)->latest()->first() !== null;
+        return $this->model->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteRejectOperator)->where('order_id', $request->id)->latest()->first() !== null;
     }
 
     public function hasAlreadyRecreating($request)
     {
-        return $this->model->where('vendor_id' , $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status' , $this->quoteCreated)->where('order_id' , $request->id)->where('parent_quotation_id' ,'<>',0)->first() !== null;
+        return $this->model->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteCreated)->where('order_id', $request->id)->where('parent_quotation_id', '<>', 0)->first() !== null;
     }
 
     public function quotationCanCreate($orderId)
@@ -146,7 +204,7 @@ class QuotationRepository extends BaseRepository
     public function checkQuotationIsDuplicate($request)
     {
         $order = $this->orderModel->find($request->id);
-        return $this->model->where('vendor_id' , $this->getUserInfo($request->auth_user_id)->vendor_id)->where('order_id' , $order->id)->first() == null;
+        return $this->model->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('order_id', $order->id)->first() == null;
     }
 
     public function getQuotationListByOrderId($id)
@@ -169,5 +227,76 @@ class QuotationRepository extends BaseRepository
         return $this->serviceType->where('service_category_id', $this->serviceCategoryId)->where('id', $serviceTypeId)->first() !== null;
     }
 
+    public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
+    {
+        $pointHistory = $this->pointHistoryModel->where('order_status', $toCheckStatus)->where('order_id', $orderId)->first();
+
+        if ($pointHistory) {
+            $pointHistory->update([
+                'order_status' => $orderStatus,
+                'vendor_id' => $vendorId,
+                'date' => now(),
+            ]);
+        }
+    }
+
+    public function confirmPrice($orderId, $vendorId , $survey_type)
+    {
+        $realPrice = 0;
+
+        if($survey_type == $this->notSurvey)
+        {
+            $airconDetails = $this->airconOrdDetailModel->where('order_id', $orderId)->get();
+
+            foreach ($airconDetails as $airconDetail) {
+                $servicePrice = $this->srvPriceModel->where('service_type_id', $airconDetail->service_type_id)->where('vendor_id', $vendorId)->first();
     
+                if (!$servicePrice) {
+                    $servicePrice = 0;
+                }
+    
+                $airconDetail->update([
+                    'price' => $servicePrice->price,
+                    'total_price' => $airconDetail->quantity * $servicePrice->price,
+                ]);
+    
+                $realPrice += $airconDetail->quantity * $servicePrice->price;
+            }
+        } else {
+            $quotation = $this->model->where('order_id', $orderId)->where('vendor_id', $vendorId)->where('status', $this->quoteAcceptVendor)->first();
+            $airconDetails = $this->detailModel->where('quotation_id', $quotation->id)->get();
+            foreach ($airconDetails as $airconDetail) {
+                $realPrice += $airconDetail->line_total;
+            }
+        }
+
+        $finalPrice = $this->calculateDiscountPrice($realPrice, $orderId, $vendorId);
+
+        $order = $this->orderModel->where('id', $orderId)->first();
+        $order->update([
+            'total_price' => $finalPrice,
+        ]);
+
+        return $finalPrice;
+    }
+
+    public function calculateDiscountPrice($realPrice, $orderId, $vendorId)
+    {
+        $finalPrice = 0;
+        $getPoint = $this->pointHistoryModel->where('order_id', $orderId)->where('vendor_id', $vendorId)->
+                    where('order_status', $this->orderConfirmed)->first();
+
+        if (!$getPoint) {
+            return $realPrice;
+        } else {
+            $finalPrice = $realPrice - ($getPoint->point * $this->pricePerPoint);
+            $getPoint->update([
+                'order_status' => $this->orderConfirmed,
+                'vendor_id' => $vendorId,
+                'date' => now(),
+            ]);
+
+            return $finalPrice;
+        }
+    }
 }

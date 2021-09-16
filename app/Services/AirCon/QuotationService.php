@@ -69,6 +69,33 @@ class QuotationService
         $this->quotationRepository->acceptQuotation($request);
     }
 
+    public function orderConfirm($request)
+    {
+        
+        if (!$this->checkAcceptedQuotationExist($request)) {
+            throw new NotFoundException(trans('message.quotationNotFound'));
+        }
+
+        $order = $this->orderRepo->getById($request->orderId);
+
+        if($order->survey_status == 0)
+        {
+            if (!$this->checkOrderCanConfirm($request,false)) {
+                throw new NotFoundException(trans('message.orderNotFound'));
+            }
+        } else {
+            if (!$this->checkOrderCanConfirm($request,true)) {
+                throw new NotFoundException(trans('message.orderNotFound'));
+            }
+        }
+
+        if ($this->transactionExists($request)) {
+            throw new NotFoundException(trans('message.orderExist'));
+        }
+
+        return $this->quotationRepository->orderConfirm($request);
+    }
+
     public function getSurveyInformations($request)
     {
         if (!$this->checkOrderIsAvailable($request)) {
@@ -76,6 +103,21 @@ class QuotationService
         }
 
         return $this->quotationRepository->getSurveyInformations($request);
+    }
+
+    private function checkAcceptedQuotationExist($request)
+    {
+        return $this->quotationRepository->checkAcceptedQuotationExist($request);
+    }
+
+    private function checkOrderCanConfirm($request , $isSurvey)
+    {
+        return $this->quotationRepository->checkOrderCanConfirm($request , $isSurvey);
+    }
+
+    private function transactionExists($request)
+    {
+        return $this->quotationRepository->transactionExists($request);
     }
 
     private function isQuotationExist($request)

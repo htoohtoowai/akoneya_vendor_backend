@@ -32,7 +32,7 @@ class QuotationOrderTest extends TestCase
     public function testAcceptQuotationSuccess()
     {
         $order = $this->createOrder($this->airConServiceCategory, $this->vendorInfo->id);
-        $quotation = $this->createQuotation($order->id);
+        $quotation = $this->createQuotation($order->id , 'pending');
 
         $response = $this->json('PUT', "api/aircon-services/orders/$order->id/quotations/$quotation->id/accept",  [], $this->headers);
         $response->assertJson(
@@ -78,7 +78,30 @@ class QuotationOrderTest extends TestCase
         ));
     }
 
-    private function createOrder($serviceCatId, $vendorId)
+    public function testConfirmOrderSuccess()
+    {
+        $order = $this->createOrder($this->airConServiceCategory);
+        $this->createQuotation($order->id);
+
+        $data = [
+            "orderId" => $order->id,
+            "arrivalTime" => config('mock_data.eta'),
+            "manPower" => config('mock_data.manPower'),
+            "vehicle" => config('mock_data.vehicle'),
+            "estDuration" => config('mock_data.estDuration')
+        ];
+
+        $response = $this->json('POST', "api/aircon-services/orders/confirm",  $data, $this->headers);
+        $response->assertJson(
+            $this->successJson(
+                null,
+                $this->successStatusCode,
+                $this->successMsg
+            )
+        );
+    }
+
+    private function createOrder($serviceCatId, $vendorId = 0)
     {
         return Order::create([
             'order_code' => $vendorId == 0 ? config('mock_data.orderCode') : config('mock_data.electricalOrderData.orderCode'),
@@ -142,7 +165,7 @@ class QuotationOrderTest extends TestCase
         );
     }
 
-    public function createQuotation($orderId)
+    public function createQuotation($orderId, $status = 'done')
     {
         $quotation = Quotation::create([
             "vendor_id" => $this->user->id,
@@ -153,7 +176,7 @@ class QuotationOrderTest extends TestCase
             "discount" => config('mock_data.voucherInfo.discountAmount'),
             "remark" => config('mock_data.remark'),
             "cover_letter" => config('mock_data.coverletter'),
-            "status" => config('enums.quotation.acceptOperator')
+            "status" => $status == 'done' ? config('enums.quotation.acceptVendor') : config('enums.quotation.acceptOperator')
         ]);
 
         AirconQuotationDetail::create([
@@ -205,15 +228,15 @@ class QuotationOrderTest extends TestCase
             $this->successJson(
                 [
                     [
-                    "id"=>  $quotation->id,
-                    "code"=> config("mock_data.airconOrderData.quotationCode"),
-                    "discount"=> config('mock_data.voucherInfo.discountAmount'),
-                    "total"=> config("mock_data.airconOrderData.price"),
-                    "netAmount"=> config("mock_data.airconOrderData.price3"),
-                    "status"=>config('enums.quotation.acceptCustomer'),
-                    "isRead"=> 0,
-                    "createdAt"=> strTo24hrFormat($quotation->created_at),
-                    "updatedAt"=> strTo24hrFormat($quotation->updated_at),
+                        "id" =>  $quotation->id,
+                        "code" => config("mock_data.airconOrderData.quotationCode"),
+                        "discount" => config('mock_data.voucherInfo.discountAmount'),
+                        "total" => config("mock_data.airconOrderData.price"),
+                        "netAmount" => config("mock_data.airconOrderData.price3"),
+                        "status" => config('enums.quotation.acceptCustomer'),
+                        "isRead" => 0,
+                        "createdAt" => strTo24hrFormat($quotation->created_at),
+                        "updatedAt" => strTo24hrFormat($quotation->updated_at),
                     ]
                 ],
                 $this->successStatusCode,
@@ -231,27 +254,27 @@ class QuotationOrderTest extends TestCase
         $response->assertJson(
             $this->successJson(
                 [
-                    "id"=>  1,
-                    "code"=> config("mock_data.airconOrderData.quotationCode"),
-                    "discount"=> config('mock_data.voucherInfo.discountAmount'),
-                    "total"=> config("mock_data.airconOrderData.price"),
-                    "netAmount"=> config("mock_data.airconOrderData.price3"),
-                    "status"=>config('enums.quotation.acceptCustomer'),
-                    "isRead"=> 0,
-                    "createdAt"=> strTo24hrFormat($quotation->created_at),
-                    "updatedAt"=> strTo24hrFormat($quotation->updated_at),
-                    "details"=>[
+                    "id" =>  1,
+                    "code" => config("mock_data.airconOrderData.quotationCode"),
+                    "discount" => config('mock_data.voucherInfo.discountAmount'),
+                    "total" => config("mock_data.airconOrderData.price"),
+                    "netAmount" => config("mock_data.airconOrderData.price3"),
+                    "status" => config('enums.quotation.acceptCustomer'),
+                    "isRead" => 0,
+                    "createdAt" => strTo24hrFormat($quotation->created_at),
+                    "updatedAt" => strTo24hrFormat($quotation->updated_at),
+                    "details" => [
                         [
-                            "id"=>$quotation->id,
-                            "serviceTypeId"=> $this->serviceType->id,
-                            "serviceName"=> config('mock_data.airconOrderData.serviceType'),
-                            "price"=> config("mock_data.airconOrderData.price2"),
-                            "qty"=> config("mock_data.airconOrderData.quantity"),
-                            "discountPercent"=> config("mock_data.airconOrderData.discountPercent"),
-                            "discountAmount"=> config("mock_data.airconOrderData.discountAmount"),
-                            "lineTotal"=> config("mock_data.airconOrderData.price3"),
-                            "description"=>  config("mock_data.airconOrderData.note"),
-                            "isFreeText"=> true
+                            "id" => $quotation->id,
+                            "serviceTypeId" => $this->serviceType->id,
+                            "serviceName" => config('mock_data.airconOrderData.serviceType'),
+                            "price" => config("mock_data.airconOrderData.price2"),
+                            "qty" => config("mock_data.airconOrderData.quantity"),
+                            "discountPercent" => config("mock_data.airconOrderData.discountPercent"),
+                            "discountAmount" => config("mock_data.airconOrderData.discountAmount"),
+                            "lineTotal" => config("mock_data.airconOrderData.price3"),
+                            "description" =>  config("mock_data.airconOrderData.note"),
+                            "isFreeText" => true
                         ]
                     ]
                 ],

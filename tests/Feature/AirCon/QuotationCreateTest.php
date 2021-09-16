@@ -174,7 +174,7 @@ class QuotationCreateTest extends TestCase
             "discount" => config('mock_data.voucherInfo.discountAmount'),
             "remark" => config('mock_data.remark'),
             "cover_letter" => config('mock_data.coverletter'),
-            "status" => config('enums.quotation.rejectCustomer')
+            "status" => config('enums.quotation.rejectOperator')
         ]);
 
         AirconQuotationDetail::create([
