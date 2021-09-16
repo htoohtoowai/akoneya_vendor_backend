@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateSurveyOrderVendors extends Migration
+class CreateTutorialCategoriesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,10 +13,10 @@ class CreateSurveyOrderVendors extends Migration
      */
     public function up()
     {
-        Schema::create('survey_order_vendors', function (Blueprint $table) {
+        Schema::create('tutorial_categories', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('order_id');
-            $table->unsignedBigInteger('vendor_id');
+            $table->string('name');
+            $table->string('service_code')->unique();
         });
     }
 
@@ -27,6 +27,6 @@ class CreateSurveyOrderVendors extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('survey_order_vendors');
+        Schema::dropIfExists('tutorial_categories');
     }
 }

@@ -32,8 +32,7 @@ class QuotationService
             throw new NotFoundException(trans('message.cantCreateQuotation'));
         }
 
-        if($request->isRecreate == true)
-        {
+        if ($request->isRecreate == true) {
             if (!$this->canReCreateQuotation($request)) {
                 throw new NotFoundException(trans('message.cantReCreateQuotation'));
             }
@@ -135,7 +134,7 @@ class QuotationService
         if (!$this->orderRepo->getById($id)) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        if (!$this->orderRepo->checkAvailableOrderWithAuthId($authId, $id)) {
+        if (!$this->orderRepo->checkAvailableOrderVendorWithAuthId($authId, $id)) {
             throw new BadRequestException(trans('message.vendorOrderPermission'));
         }
         return $this->quotationRepository->getQuotationListByOrderId($id);
