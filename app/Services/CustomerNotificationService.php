@@ -18,11 +18,15 @@ class CustomerNotificationService
     {
         $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;
         $deviceTokens = [];
-        $notificationData = [
-            'orderId' => $order->id,
-            'notificationTitle' => $vendorName." commented on your order.",
-            'notificationBody' => $comment,
-            'notificationModuleCode' => $order->service_category_id
+        $extraNotiData = [
+            'order' => [
+                'id' => $order->id
+            ],
+            'notification' => [
+                'moduleCode' => $order->service_category_id
+            ],
+            'title' => $vendorName." accepted your order.",
+            'body' => $comment
         ];
 
         $tokens = $this->clientDeviceTokenRepo->getTokenByCustomerId($order->customer_id);
@@ -31,7 +35,7 @@ class CustomerNotificationService
         }
        
         if (count($deviceTokens) > 0) {
-            FCMPushNotificationFacade::send($deviceTokens, $notificationData);
+            FCMPushNotificationFacade::send($deviceTokens, $extraNotiData);
         }
     }
 
@@ -39,11 +43,15 @@ class CustomerNotificationService
     {
         $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;      
         $deviceTokens = [];
-        $notificationData = [
-            'orderId' => $order->id,
-            'notificationTitle' => $vendorName." accepted your order.",
-            'notificationBody' => "Order has been accepted.",
-            'notificationModuleCode' => $order->service_category_id
+        $extraNotiData = [
+            'order' => [
+                'id' => $order->id
+            ],
+            'notification' => [
+                'moduleCode' => $order->service_category_id
+            ],
+            'title' => $vendorName." accepted your order.",
+            'body' => "Order has been accepted."
         ];
 
         $tokens = $this->clientDeviceTokenRepo->getTokenByCustomerId($order->customer_id);
@@ -53,7 +61,7 @@ class CustomerNotificationService
         }
 
         if (count($deviceTokens) > 0) {
-            FCMPushNotificationFacade::send($deviceTokens, $notificationData);
+            FCMPushNotificationFacade::send($deviceTokens, $extraNotiData);
         }
 
     }
