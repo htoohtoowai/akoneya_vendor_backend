@@ -122,6 +122,6 @@ class Order extends Model
 
     public function quotation()
     {
-        return $this->hasMany(Quotation::class, 'order_id');
+        return $this->hasMany(Quotation::class, 'order_id')->where('status', '<>', config('enums.quotation.rejectCustomer'))->where('status', '<>', config('enums.quotation.acceptCustomer'));
     }
 }
