@@ -86,5 +86,5 @@ return [
     'quotationAlreadyConfirmed' => 'Quotation already confirmed',
     'vendorOrderNoPermission' => 'This vendor does not have access to this order',
     'vendorQuotationPermission'=> 'This vendor does not have permission to access this quotation.',
-
+    'riderNotArriveMsg' => 'Rider not arrive at shop.'
 ];

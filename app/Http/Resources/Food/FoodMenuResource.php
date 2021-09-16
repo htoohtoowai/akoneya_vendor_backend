@@ -27,6 +27,8 @@ class FoodMenuResource extends JsonResource
             'mealType' => json_decode($this->meal_type),
             'option' => FoodMenuOptionResource::collection($this->menuOption),
             'addOn' => FoodMenuAddonResource::collection($this->menuAddon),
+            'disable' => $this->disable_status,
+            'stockOutToday' => $this->stock_out_status
         ];
     }
 }

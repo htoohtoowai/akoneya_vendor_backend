@@ -35,7 +35,7 @@ class FoodOrderController extends Controller
 
     public function confirmOrder(Request $request, $id)
     {
-        $this->foodOrderService->confirmOrder($id, $request->auth_user_id);
+        $this->foodOrderService->confirmOrder($id, $request->auth_user_id, $request);
 
         return $this->httpResponseUtility->successResponse();
     }
@@ -43,6 +43,13 @@ class FoodOrderController extends Controller
     public function doneOrder(Request $request, $id)
     {
         $this->foodOrderService->doneOrder($id, $request->auth_user_id);
+
+        return $this->httpResponseUtility->successResponse();
+    }
+
+    public function finishCookOrder(Request $request, $id)
+    {
+        $this->foodOrderService->finishCookOrder($id, $request->auth_user_id);
 
         return $this->httpResponseUtility->successResponse();
     }

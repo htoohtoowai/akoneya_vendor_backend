@@ -39,7 +39,7 @@ class FoodOrderService
         return $data;
     }
 
-    public function confirmOrder($id, $authId)
+    public function confirmOrder($id, $authId, $request)
     {
         $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
         $order = $this->foodOrderRepo->getPendingOrder($id, $vendorUser->vendor_id);
@@ -51,9 +51,21 @@ class FoodOrderService
         if ($transaction) {
             throw new BadRequestException(trans('message.orderExist'));
         }
-        $order->update([
-            'order_status' => config('enums.orderStatus.inProgress'),
-        ]);
+
+        if($order->order_type == config('enums.orderType.deliver') && $request->deliveryType==config('enums.riderType.akoneyaDeliver')){
+            $this->foodOrderRepo->getRider($order, $vendorUser->vendor_id);
+            $order->update([
+                'order_status' => config('enums.orderStatus.inProgress'),
+                'rider_type' => $request->deliveryType ? $request->deliveryType: null
+            ]);
+        }else{
+            $order->update([
+                'order_status' => config('enums.orderStatus.inProgress'),
+                'rider_type' => $request->deliveryType ? $request->deliveryType: null
+            ]);
+        }
+        
+       
         $this->transactionRepo->createInprogressTransaction($order, $authId);
     }
 
@@ -61,7 +73,48 @@ class FoodOrderService
     {
         $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
 
-        $order = $this->foodOrderRepo->getInprogressOrder($id, $vendorUser->vendor_id);
+        $order = $this->foodOrderRepo->getFinishCookOrder($id, $vendorUser->vendor_id);
+
+        if (!$order) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        
+        $riderorder = $this->foodOrderRepo->getArrivedRider($id);
+
+        if ($riderorder->order_status!=config('enums.riderOrderStatus.arrivedAtShop') && $order->rider_type==config('enums.riderType.akoneyaDeliver')){
+            throw new NotFoundException(trans('message.riderNotArriveMsg'));
+        }
+
+
+        $transaction = $this->transactionRepo->getTransactionData($order->id, config('enums.serviceCategory.foodshop'), $order->vendor_id);
+        if (!$transaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        if($order->rider_type==config('enums.riderType.akoneyaDeliver')){
+            $order->update([
+                'order_status' => config('enums.orderStatus.riderPickup'),
+            ]);
+            $transaction->update([
+                'status' => config('enums.orderStatus.riderPickup'),
+            ]);
+
+        }else{
+
+            $order->update([
+                'order_status' => config('enums.orderStatus.done'),
+            ]);
+            $transaction->update([
+                'status' => config('enums.orderStatus.done'),
+            ]);
+        }
+    }
+
+    public function finishCookOrder($id, $authId)
+    {
+        $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
+
+        $order = $this->foodOrderRepo->getInprogressOrderAndArrivedRider($id, $vendorUser->vendor_id);
 
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
@@ -74,10 +127,10 @@ class FoodOrderService
         }
 
         $order->update([
-            'order_status' => config('enums.orderStatus.done'),
+            'order_status' => config('enums.orderStatus.finishCook'),
         ]);
         $transaction->update([
-            'status' => config('enums.orderStatus.done'),
+            'status' => config('enums.orderStatus.finishCook'),
         ]);
     }
 }

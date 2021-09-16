@@ -46,5 +46,6 @@ return [
     'arrivalTimeRequired' => 'The arrival time field is required.',
     'estDurationRequired' => 'The est duration field is required.',
     'vendorServicePermission' => 'This vendor does not have permission to access this service.',
-    'cantCreateQuotation' => 'This order cannot create quotation'
+    'cantCreateQuotation' => 'This order cannot create quotation',
+    'riderNotArriveMsg' => 'Rider not arrive at shop.'
 ];

@@ -4,18 +4,19 @@ namespace App\Services;
 
 class FCMPushNotificationService
 {
-    public function send($deviceTokens, $data)
+    public function send($deviceTokens, $extraNotiData)
     {
-        $extraNotiData = [
-            'order' => [
-                'id' => $data['orderId']
-            ],
-            'notification' => [
-                'moduleCode' => $data['notificationModuleCode']
-            ],
-            'title' => $data['notificationTitle'],
-            'body' => $data['notificationBody']
-        ];
+        // dd("here");
+        // $extraNotiData = [
+        //     'order' => [
+        //         'id' => $data['orderId']
+        //     ],
+        //     'notification' => [
+        //         'moduleCode' => $data['notificationModuleCode']
+        //     ],
+        //     'title' => $data['notificationTitle'],
+        //     'body' => $data['notificationBody']
+        // ];
 
         $fields = [
             'registration_ids' => $deviceTokens,
@@ -29,13 +30,12 @@ class FCMPushNotificationService
                 ],
             ],
             'notification' => [
-                'title' => $data['notificationTitle'],
-                'body' => $data['notificationBody'],
+                'title' => $extraNotiData['title'],
+                'body' => $extraNotiData['body'],
                 'sound' => true,
             ],
             'data' => $extraNotiData,
         ];
-
         $headers = [
             'Content-Type: application/json',
             'Authorization: key=' . config('services.fcm.key'),
@@ -55,6 +55,8 @@ class FCMPushNotificationService
             die('FCM Send Error: ' . curl_error($ch));
         }
         curl_close($ch);
+
+        
         
     }
 }
