@@ -52,16 +52,16 @@ class FoodOrderService
             throw new BadRequestException(trans('message.orderExist'));
         }
 
-        if($order->order_type == config('enums.orderType.deliver') && $request->deliveryType==config('enums.riderType.akoneyaDeliver')){
+        if($order->order_type == config('enums.orderType.deliver') && $request->riderType==config('enums.riderType.akoneyaDeliver')){
             $this->foodOrderRepo->getRider($order, $vendorUser->vendor_id);
             $order->update([
                 'order_status' => config('enums.orderStatus.inProgress'),
-                'rider_type' => $request->deliveryType ? $request->deliveryType: null
+                'rider_type' => $request->riderType ? $request->riderType: null
             ]);
         }else{
             $order->update([
                 'order_status' => config('enums.orderStatus.inProgress'),
-                'rider_type' => $request->deliveryType ? $request->deliveryType: null
+                'rider_type' => $request->riderType ? $request->riderType: null
             ]);
         }
         
