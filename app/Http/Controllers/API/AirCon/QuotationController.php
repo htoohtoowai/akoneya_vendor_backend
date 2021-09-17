@@ -10,7 +10,7 @@ use App\Services\AirCon\QuotationService;
 use Illuminate\Http\Request;
 use App\Http\Resources\QuotationListResource;
 use App\Http\Resources\AirCon\QuotationDetailResource;
-use App\Http\Resources\Aircon\SurveyInformationResourceCollection;
+use App\Http\Resources\AirCon\SurveyInformationResourceCollection;
 
 class QuotationController extends Controller
 {
@@ -29,7 +29,7 @@ class QuotationController extends Controller
     public function surveyInformations(Request $request)
     {
         $data = $this->quotationService->getSurveyInformations($request);
-        return $this->httpResponseUtility->successResponse(new SurveyInformationResourceCollection($data,null));
+        return $this->httpResponseUtility->successResponse(new SurveyInformationResourceCollection($data, null));
     }
 
     public function create(QuotationCreateRequest $request)
@@ -54,6 +54,4 @@ class QuotationController extends Controller
         $this->quotationService->orderConfirm($request);
         return $this->httpResponseUtility->successResponse();
     }
-
-
 }
