@@ -9,6 +9,9 @@ use App\Models\Vendors\VendorAvaliableService;
 use App\Models\Vendors\VendorInformation;
 use App\User;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Order;
+use App\Models\Quotation;
+use App\Models\OrderVendor;
 
 abstract class BaseRepository
 {
@@ -22,6 +25,7 @@ abstract class BaseRepository
         $this->nextId = 0;
         $this->perPage = config('enums.perPage');
         $this->pendingStatus = config('enums.orderStatus.pending');
+        $this->notSurvey = config('enums.survey.notSurvey');
     }
 
     public function create(array $data)
@@ -176,5 +180,21 @@ abstract class BaseRepository
         }
 
         return ['result' => $getAll, 'nextId' => $this->nextId];
+    }
+
+    public function checkAvailableOrderWithAuthId($authId, $orderId)
+    {
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return Order::where('id', $orderId)->where('vendor_id', $vendorId)->first();
+    }
+    public function checkAvailableQuotationWithAuthId($authId, $id)
+    {
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return Quotation::where('id', $id)->where('vendor_id', $vendorId)->first();
+    }
+    public function checkAvailableOrderVendorWithAuthId($authId, $orderId)
+    {
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return OrderVendor::where('order_id', $orderId)->where('vendor_id', $vendorId)->first();
     }
 }
