@@ -97,8 +97,8 @@ function toEncryptToken($token)
 
     $decryptedToken = openssl_decrypt($encrypted, AES_256_CBC, $encryption_key, 0, $iv);
 
-    // return $decryptedToken;
-    return $encrypted;
+    return $decryptedToken;
+    // return $encrypted;
 }
 
 if (!function_exists('changeLanguage')) {

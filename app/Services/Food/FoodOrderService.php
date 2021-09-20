@@ -133,4 +133,12 @@ class FoodOrderService
             'status' => config('enums.orderStatus.finishCook'),
         ]);
     }
+
+    public function getdoneOrderByDate($request)
+    {
+       $orders = $this->foodOrderRepo->getdoneOrderByDate($request);
+       foreach($orders as $order){
+           
+       }
+    }
 }

@@ -155,4 +155,17 @@ class FoodOrderRepository extends BaseRepository
     {
         return $this->riderOrderModel->where('order_id',$orderId)->first();
     }
+
+    public function getdoneOrderByDate($request)
+    {
+   
+        $userInfo = $this->getUserInfo($request->auth_user_id);
+        return $this->model->where('order_status',config('enums.orderStatus.done'))
+                    // ->whereDate('created_at',Carbon::today())
+                    ->orWhere('order_status', config('enums.orderStatus.arrivedAtShop'))
+                    ->where('vendor_id',$userInfo->vendor_id)
+                    ->select('id')
+                    ->get();
+                           
+    }
 }

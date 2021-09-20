@@ -43,6 +43,7 @@ return [
         'finishCook' => 6,
         'arrivedAtShop' => 7,
         'riderPickup' => 8,
+        'completeDelivered' => 10 
     ],
     'serviceCategory' => [
         'aircon' => 1,
