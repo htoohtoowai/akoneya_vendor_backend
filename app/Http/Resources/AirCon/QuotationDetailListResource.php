@@ -20,7 +20,7 @@ class QuotationDetailListResource extends JsonResource
             'serviceTypeId' => $this->service_type_id,
             'serviceName' => optional($this->serviceType)->service_name,
             'price' => $this->price,
-            'qty' => $this->quantity,
+            'quantity' => $this->quantity,
             'discountPercent' => $this->discount_percent,
             'discountAmount' => $this->discount_amount,
             'lineTotal' => $this->line_total,
