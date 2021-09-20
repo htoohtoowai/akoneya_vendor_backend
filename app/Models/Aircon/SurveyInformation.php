@@ -4,6 +4,7 @@ namespace App\Models\Aircon;
 
 use App\Models\Aircon\AirconPower;
 use App\Models\Aircon\AirconType;
+use App\Models\Order;
 use App\Models\Service\ServiceType;
 use Illuminate\Database\Eloquent\Model;
 
@@ -30,5 +31,10 @@ class SurveyInformation extends Model
     public function airconPower()
     {
     	return $this->hasOne(AirconPower::class,'id','aircon_power_id');
+    }
+
+    public function order()
+    {
+    	return $this->hasOne(Order::class,'id','order_id');
     }
 }

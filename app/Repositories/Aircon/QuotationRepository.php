@@ -83,8 +83,6 @@ class QuotationRepository extends BaseRepository
                 'quantity' => $detail['quantity'],
                 'price' => $detail['price'],
                 'line_total' => $detail['price'] * $detail['quantity'],
-                'discount_percent' => $detail['discountPercent'],
-                'discount_amount' => $detail['discountAmount'],
                 'aircon_type_id' => $detail['airconTypeId'],
                 'aircon_power_id' => $detail['airconPowerId'],
                 'is_free_text' => $detail['isFreeText'],
@@ -95,7 +93,19 @@ class QuotationRepository extends BaseRepository
             } else {
                 $detailData['description'] = "";
             }
-            $total_price += $detail['price'] * $detail['quantity'];
+
+            if($detail['discountAmount'] !== 0)
+            {
+                $detailData['discount_percent'] = 0;
+                $detailData['discount_amount'] = $detail['discountAmount'];
+                $total_price += ($detail['price'] * $detail['quantity']) - $detail['discountAmount'] ;
+            } else {
+                $detailData['discount_amount'] = 0;
+                $detailData['discount_percent'] = $detail['discountPercent'];
+                $total_price += ($detail['price'] * $detail['quantity']) - ($detail['discountPercent'] / 100) ;
+            }
+
+            
             $this->detailModel->create($detailData);
         }
 
