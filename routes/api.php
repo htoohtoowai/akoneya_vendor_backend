@@ -74,12 +74,13 @@ Route::group(['middleware' => 'localization'], function () {
 
         Route::group(['prefix' => 'aircon-services'], function () {
             Route::post('orders/{id}/quotations/create', 'API\AirCon\QuotationController@create');
-            Route::get('orders/{id}/quotations', 'API\AirCon\QuotationController@index');
-            Route::get('survey-list', 'API\AirCon\QuotationController@surveyList');
+            Route::get('orders/{id}/quotations', 'API\AirCon\QuotationController@getQuotationListByOrderId');
             Route::get('orders/{id}/survey-informations', 'API\AirCon\QuotationController@surveyInformations');
+            Route::get('survey-list', 'API\AirCon\QuotationController@surveyList');
             Route::put('orders/{id}/quotations/{quotationId}/accept', 'API\AirCon\QuotationController@accept');
             Route::post('orders/confirm', 'API\AirCon\QuotationController@confirm');
             Route::get('quotations/{id}', 'API\AirCon\QuotationController@show');
+            Route::get('quotations', 'API\AirCon\QuotationController@index');
         });
 
         Route::get('/housekeepingServices/acceptedOrders/{orderId}', 'API\AirCon\AcceptedOrderController@housekeepingServiceOrderDetail');
@@ -100,7 +101,6 @@ Route::group(['middleware' => 'localization'], function () {
         Route::group(['prefix' => 'housekeeping'], function () {
             Route::get('orders/{id}/quotations', 'API\HouseKeeping\QuotationController@index');
             Route::get('quotations/{id}', 'API\HouseKeeping\QuotationController@show');
-
         });
         
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
@@ -112,8 +112,8 @@ Route::group(['middleware' => 'localization'], function () {
         Route::post('voucher', 'API\Voucher\VoucherController@vocherRecreate');
 
         Route::group(['prefix' => 'food-shops', 'namespace' => 'API\Food'], function () {
-            Route::post('/time-setup','FoodShopController@updateTimeSetup');
-            Route::post('/time-setup/change-status','FoodShopController@changeTimeSetupStatus');
+            Route::post('/time-setup', 'FoodShopController@updateTimeSetup');
+            Route::post('/time-setup/change-status', 'FoodShopController@changeTimeSetupStatus');
             
             Route::get('check-setup', 'FoodShopServiceController@checkSetup');
             Route::group(['prefix' => 'food-menu'], function () {

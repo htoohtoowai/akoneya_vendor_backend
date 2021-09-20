@@ -21,7 +21,7 @@ use App\Services\CustomerNotificationService;
 
 class QuotationRepository extends BaseRepository
 {
-    public function __construct(Quotation $model, AirconQuotationDetail $detailModel, AirconOrderDetail $airconOrdDetailModel, ServicePrice $srvPriceModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, AirconOrderDetail $orderDetailModel, ServiceType $serviceType, SurveyInformation $surveyInfoModel, OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel,CustomerNotificationService $customerNotificationService)
+    public function __construct(Quotation $model, AirconQuotationDetail $detailModel, AirconOrderDetail $airconOrdDetailModel, ServicePrice $srvPriceModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, AirconOrderDetail $orderDetailModel, ServiceType $serviceType, SurveyInformation $surveyInfoModel, OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel, CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->detailModel = $detailModel;
@@ -124,7 +124,7 @@ class QuotationRepository extends BaseRepository
         $vendorId = $this->getUserInfo($request->auth_user_id)->vendor_id;
 
         $this->updatePointHistory($order->id, $vendorId, $this->orderPending, $this->orderConfirmed);
-        $confirmPrice = $this->confirmPrice($order->id, $vendorId,$order->survey_status);
+        $confirmPrice = $this->confirmPrice($order->id, $vendorId, $order->survey_status);
 
         $this->transactionModel->create([
             'reference_id' => $order->id,
@@ -167,10 +167,9 @@ class QuotationRepository extends BaseRepository
         return $this->model->where('order_id', $request->orderId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteAcceptVendor)->first() !== null;
     }
 
-    public function checkOrderCanConfirm($request,$isSurvey)
+    public function checkOrderCanConfirm($request, $isSurvey)
     {
-        if($isSurvey)
-        {
+        if ($isSurvey) {
             return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->surveyPending)->where('vendor_id', 0)->first() !== null;
         } else {
             return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->notSurvey)->where('vendor_id', 0)->first() !== null;
@@ -224,9 +223,10 @@ class QuotationRepository extends BaseRepository
         return $this->model->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('order_id', $order->id)->first() == null;
     }
 
-    public function getQuotationListByOrderId($id)
+    public function getQuotationList($authId)
     {
-        return $this->model->where('order_id', $id)->get();
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return $this->model->where('vendor_id', $vendorId)->get();
     }
 
     public function generateQuotationCode()
@@ -257,12 +257,11 @@ class QuotationRepository extends BaseRepository
         }
     }
 
-    public function confirmPrice($orderId, $vendorId , $survey_type)
+    public function confirmPrice($orderId, $vendorId, $survey_type)
     {
         $realPrice = 0;
 
-        if($survey_type == $this->notSurvey)
-        {
+        if ($survey_type == $this->notSurvey) {
             $airconDetails = $this->airconOrdDetailModel->where('order_id', $orderId)->get();
 
             foreach ($airconDetails as $airconDetail) {
@@ -315,5 +314,10 @@ class QuotationRepository extends BaseRepository
 
             return $finalPrice;
         }
+    }
+
+    public function getQuotationListByOrderId($id)
+    {
+        return $this->model->where('order_id', $id)->get();
     }
 }

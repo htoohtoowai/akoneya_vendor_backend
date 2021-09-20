@@ -10,9 +10,9 @@ use App\Services\AirCon\QuotationService;
 use Illuminate\Http\Request;
 use App\Http\Resources\QuotationListResource;
 use App\Http\Resources\AirCon\QuotationDetailResource;
-use App\Http\Resources\Aircon\SurveyInformationListResource;
 use App\Http\Resources\Aircon\SurveyInformationListResourceCollection;
 use App\Http\Resources\AirCon\SurveyInformationResource;
+use App\Http\Resources\QuotationListByOrderResource;
 
 class QuotationController extends Controller
 {
@@ -22,9 +22,9 @@ class QuotationController extends Controller
         $this->httpResponseUtility = $httpResponseUtility;
     }
 
-    public function index(Request $request, $id)
+    public function index(Request $request)
     {
-        $data = $this->quotationService->getList($request->auth_user_id, $id);
+        $data = $this->quotationService->getQuotationList($request->auth_user_id);
         return $this->httpResponseUtility->successResponse(QuotationListResource::collection($data));
     }
 
@@ -61,5 +61,11 @@ class QuotationController extends Controller
     {
         $this->quotationService->orderConfirm($request);
         return $this->httpResponseUtility->successResponse();
+    }
+
+    public function getQuotationListByOrderId(Request $request, $id)
+    {
+        $data = $this->quotationService->getQuotationListByOrderId($request->auth_user_id, $id);
+        return $this->httpResponseUtility->successResponse(QuotationListByOrderResource::collection($data));
     }
 }
