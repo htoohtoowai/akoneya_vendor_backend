@@ -195,6 +195,6 @@ abstract class BaseRepository
     public function checkAvailableOrderVendorWithAuthId($authId, $orderId)
     {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
-        return OrderVendor::where('id', $orderId)->where('vendor_id', $vendorId)->first();
+        return OrderVendor::where('order_id', $orderId)->where('vendor_id', $vendorId)->first();
     }
 }

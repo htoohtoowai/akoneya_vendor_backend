@@ -70,20 +70,18 @@ class QuotationService
 
     public function orderConfirm($request)
     {
-        
         if (!$this->checkAcceptedQuotationExist($request)) {
             throw new NotFoundException(trans('message.quotationNotFound'));
         }
 
         $order = $this->orderRepo->getById($request->orderId);
 
-        if($order->survey_status == 0)
-        {
-            if (!$this->checkOrderCanConfirm($request,false)) {
+        if ($order->survey_status == 0) {
+            if (!$this->checkOrderCanConfirm($request, false)) {
                 throw new NotFoundException(trans('message.orderNotFound'));
             }
         } else {
-            if (!$this->checkOrderCanConfirm($request,true)) {
+            if (!$this->checkOrderCanConfirm($request, true)) {
                 throw new NotFoundException(trans('message.orderNotFound'));
             }
         }
@@ -109,9 +107,9 @@ class QuotationService
         return $this->quotationRepository->checkAcceptedQuotationExist($request);
     }
 
-    private function checkOrderCanConfirm($request , $isSurvey)
+    private function checkOrderCanConfirm($request, $isSurvey)
     {
-        return $this->quotationRepository->checkOrderCanConfirm($request , $isSurvey);
+        return $this->quotationRepository->checkOrderCanConfirm($request, $isSurvey);
     }
 
     private function transactionExists($request)
@@ -165,7 +163,7 @@ class QuotationService
         return $this->quotationRepository->checkServiceTypeAvailable($detail['serviceTypeId']);
     }
     
-    public function getList($authId, $id)
+    public function getQuotationList($authId)
     {
         if (!$this->vendorUserRepo->getById($authId)) {
             throw new BadRequestException(trans('message.notFoundMsg'));
@@ -173,15 +171,10 @@ class QuotationService
         if (!$this->quotationRepository->checkAvailableServiceWithAuthId($this->serviceCategoryId, $authId)) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        if (!$this->orderRepo->getById($id)) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-        if (!$this->orderRepo->checkAvailableOrderVendorWithAuthId($authId, $id)) {
-            throw new BadRequestException(trans('message.vendorOrderPermission'));
-        }
-        return $this->quotationRepository->getQuotationListByOrderId($id);
+        return $this->quotationRepository->getQuotationList($authId);
     }
 
+  
     public function detail($authId, $id)
     {
         if (!$this->vendorUserRepo->getById($authId)) {
@@ -198,5 +191,22 @@ class QuotationService
             throw new BadRequestException(trans('message.vendorQuotationPermission'));
         }
         return $quotation;
+    }
+
+    public function getQuotationListByOrderId($authId, $id)
+    {
+        if (!$this->vendorUserRepo->getById($authId)) {
+            throw new BadRequestException(trans('message.notFoundMsg'));
+        }
+        if (!$this->quotationRepository->checkAvailableServiceWithAuthId($this->serviceCategoryId, $authId)) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+        if (!$this->orderRepo->getById($id)) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        if (!$this->orderRepo->checkAvailableOrderVendorWithAuthId($authId, $id)) {
+            throw new BadRequestException(trans('message.vendorOrderPermission'));
+        }
+        return $this->quotationRepository->getQuotationListByOrderId($id);
     }
 }
