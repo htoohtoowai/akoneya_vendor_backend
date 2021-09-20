@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Aircon\AirconOrderDetail;
+use App\Models\Aircon\SurveyInformation;
 use App\Models\Foods\FoodOrderDetail;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
@@ -123,5 +124,10 @@ class Order extends Model
     public function quotation()
     {
         return $this->hasMany(Quotation::class, 'order_id')->where('status', '<>', config('enums.quotation.rejectCustomer'))->where('status', '<>', config('enums.quotation.acceptCustomer'));
+    }
+
+    public function surveys()
+    {
+        return $this->hasMany(SurveyInformation::class , 'order_id');
     }
 }

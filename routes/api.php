@@ -75,6 +75,7 @@ Route::group(['middleware' => 'localization'], function () {
         Route::group(['prefix' => 'aircon-services'], function () {
             Route::post('orders/{id}/quotations/create', 'API\AirCon\QuotationController@create');
             Route::get('orders/{id}/quotations', 'API\AirCon\QuotationController@index');
+            Route::get('survey-list', 'API\AirCon\QuotationController@surveyList');
             Route::get('orders/{id}/survey-informations', 'API\AirCon\QuotationController@surveyInformations');
             Route::put('orders/{id}/quotations/{quotationId}/accept', 'API\AirCon\QuotationController@accept');
             Route::post('orders/confirm', 'API\AirCon\QuotationController@confirm');

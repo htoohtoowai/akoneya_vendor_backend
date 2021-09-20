@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Aircon;
 
+use App\Http\Resources\BaseResourceCollection;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class SurveyInformationListResourceCollection extends ResourceCollection
@@ -12,6 +13,9 @@ class SurveyInformationListResourceCollection extends ResourceCollection
      * @param  \Illuminate\Http\Request  $request
      * @return array
      */
+
+    use BaseResourceCollection;
+
     public function toArray($request)
     {
         return [

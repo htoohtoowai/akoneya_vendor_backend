@@ -182,6 +182,7 @@ return [
         'note' => "Notes"
     ],
     'airconOrderData' => [
+        'orderId' => 1,
         'orderCode' => 11011,
         'building' => 'House',
         'subServiceCategory' => 'Maintenance and repair',
@@ -199,7 +200,8 @@ return [
         'quotationCode' => '0001',
         'note' => "Notes",
         'discountPercent' => 0,
-        'discountAmount' => 0
+        'discountAmount' => 0,
+        'numberOfSurveys' => 1,
     ],
     'itemType' => 2,
     'enablePublishStatus' => 1,

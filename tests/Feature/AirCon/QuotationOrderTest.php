@@ -102,10 +102,37 @@ class QuotationOrderTest extends TestCase
         );
     }
 
+    public function testSurveyListSuccess()
+    {
+        $order = $this->createOrder($this->airConServiceCategory);
+        $this->createOrderVendor($this->vendorInfo->id,$order->id);
+        $this->createSurveyInformations($order->id);
+
+        $response = $this->json('GET', 'api/aircon-services/survey-list', [], $this->headers);
+        $response->assertOk();
+        $response->assertJson($this->successJson(
+            [
+                'data' => [
+                    [
+                        "orderId" => config('mock_data.ariconOrderData.orderId'),
+                        "orderNumber" => config('mock_data.ariconOrderData.orderCode'),
+                        "orderDate" => date('M j Y',config('mock_data.desireDate')),
+                        "numberOfSurveys" => config('mock_data.ariconOrderData.numberOfSurveys')
+                    ]
+                ],
+                'pagination' => [
+                    'nextId' => null,
+                ],
+            ],
+            $this->successStatusCode,
+            $this->successMsg
+        ));
+    }
+
     private function createOrder($serviceCatId, $vendorId = 0)
     {
         return Order::create([
-            'order_code' => $vendorId == 0 ? config('mock_data.orderCode') : config('mock_data.electricalOrderData.orderCode'),
+            'order_code' => config('mock_data.airconOrderData.orderCode'),
             'vendor_id' => $vendorId,
             'customer_id' => $this->user->id,
             'service_category_id' => $serviceCatId,
@@ -118,7 +145,7 @@ class QuotationOrderTest extends TestCase
             'township_id' => config('mock_data.townshipId'),
             'point' => config('mock_data.point'),
             'reward_point' => config('mock_data.point'),
-            'total_price' => config('mock_data.electricalOrderData.price') * config('mock_data.electricalOrderData.quantity'),
+            'total_price' => config('mock_data.airconOrderData.price') * config('mock_data.airconOrderData.quantity'),
             'address_latitude' => config('mock_data.latitude'),
             'address_longitude' => config('mock_data.longitude'),
             'survey_status' => config('enums.survey.pending')

@@ -150,6 +150,13 @@ class QuotationRepository extends BaseRepository
         return $this->surveyInfoModel->where('order_id', $request->id)->get();
     }
 
+    public function getSurveyList($request)
+    {
+        $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
+        $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
+        return $this->orderModel->whereIn('id',$orderIds)->get();
+    }
+
     public function isQuotationExist($request)
     {
         return $this->model->where('id', $request->quotationId)->where('order_id', $request->id)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteAcceptOperator)->first() !== null;

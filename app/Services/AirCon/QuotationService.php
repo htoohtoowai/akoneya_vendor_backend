@@ -104,6 +104,11 @@ class QuotationService
         return $this->quotationRepository->getSurveyInformations($request);
     }
 
+    public function getsurveyList($request)
+    {
+        return $this->quotationRepository->getSurveyList($request);
+    }
+
     private function checkAcceptedQuotationExist($request)
     {
         return $this->quotationRepository->checkAcceptedQuotationExist($request);
@@ -132,6 +137,11 @@ class QuotationService
     private function checkOrderIsAvailable($request)
     {
         return $this->quotationRepository->checkOrderIsAvailable($request);
+    }
+
+    private function checkOrderIsAvailableForSurvey($request)
+    {
+        return $this->quotationRepository->checkOrderIsAvailableForSurvey($request);
     }
 
     private function checkOrderHasVendor($request)

@@ -15,11 +15,10 @@ class SurveyInformationListResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'surveyId' => $this->id,
-            'orderId' => $this->order->id,
-            'orderNumber' => $this->order->order_code,
-            'orderDate' => date("Y-m-d", strtotime($this->order->desire_date)),
-            'numberOfQuotations' => $this->numberOfQuotations,
+            'orderId' => $this->id,
+            'orderNumber' => $this->order_code,
+            'orderDate' => date("j M Y", strtotime($this->desire_date)),
+            'numberOfSurveys' => count($this->surveys)
         ];
     }
 }
