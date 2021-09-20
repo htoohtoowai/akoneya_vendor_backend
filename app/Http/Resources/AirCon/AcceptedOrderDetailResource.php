@@ -51,7 +51,6 @@ class AcceptedOrderDetailResource extends JsonResource
                 'estDuration' => $this->orderConfirmationInfo->desire_time ?? null,
             ],
             'vouchers' => VoucherMasterResouce::collection($this->voucherMasters),
-            'quotations'=> QuotationResource::collection($this->quotation)
 
         ];
     }
