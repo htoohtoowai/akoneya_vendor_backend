@@ -14,6 +14,7 @@ use App\Models\Vouchers\VoucherMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Rating;
 use App\Models\Quotation;
+use App\PersonalInformation;
 
 class Order extends Model
 {
@@ -48,7 +49,7 @@ class Order extends Model
     
     public function personalInfo()
     {
-        return $this->belongsTo(PersonalInformation::class, 'client_user_id', 'id');
+        return $this->belongsTo(PersonalInformation::class, 'customer_id', 'client_user_id');
     }
 
     public function orderConfirmationInfo()

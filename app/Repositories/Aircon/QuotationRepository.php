@@ -147,7 +147,7 @@ class QuotationRepository extends BaseRepository
 
     public function getSurveyInformations($request)
     {
-        return $this->surveyInfoModel->where('order_id', $request->id)->get();
+        return $this->orderModel->where('id', $request->id)->first();
     }
 
     public function getSurveyList($request)
