@@ -21,6 +21,7 @@ class FoodOrderListResource extends JsonResource
             'orderCode' => $this->order_code,
             'customer' => optional($this->customer->personalInfo)->name,
             'orderedAddress' => new AddressResource($this->customerAddress),
+            'deliverType' => $this->deliver_type,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'totalPrice' => $this->total_price,
