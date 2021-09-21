@@ -17,15 +17,18 @@ class QuotationDetailResource extends JsonResource
         return [
             'id' => $this->id,
             'code' => $this->quotation_code,
-            'discount'=>$this->discount,
-            'total'=>$this->total,
-            'netAmount'=>$this->net_amount,
             'status'=>$this->status,
-            'isRead'=>$this->is_read,
+            'discountNetAmount'=>$this->net_amount-$this->discount,
+            'netAmount'=>$this->net_amount,
             'createdAt' => strTo24hrFormat($this->created_at),
-            'updatedAt' => strTo24hrFormat($this->updated_at),
+            'location'=>$this->order->customer->personalInfo->address,
+            'desireTime'=>$this->order->desire_time,
+            'order'=>[
+                'id'=>$this->order->id,
+                'code'=>$this->order->order_code
+            ],
             'details' => QuotationDetailListResource::collection(optional($this->quotationDetailHousekeeping)),
-
+ 
         ];
     }
 }
