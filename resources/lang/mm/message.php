@@ -68,5 +68,6 @@ return [
     'postNotFound' => 'ပို့စ်အချက်အလက်ရှာမတွေ့ပါ။',
     'commentNotFound' => 'ဤမှတ်ချက်ကိုရှာမတွေ့ပါ။',
     'riderNotArriveMsg' => 'Rider သည်ဆိုင်သို့ မ ေရာက်ေသးပါ။',
+    'riderNotFound' => 'Rider ကိုရှာမတွေ့ပါ။'
     
 ];

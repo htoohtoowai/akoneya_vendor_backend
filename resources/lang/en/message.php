@@ -77,5 +77,6 @@ return [
     'addOnNotFound' => 'This deletedAddonId does not exist.',
     'postNotFound' => 'This post was not found.',
     'commentNotFound' => 'This comment was not found.',
-    'riderNotArriveMsg' => 'Rider not arrive at shop.'
+    'riderNotArriveMsg' => 'Rider not arrive at shop.',
+    'riderNotFound' => 'Rider not found.'
 ];
