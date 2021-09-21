@@ -52,4 +52,88 @@ class QuotationService
         }
         return $quotation;
     }
+
+    public function create($request)
+    {
+        if (!$this->checkVendorAvaiableService($request)) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+        if (!$this->checkOrderIsAvailable($request)) {
+            throw new BadRequestException(trans('message.orderNotFound'));
+        }
+
+        if (!$this->checkOrderHasVendor($request)) {
+            throw new BadRequestException(trans('message.vendorOrderNoPermission'));
+        }
+
+
+        if ($request->isRecreate == true) {
+            if (!$this->canReCreateQuotation($request)) {
+                throw new BadRequestException(trans('message.cantReCreateQuotation'));
+            }
+            
+            if ($this->hasAlreadyRecreating($request) === true) {
+                throw new BadRequestException(trans('message.quotationAlreadyCreating'));
+            }
+        } else {
+            if (!$this->canCreateQuotation($request)) {
+                throw new BadRequestException(trans('message.cantCreateQuotation'));
+            }
+            
+            if (!$this->checkQuotationIsDuplicate($request)) {
+                throw new BadRequestException(trans('message.duplicateQuotation'));
+            }
+        }
+
+        foreach ($request->details as $detail) {
+            if (!$this->checkServiceTypeIsAvailable($detail)) {
+                throw new NotFoundException(trans('message.serviceTypeNotFound'));
+            }
+        }
+
+        $this->quotationRepository->createQuotation($request);
+    }
+
+
+    // Validators
+    private function checkVendorAvaiableService($request)
+    {
+        return $this->quotationRepository->checkVendorAvaiableService($request);
+    }
+
+    private function checkOrderIsAvailable($request)
+    {
+        return $this->quotationRepository->checkOrderIsAvailable($request);
+    }
+
+    private function checkOrderHasVendor($request)
+    {
+        return $this->quotationRepository->checkOrderHasVendor($request);
+    }
+
+    private function canCreateQuotation($request)
+    {
+        return $this->quotationRepository->quotationCanCreate($request->id);
+    }
+
+    private function canReCreateQuotation($request)
+    {
+        return $this->quotationRepository->canReCreateQuotation($request);
+    }
+
+    private function hasAlreadyRecreating($request)
+    {
+        return $this->quotationRepository->hasAlreadyRecreating($request);
+    }
+
+    private function checkQuotationIsDuplicate($request)
+    {
+        return $this->quotationRepository->checkQuotationIsDuplicate($request);
+    }
+
+    private function checkServiceTypeIsAvailable($detail)
+    {
+        return $this->quotationRepository->checkServiceTypeAvailable($detail['serviceTypeId']);
+    }
 }

@@ -157,6 +157,14 @@ class QuotationRepository extends BaseRepository
         return $this->orderModel->whereIn('id',$orderIds)->get();
     }
 
+    public function getQuotationList($authId)
+    {
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return $this->model->where('vendor_id', $vendorId)->get();
+    }
+
+    // Validations
+
     public function isQuotationExist($request)
     {
         return $this->model->where('id', $request->quotationId)->where('order_id', $request->id)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteAcceptOperator)->first() !== null;
@@ -223,11 +231,12 @@ class QuotationRepository extends BaseRepository
         return $this->model->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('order_id', $order->id)->first() == null;
     }
 
-    public function getQuotationList($authId)
+    public function checkServiceTypeAvailable($serviceTypeId)
     {
-        $vendorId = $this->getUserInfo($authId)->vendor_id;
-        return $this->model->where('vendor_id', $vendorId)->get();
+        return $this->serviceType->where('service_category_id', $this->serviceCategoryId)->where('id', $serviceTypeId)->first() !== null;
     }
+
+    // Utlities
 
     public function generateQuotationCode()
     {
@@ -237,12 +246,7 @@ class QuotationRepository extends BaseRepository
         }
 
         return '1000';
-    }
-
-    public function checkServiceTypeAvailable($serviceTypeId)
-    {
-        return $this->serviceType->where('service_category_id', $this->serviceCategoryId)->where('id', $serviceTypeId)->first() !== null;
-    }
+    } 
 
     public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
     {
