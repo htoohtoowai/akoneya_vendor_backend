@@ -21,6 +21,9 @@ class FoodOrderResource extends JsonResource
             'orderCode' => $this->order_code,
             'orderStatus' => $this->order_status,
             'orderType' => $this->order_type?$this->order_type : "",
+            'deliverType' => $this->deliver_type,
+            'desireDate' => $this->desire_date,
+            'desireTime' => $this->desire_time,
             'deliveryFee' => config('enums.deliveryFee'),
             'totalPrice' => $this->total_price,
             'customer' => optional($this->customer->personalInfo)->name,
@@ -28,6 +31,7 @@ class FoodOrderResource extends JsonResource
             'orderedAddress' => new AddressResource($this->customerAddress),
             'details' => FoodOrderDetailResource::collection(optional($this->foodOrderDetails)),
             'review' => new FoodOrderReviewResource($this->orderReview),
+            'createdDate' => strTo24hrFormat($this->created_at)
         ];
     }
 }

@@ -98,4 +98,23 @@ class FoodMenuRepository extends BaseRepository
             ]);
         }
     }
+
+    public function getPaginatedByFilterAndNextIdAndAuthId($filter, $nextId, $vendorId)
+    {
+        $getAll = $this->model->filter($filter)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })->where('vendor_id',$vendorId)->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
+    }
 }

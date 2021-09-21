@@ -56,6 +56,11 @@ class FoodOrderRepository extends BaseRepository
         return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
+    public function getOrder($id, $authId)
+    {
+        return $this->model->where('id', $id)->where('vendor_id', $authId)->first();
+    }
+
     public function getPendingOrder($id, $authId)
     {
         return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.pending'))->where('vendor_id', $authId)->first();

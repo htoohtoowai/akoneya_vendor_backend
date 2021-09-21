@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Aircon\AirconOrderDetail;
+use App\Models\Aircon\SurveyInformation;
 use App\Models\Foods\FoodOrderDetail;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
@@ -12,6 +13,8 @@ use App\Models\Service\SubServiceCategory;
 use App\Models\Vouchers\VoucherMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Rating;
+use App\Models\Quotation;
+use App\PersonalInformation;
 
 class Order extends Model
 {
@@ -46,7 +49,7 @@ class Order extends Model
     
     public function personalInfo()
     {
-        return $this->belongsTo(PersonalInformation::class, 'client_user_id', 'id');
+        return $this->belongsTo(PersonalInformation::class, 'customer_id', 'client_user_id');
     }
 
     public function orderConfirmationInfo()
@@ -117,5 +120,15 @@ class Order extends Model
     public function orderReview()
     {
         return $this->hasOne(Rating::class);
+    }
+
+    public function quotation()
+    {
+        return $this->hasMany(Quotation::class, 'order_id')->where('status', '<>', config('enums.quotation.rejectCustomer'))->where('status', '<>', config('enums.quotation.acceptCustomer'));
+    }
+
+    public function surveys()
+    {
+        return $this->hasMany(SurveyInformation::class , 'order_id');
     }
 }

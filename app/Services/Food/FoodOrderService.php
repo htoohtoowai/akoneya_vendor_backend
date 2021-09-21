@@ -42,8 +42,13 @@ class FoodOrderService
     public function confirmOrder($id, $authId, $request)
     {
         $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
-        $order = $this->foodOrderRepo->getPendingOrder($id, $vendorUser->vendor_id);
-        if (!$order) {
+        $order = $this->foodOrderRepo->getOrder($id, $vendorUser->vendor_id);
+
+        if($order->order_status==config('enums.orderStatus.customerEditing')){
+            throw new NotFoundException(trans('message.customerEditMsg'));
+        }
+
+        if ($order->order_status!=config('enums.orderStatus.pending')) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
@@ -56,12 +61,14 @@ class FoodOrderService
             $this->foodOrderRepo->getRider($order, $vendorUser->vendor_id);
             $order->update([
                 'order_status' => config('enums.orderStatus.inProgress'),
-                'rider_type' => $request->riderType ? $request->riderType: null
+                'rider_type' => $request->riderType ? $request->riderType: null,
+                'cooking_time' => $request->cookingTime ? $request->cookingTime: null
             ]);
         }else{
             $order->update([
                 'order_status' => config('enums.orderStatus.inProgress'),
-                'rider_type' => $request->riderType ? $request->riderType: null
+                'rider_type' => $request->riderType ? $request->riderType: null,
+                'cooking_time' => $request->cookingTime ? $request->cookingTime: null
             ]);
         }
         
