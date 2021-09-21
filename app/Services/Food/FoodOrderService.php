@@ -6,13 +6,15 @@ use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Repositories\Food\FoodOrderRepository;
 use App\Repositories\TransactionRepository;
+use App\Repositories\Food\FoodOrderDetailRepository;
 
 class FoodOrderService
 {
-    public function __construct(FoodOrderRepository $foodOrderRepo, TransactionRepository $transactionRepo)
+    public function __construct(FoodOrderRepository $foodOrderRepo, TransactionRepository $transactionRepo,FoodOrderDetailRepository $orderDetailRepo)
     {
         $this->foodOrderRepo = $foodOrderRepo;
         $this->transactionRepo = $transactionRepo;
+        $this->orderDetailRepo = $orderDetailRepo;
         $this->foodShopCategoryId = config('enums.serviceCategory.foodshop');
     }
 
@@ -52,16 +54,16 @@ class FoodOrderService
             throw new BadRequestException(trans('message.orderExist'));
         }
 
-        if($order->order_type == config('enums.orderType.deliver') && $request->deliveryType==config('enums.riderType.akoneyaDeliver')){
+        if($order->order_type == config('enums.orderType.deliver') && $request->riderType==config('enums.riderType.akoneyaDeliver')){
             $this->foodOrderRepo->getRider($order, $vendorUser->vendor_id);
             $order->update([
                 'order_status' => config('enums.orderStatus.inProgress'),
-                'rider_type' => $request->deliveryType ? $request->deliveryType: null
+                'rider_type' => $request->riderType ? $request->riderType: null
             ]);
         }else{
             $order->update([
                 'order_status' => config('enums.orderStatus.inProgress'),
-                'rider_type' => $request->deliveryType ? $request->deliveryType: null
+                'rider_type' => $request->riderType ? $request->riderType: null
             ]);
         }
         
@@ -136,9 +138,9 @@ class FoodOrderService
 
     public function getdoneOrderByDate($request)
     {
-       $orders = $this->foodOrderRepo->getdoneOrderByDate($request);
-       foreach($orders as $order){
-           
-       }
+       $orderIds = $this->foodOrderRepo->getdoneOrderByDate($request);
+       dd($orderIds);
+       dd($this->orderDetailRepo->getOrderDetailByOrderId($orderIds)) ;
+       
     }
 }

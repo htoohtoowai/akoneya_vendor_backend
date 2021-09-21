@@ -5,6 +5,7 @@ namespace App\Http\Resources\HouseKeeping;
 use App\Http\Resources\TownshipListResource;
 use App\Http\Resources\Voucher\VoucherMasterResouce;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\QuotationResource;
 
 class AcceptedOrderResource extends JsonResource
 {
@@ -20,7 +21,7 @@ class AcceptedOrderResource extends JsonResource
         return [
             'id' => $this->id,
             'orderCode' => $this->order_code,
-            'customerName' => optional($this->customer->personalInfo)->name,
+            'customerName' => ($this->survey_status!==config('enums.survey.survey')&& $this->survey_status !==config('enums.survey.pending'))?optional($this->customer->personalInfo)->name:null,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'desireTimeTo' => $this->desire_time_to,
@@ -41,6 +42,8 @@ class AcceptedOrderResource extends JsonResource
             'zone' => trans('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
             'vouchers' => VoucherMasterResouce::collection($this->voucherMasters),
+            'quotations'=> QuotationResource::collection($this->quotation)
+
         ];
     }
 }

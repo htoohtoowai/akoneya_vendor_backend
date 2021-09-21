@@ -160,12 +160,13 @@ class FoodOrderRepository extends BaseRepository
     {
    
         $userInfo = $this->getUserInfo($request->auth_user_id);
+      
         return $this->model->where('order_status',config('enums.orderStatus.done'))
                     // ->whereDate('created_at',Carbon::today())
-                    ->orWhere('order_status', config('enums.orderStatus.arrivedAtShop'))
                     ->where('vendor_id',$userInfo->vendor_id)
-                    ->select('id')
-                    ->get();
+                    ->orWhere('order_status', config('enums.orderStatus.completeDelivered'))
+                    ->pluck('id')
+                    ->toArray();
                            
     }
 }

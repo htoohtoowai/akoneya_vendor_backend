@@ -13,7 +13,14 @@ use App\Repositories\Voucher\VoucherRepository;
 
 class OrderService
 {
-    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, AirconOrderRepository $airConOrderRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo
+    public function __construct(
+        OrderRepository $orderRepo,
+        VendorUserRepository $vendorUserRepo,
+        TransactionRepository $transactionRepo,
+        PointSettingRepository $pointSettingRepo,
+        AirconOrderRepository $airConOrderRepo,
+        CustomerRepository $customerRepo,
+        VoucherRepository $voucherRepo
     ) {
         $this->orderRepo = $orderRepo;
         $this->vendorUserRepo = $vendorUserRepo;
