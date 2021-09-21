@@ -38,4 +38,9 @@ class QuotationRepository extends BaseRepository
     {
         return $this->model->where('order_id', $id)->get();
     }
+    public function getList($authId)
+    {
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return $this->model->where('vendor_id', $vendorId)->get();
+    }
 }

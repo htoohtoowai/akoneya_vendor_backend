@@ -99,7 +99,8 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('housekeeping/orders', 'API\HouseKeeping\OrderController@getHouseKeepingOrderList');
 
         Route::group(['prefix' => 'housekeeping'], function () {
-            Route::get('orders/{id}/quotations', 'API\HouseKeeping\QuotationController@index');
+            Route::get('quotations', 'API\HouseKeeping\QuotationController@index');
+            Route::get('orders/{id}/quotations', 'API\HouseKeeping\QuotationController@getQuotationListByOrderId');
             Route::get('quotations/{id}', 'API\HouseKeeping\QuotationController@show');
         });
         

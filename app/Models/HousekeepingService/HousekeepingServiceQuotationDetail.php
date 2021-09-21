@@ -4,6 +4,7 @@ namespace App\Models\HousekeepingService;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Service\ServiceType;
+use App\Models\Quotation;
 
 class HousekeepingServiceQuotationDetail extends Model
 {
@@ -14,5 +15,9 @@ class HousekeepingServiceQuotationDetail extends Model
     public function serviceType()
     {
         return $this->belongsTo(ServiceType::class, 'service_type_id', 'id');
+    }
+    public function quotation()
+    {
+        return $this->belongsTo(Quotation::class, 'quotation_id', 'id');
     }
 }
