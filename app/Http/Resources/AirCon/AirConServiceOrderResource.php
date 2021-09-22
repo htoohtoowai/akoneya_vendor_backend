@@ -6,7 +6,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\TownshipListResource;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\AirCon\AirConServiceOrderDetailsResource;
-use App\Http\Resources\QuotationResource;
 
 class AirConServiceOrderResource extends JsonResource
 {
@@ -29,7 +28,6 @@ class AirConServiceOrderResource extends JsonResource
             'zone' => trans('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
             'details' => AirConServiceOrderDetailsResource::collection($this->airConServiceOrderDetails),
-            'quotations'=> QuotationResource::collection($this->quotation)
         ];
     }
 }

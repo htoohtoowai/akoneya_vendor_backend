@@ -10,7 +10,7 @@ use App\Services\AirCon\QuotationService;
 use Illuminate\Http\Request;
 use App\Http\Resources\QuotationListResource;
 use App\Http\Resources\AirCon\QuotationDetailResource;
-use App\Http\Resources\Aircon\SurveyInformationListResourceCollection;
+use App\Http\Resources\AirCon\SurveyInformationListResourceCollection;
 use App\Http\Resources\AirCon\SurveyInformationResource;
 use App\Http\Resources\QuotationListByOrderResource;
 

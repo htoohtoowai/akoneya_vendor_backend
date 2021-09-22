@@ -74,24 +74,13 @@ class OrderRepository extends BaseRepository
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->airconServiceId);
-
-        if ($areas->isEmpty()) {
-            return ['result' => [], 'nextId' => null];
-        }
-
-        foreach ($areas as $area) {
-            $zones[] = $area->zone_id;
-            $township[] = $area->township_id;
-        }
-
         $getOrderVendorInfo = $this->orderVendorModel->where('vendor_id', $userInfo->vendor_id)
                                                     ->where('service_category_id', $this->airconServiceId)
                                                     ->pluck('order_id');
 
         $nextId = $request->nextId;
 
-        $getAll = Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $getOrderVendorInfo) {
+        $getAll = Order::filter($filter)->where(function ($query) use ($nextId, $getOrderVendorInfo) {
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
@@ -106,8 +95,6 @@ class OrderRepository extends BaseRepository
             $query->where('survey_status', '<>', config('enums.survey.survey'));
             $query->where('vendor_id', 0);
             $query->where('order_status', $this->pendingStatus);
-            $query->whereIn('zone_id', $zones);
-            $query->whereIn('township_id', $township);
         })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
 
         $totalCount = $getAll->count();
