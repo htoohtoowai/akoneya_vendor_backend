@@ -15,19 +15,20 @@ class AirconOrderDetail extends Model
 
     public function airConPower()
     {
-    	return $this->belongsTo(AirconPower::class,'aircon_power_id','id');
+        return $this->belongsTo(AirconPower::class, 'aircon_power_id', 'id');
     }
 
     public function airConType()
     {
-    	return $this->belongsTo(AirconType::class,'aircon_type_id','id');
+        return $this->belongsTo(AirconType::class, 'aircon_type_id', 'id');
     }
 
     public function serviceType()
     {
-    	return $this->belongsTo(ServiceType::class,'service_type_id','id');
+        return $this->belongsTo(ServiceType::class, 'service_type_id', 'id');
     }
-
-    
-
+    public function media()
+    {
+        return $this->hasMany(OrderMedia::class, 'order_detail_id', 'id');
+    }
 }
