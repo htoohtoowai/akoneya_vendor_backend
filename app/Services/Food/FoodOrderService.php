@@ -139,8 +139,8 @@ class FoodOrderService
     public function getdoneOrderByDate($request)
     {
        $orderIds = $this->foodOrderRepo->getdoneOrderByDate($request);
-       dd($orderIds);
-       dd($this->orderDetailRepo->getOrderDetailByOrderId($orderIds)) ;
+   
+       return $this->orderDetailRepo->getOrderDetailByOrderId($orderIds,$request->nextId);
        
     }
 }

@@ -84,6 +84,12 @@ return [
             'closeForToday' => 1,
             'temporaryClose' => 2,
             'closeByDateRange' => 3,
+        ],
+        'topSellingFilterStatus' => [
+            'today' => 1,
+            'weekly' => 2,
+            'monthly' => 3,
+            'yearly' => 4,
         ]
     ],
     'riderType' => [
