@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\HouseKeeping;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Housekeeping\QuotationCreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\HouseKeeping\QuotationService;
 use Illuminate\Http\Request;
@@ -23,11 +24,18 @@ class QuotationController extends Controller
         $data = $this->quotationService->getList($request->auth_user_id);
         return $this->httpResponseUtility->successResponse(QuotationListResource::collection($data));
     }
+
     public function show(Request $request, $id)
     {
         return $this->httpResponseUtility->successResponse(new QuotationDetailResource($this->quotationService->detail($request->auth_user_id, $id)));
     }
 
+    public function create(QuotationCreateRequest $request)
+    {
+        $this->quotationService->create($request);
+        return $this->httpResponseUtility->createResponse();
+    }
+    
     public function getQuotationListByOrderId(Request $request, $id)
     {
         $data = $this->quotationService->getQuotationListByOrderId($request->auth_user_id, $id);

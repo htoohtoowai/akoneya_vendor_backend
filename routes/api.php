@@ -102,6 +102,7 @@ Route::group(['middleware' => 'localization'], function () {
             Route::get('quotations', 'API\HouseKeeping\QuotationController@index');
             Route::get('orders/{id}/quotations', 'API\HouseKeeping\QuotationController@getQuotationListByOrderId');
             Route::get('quotations/{id}', 'API\HouseKeeping\QuotationController@show');
+            Route::post('orders/{id}/quotations/create', 'API\HouseKeeping\QuotationController@create');
         });
         
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
