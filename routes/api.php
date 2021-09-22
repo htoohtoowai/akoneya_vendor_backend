@@ -112,9 +112,10 @@ Route::group(['middleware' => 'localization'], function () {
         Route::post('voucher', 'API\Voucher\VoucherController@vocherRecreate');
 
         Route::group(['prefix' => 'food-shops', 'namespace' => 'API\Food'], function () {
-            Route::post('/time-setup', 'FoodShopController@updateTimeSetup');
-            Route::post('/time-setup/change-status', 'FoodShopController@changeTimeSetupStatus');
-            
+            Route::post('/time-setup','FoodShopController@updateTimeSetup');
+            Route::post('/time-setup/change-status','FoodShopController@changeTimeSetupStatus');
+            Route::get('/top-selling-dish','FoodOrderController@getTopSellingDish');
+                        
             Route::get('check-setup', 'FoodShopServiceController@checkSetup');
             Route::group(['prefix' => 'food-menu'], function () {
                 Route::get('/', 'FoodMenuController@getAllFoodMenu');
@@ -154,6 +155,7 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/{id}/done', 'FoodOrderController@doneOrder');
                 Route::get('/{id}/finishCook', 'FoodOrderController@finishCookOrder');
             });
+            
         });
 
         Route::group(['prefix' => 'electrical-services', 'namespace' => 'API\ElectricalService'], function () {

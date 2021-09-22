@@ -53,4 +53,9 @@ class FoodOrderController extends Controller
 
         return $this->httpResponseUtility->successResponse();
     }
+
+    public function getTopSellingDish(Request $request)
+    {
+       return $this->foodOrderService->getdoneOrderByDate($request);
+    }
 }
