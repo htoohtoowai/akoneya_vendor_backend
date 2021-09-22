@@ -170,11 +170,8 @@ class FoodOrderRepository extends BaseRepository
         return $this->riderOrderModel->where('order_id',$orderId)->first();
     }
 
-    public function getdoneOrderByDate($request)
+    public function getdoneOrderByDate($request,$vendor)
     {
-        
-        $userInfo = $this->getUserInfo($request->auth_user_id);
-      
         return $this->model->where('order_status',config('enums.orderStatus.done'))
                     ->where(function ($query) use ($request){
                         if($request->filterStatus == config('enums.foodShop.topSellingFilterStatus.today')){
@@ -189,7 +186,7 @@ class FoodOrderRepository extends BaseRepository
                             $query->whereBetween('created_at',[Carbon::now()->startOfYear(),Carbon::now()->endOfYear()]);
                         }
                     })
-                    ->where('vendor_id',$userInfo->vendor_id)
+                    ->where('vendor_id',$vendor->vendor_id)
                     ->orWhere('order_status', config('enums.orderStatus.completeDelivered'))
                     ->pluck('id')
                     ->toArray();

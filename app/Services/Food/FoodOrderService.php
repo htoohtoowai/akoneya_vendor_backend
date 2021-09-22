@@ -145,7 +145,12 @@ class FoodOrderService
 
     public function getdoneOrderByDate($request)
     {
-       $orderIds = $this->foodOrderRepo->getdoneOrderByDate($request);
+        $vendor = $this->foodOrderRepo->checkAvailableServiceWithAuthId(config('enums.serviceCategory.foodshop'),$request->auth_user_id);
+        
+        if(!$vendor){
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+        $orderIds = $this->foodOrderRepo->getdoneOrderByDate($request,$vendor);
    
        return $this->orderDetailRepo->getOrderDetailByOrderId($orderIds,$request->nextId);
        
