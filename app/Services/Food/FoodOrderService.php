@@ -6,13 +6,15 @@ use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Repositories\Food\FoodOrderRepository;
 use App\Repositories\TransactionRepository;
+use App\Repositories\Food\FoodOrderDetailRepository;
 
 class FoodOrderService
 {
-    public function __construct(FoodOrderRepository $foodOrderRepo, TransactionRepository $transactionRepo)
+    public function __construct(FoodOrderRepository $foodOrderRepo, TransactionRepository $transactionRepo,FoodOrderDetailRepository $orderDetailRepo)
     {
         $this->foodOrderRepo = $foodOrderRepo;
         $this->transactionRepo = $transactionRepo;
+        $this->orderDetailRepo = $orderDetailRepo;
         $this->foodShopCategoryId = config('enums.serviceCategory.foodshop');
     }
 
@@ -139,5 +141,13 @@ class FoodOrderService
         $transaction->update([
             'status' => config('enums.orderStatus.finishCook'),
         ]);
+    }
+
+    public function getdoneOrderByDate($request)
+    {
+       $orderIds = $this->foodOrderRepo->getdoneOrderByDate($request);
+   
+       return $this->orderDetailRepo->getOrderDetailByOrderId($orderIds,$request->nextId);
+       
     }
 }
