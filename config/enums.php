@@ -40,6 +40,7 @@ return [
         'done' => 2,
         'rejected' => 3,
         'cancelled' => 4,
+        'customerEditing' => 5,
         'finishCook' => 6,
         'arrivedAtShop' => 7,
         'riderPickup' => 8,

@@ -10,12 +10,12 @@ class FoodShopOrderFilter extends BaseFilter
 
     public function fromDate($value)
     {
-        return $this->builder->whereDate('desire_date', '>=', $value);
+        return $this->builder->whereDate('created_at', '>=', $value);
     }
 
     public function toDate($value)
     {
-        return $this->builder->whereDate('desire_date', '<=', $value);
+        return $this->builder->whereDate('created_at', '<=', $value);
     }
 
     public function keyword($value)

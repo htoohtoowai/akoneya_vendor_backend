@@ -27,6 +27,7 @@ class FoodOrderListResource extends JsonResource
             'totalPrice' => $this->total_price,
             'orderStatus' => $this->order_status,
             'orderType' => $this->order_type?$this->order_type : "",
+            'createdDate' => strTo24hrFormat($this->created_at)
         ];
     }
 }

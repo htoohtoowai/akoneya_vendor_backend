@@ -56,6 +56,11 @@ class FoodOrderRepository extends BaseRepository
         return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
+    public function getOrder($id, $authId)
+    {
+        return $this->model->where('id', $id)->where('vendor_id', $authId)->first();
+    }
+
     public function getPendingOrder($id, $authId)
     {
         return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.pending'))->where('vendor_id', $authId)->first();
@@ -88,39 +93,48 @@ class FoodOrderRepository extends BaseRepository
                 ->where('status',0)
                 ->get();
 
-                $riderIds = $riders->pluck('id');
-                
-                $riderOrders = $this->riderOrderModel->whereIn('rider_id',$riderIds)
-                        ->whereDate('created_at', '=', date('Y-m-d'))
-                        ->get();
+        if(!$riders)
+        {
+            return response()->json([
+                'result' => null,
+                'statusCode' => config('http_status.success'),
+                'message'=> trans('message.riderNotFound'),
+            ], config('http_status.success'));
+        }
 
-                $riderOrdersRiderIds= $riderOrders->where('order_id',$order->id)->where('order_status','<>',2)->pluck('rider_id');
-                $availbleRider = $riderIds->diff($riderOrdersRiderIds);;
-                if($availbleRider){
-                    $notiRiderId =$availbleRider->random();
-                    $notiRider = $this->riderModel->select('riders.*', DB::raw('6371 * acos(cos(radians('.$foodShop->lat.')) * cos(radians(riders.lat)) 
-                    * cos(radians(riders.long) - radians('.$foodShop->long.')) 
-                    + sin(radians('.$foodShop->lat.')) 
-                    * sin(radians(riders.lat))) AS distance'))
-                    ->having('distance', '<=', 100)
-                    ->where('id', $notiRiderId )
-                    ->first();
+        $riderIds = $riders->pluck('id');
+        
+        $riderOrders = $this->riderOrderModel->whereIn('rider_id',$riderIds)
+                ->whereDate('created_at', '=', date('Y-m-d'))
+                ->get();
 
-                    $this->riderNotificationService->sendRiderNoti($notiRider,$order,$authId,$foodShop);
-                }else{
+        $riderOrdersRiderIds= $riderOrders->where('order_id',$order->id)->where('order_status','<>',2)->pluck('rider_id');
+        $availbleRider = $riderIds->diff($riderOrdersRiderIds);;
+        if($availbleRider){
+            $notiRiderId =$availbleRider->random();
+            $notiRider = $this->riderModel->select('riders.*', DB::raw('6371 * acos(cos(radians('.$foodShop->lat.')) * cos(radians(riders.lat)) 
+            * cos(radians(riders.long) - radians('.$foodShop->long.')) 
+            + sin(radians('.$foodShop->lat.')) 
+            * sin(radians(riders.lat))) AS distance'))
+            ->having('distance', '<=', 100)
+            ->where('id', $notiRiderId )
+            ->first();
 
-                    $notiRiderId =$riderOrders->countBy('rider_id')->sort()->keys()->first();
-                    $notiRider = $this->riderModel->select('riders.*', DB::raw('6371 * acos(cos(radians('.$foodShop->lat.')) * cos(radians(riders.lat)) 
-                    * cos(radians(riders.long) - radians('.$foodShop->long.')) 
-                    + sin(radians('.$foodShop->lat.')) 
-                    * sin(radians(riders.lat))) AS distance'))
-                    ->having('distance', '<=', 100)
-                    ->where('id', $notiRiderId )
-                    ->first();
+            $this->riderNotificationService->sendRiderNoti($notiRider,$order,$authId,$foodShop);
+        }else{
 
-                    $this->riderNotificationService->sendRiderNoti($notiRider,$order,$authId,$foodShop);
+            $notiRiderId =$riderOrders->countBy('rider_id')->sort()->keys()->first();
+            $notiRider = $this->riderModel->select('riders.*', DB::raw('6371 * acos(cos(radians('.$foodShop->lat.')) * cos(radians(riders.lat)) 
+            * cos(radians(riders.long) - radians('.$foodShop->long.')) 
+            + sin(radians('.$foodShop->lat.')) 
+            * sin(radians(riders.lat))) AS distance'))
+            ->having('distance', '<=', 100)
+            ->where('id', $notiRiderId )
+            ->first();
 
-                }
+            $this->riderNotificationService->sendRiderNoti($notiRider,$order,$authId,$foodShop);
+
+        }
 
     }
 

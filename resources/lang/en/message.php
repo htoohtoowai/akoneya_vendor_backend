@@ -77,6 +77,8 @@ return [
     'addOnNotFound' => 'This deletedAddonId does not exist.',
     'postNotFound' => 'This post was not found.',
     'commentNotFound' => 'This comment was not found.',
+    'riderNotArriveMsg' => 'Rider not arrive at shop.',
+    'riderNotFound' => 'Rider not found.',
     'vendorOrderPermission' => 'This vendor does not have permission to access this order.',
     'cantCreateQuotation' => 'This order cannot create quotation',
     'cantReCreateQuotation' => 'Cannot create new quotation',
@@ -86,5 +88,5 @@ return [
     'quotationAlreadyConfirmed' => 'Quotation already confirmed',
     'vendorOrderNoPermission' => 'This vendor does not have access to this order',
     'vendorQuotationPermission'=> 'This vendor does not have permission to access this quotation.',
-    'riderNotArriveMsg' => 'Rider not arrive at shop.'
+    'customerEditMsg' => 'Customer is updating order items',
 ];
