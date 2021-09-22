@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\HouseKeeping;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Housekeeping\OrderConfirmRequest;
 use App\Http\Requests\Housekeeping\QuotationCreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\HouseKeeping\QuotationService;
@@ -40,5 +41,17 @@ class QuotationController extends Controller
     {
         $data = $this->quotationService->getQuotationListByOrderId($request->auth_user_id, $id);
         return $this->httpResponseUtility->successResponse(QuotationListByOrderResource::collection($data));
+    }
+
+    public function accept(Request $request)
+    {
+        $this->quotationService->acceptQuotation($request);
+        return $this->httpResponseUtility->successResponse();
+    }
+
+    public function confirm(OrderConfirmRequest $request)
+    {
+        $this->quotationService->orderConfirm($request);
+        return $this->httpResponseUtility->successResponse();
     }
 }

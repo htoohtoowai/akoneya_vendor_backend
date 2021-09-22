@@ -108,6 +108,46 @@ class QuotationService
         return $this->quotationRepository->getQuotationListByOrderId($id);
     }
 
+    public function acceptQuotation($request)
+    {
+        if (!$this->isQuotationExist($request)) {
+            throw new NotFoundException(trans('message.quotationNotFound'));
+        }
+
+        if ($this->isQuotationAlreadyConfirmed($request)) {
+            throw new NotFoundException(trans('message.quotationAlreadyConfirmed'));
+        }
+
+        $this->quotationRepository->acceptQuotation($request);
+    }
+
+    public function orderConfirm($request)
+    {
+        
+        $order = $this->orderRepo->getById($request->orderId);
+
+        if ($order->survey_status == 0) {
+            if (!$this->checkOrderCanConfirm($request, false)) {
+                throw new NotFoundException(trans('message.orderNotFound'));
+            }
+        } else {
+            if (!$this->checkAcceptedQuotationExist($request)) {
+                throw new NotFoundException(trans('message.quotationNotFound'));
+            }
+
+            if (!$this->checkOrderCanConfirm($request, true)) {
+                throw new NotFoundException(trans('message.orderNotFound'));
+            }
+        }
+
+        if ($this->transactionExists($request)) {
+            throw new NotFoundException(trans('message.orderExist'));
+        }
+
+        return $this->quotationRepository->orderConfirm($request);
+    }
+
+
     // Validators
     private function checkVendorAvaiableService($request)
     {
@@ -147,5 +187,30 @@ class QuotationService
     private function checkServiceTypeIsAvailable($detail)
     {
         return $this->quotationRepository->checkServiceTypeAvailable($detail['serviceTypeId']);
+    }
+
+    private function isQuotationExist($request)
+    {
+        return $this->quotationRepository->isQuotationExist($request);
+    }
+
+    private function isQuotationAlreadyConfirmed($request)
+    {
+        return $this->quotationRepository->isQuotationAlreadyConfirmed($request);
+    }
+
+    private function checkAcceptedQuotationExist($request)
+    {
+        return $this->quotationRepository->checkAcceptedQuotationExist($request);
+    }
+
+    private function checkOrderCanConfirm($request, $isSurvey)
+    {
+        return $this->quotationRepository->checkOrderCanConfirm($request, $isSurvey);
+    }
+
+    private function transactionExists($request)
+    {
+        return $this->quotationRepository->transactionExists($request);
     }
 }
