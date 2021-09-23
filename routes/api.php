@@ -205,6 +205,15 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/done', 'PlumbingServiceOrderController@orderDone');
                 Route::get('/{id}/cancelOrder', 'PlumbingServiceOrderController@cancelOrder');
             });
+
+            Route::group(['prefix' => 'quotations'], function () {
+                Route::post('orders/{id}/create', 'QuotationController@create');
+                Route::put('orders/{id}/{quotationId}/accept', 'QuotationController@accept');
+                Route::post('confirm', 'QuotationController@confirm');
+            });
+
+            
+
         });
         
         Route::group(['prefix' => 'v1.1'], function () {

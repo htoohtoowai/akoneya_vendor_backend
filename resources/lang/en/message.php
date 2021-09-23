@@ -50,6 +50,7 @@ return [
     'commentEditSuccess' => 'The comment was successfullly edited.',
     'serviceCategoryNotFound' => 'Category not found.',
     'serviceTypeNotFound' => 'Service type not found.',
+    'subServiceCategoryNotFound' => 'Sub Service category not found.',
     'customerNotFound' => 'Customer not found.',
     'orderNotFound' => 'Order not found.',
     'orderExist' => 'Order already exist.',
