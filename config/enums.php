@@ -40,12 +40,16 @@ return [
         'done' => 2,
         'rejected' => 3,
         'cancelled' => 4,
+        'finishCook' => 6,
+        'arrivedAtShop' => 7,
+        'riderPickup' => 8,
     ],
     'serviceCategory' => [
         'aircon' => 1,
         'housekeeping' => 2,
         'foodshop' => 3,
-        'electrical' => 4
+        'electrical' => 4,
+        'plumbing' => 5,
     ],
     'vendorType' => [
         'freelancer' => 1,
@@ -68,5 +72,56 @@ return [
             '3' => 'dinner',
             '4' => 'snack',
         ],
+
+        'timeSetup' => [
+            'openingDaily'    => 0,
+            'weeklyCloseDate' => 1,
+            'daily' => "Mon,Tue,Wed,Thu,Fri,Sat,Sun"
+        ],
+        'openCloseStatus' => [
+            'open' => 0,
+            'closeForToday' => 1,
+            'temporaryClose' => 2,
+            'closeByDateRange' => 3,
+        ]
     ],
+    'riderType' => [
+        'akoneyaDeliver' => 1,
+        'selfDeliver' => 2,
+    ],
+    'orderType' => [
+        'deliver' => 1,
+        'pickup' => 2,
+    ],
+    'survey' => [
+        'notSurvey' => 0,
+        'survey'    => 1,
+        'pending'   => 2,
+        'done'      => 3
+    ],
+    'quotation' => [
+        'createdByVendor'   => 0,
+        'sendToCustomer'    => 1,
+        'rejectCustomer'    => 2,
+        'acceptCustomer'    => 3,
+        'rejectOperator'    => 4,
+        'acceptOperator'    => 5,
+        'acceptVendor'      => 6
+    ],
+    'voucher' => [
+        'createdByVendor'   => 0,
+        'sendToCustomer'    => 1,
+        'PaidVoucherByCustomer'       => 2
+    ],
+    'order' => [
+        'pending' => 0,
+        'confirmed' => 1,
+        'done' => 2
+    ],
+    'riderOrderStatus' => [
+        'acceptedOrder' => 1,
+        'arrivedAtShop' => 2 ,
+        'completeDeliver'=> 3,
+        'deniedOrder' => 4,
+    ]
 ];
