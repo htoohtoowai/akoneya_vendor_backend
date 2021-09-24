@@ -24,7 +24,7 @@ use App\Services\CustomerNotificationService;
 
 class QuotationRepository extends BaseRepository
 {
-    public function __construct(Quotation $model, PlumbingServiceQuotationDetail $quotationDetailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, PlumbingServiceOrderDetails $orderDetailModel, ServiceType $serviceType, VendorAvaliableService $vendorAvaliableServiceModel,OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel, CustomerNotificationService $customerNotificationService,ServicePrice $srvPriceModel, SubServiceCategory $subServiceCategory)
+    public function __construct(Quotation $model, PlumbingServiceQuotationDetail $quotationDetailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, PlumbingServiceOrderDetails $orderDetailModel, ServiceType $serviceType, VendorAvaliableService $vendorAvaliableServiceModel,OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel, CustomerNotificationService $customerNotificationService,ServicePrice $srvPriceModel, SubServiceCategory $subServiceCategory , PlumbingServiceVoucherDetail $plumbingServiceVoucherDetail)
     {
         $this->model = $model;
         $this->quotationDetailModel = $quotationDetailModel;
@@ -40,6 +40,7 @@ class QuotationRepository extends BaseRepository
         $this->srvPriceModel = $srvPriceModel;
         $this->subServiceCategory = $subServiceCategory;
         $this->customerNotificationService = $customerNotificationService;
+        $this->plumbingServiceVoucherDetail = $plumbingServiceVoucherDetail;
         $this->serviceCatId = config('enums.serviceCategory.plumbing');
         $this->pricePerPoint = config('point.plumbingService.price_per_point');
         $this->notSurvey = config('enums.survey.notSurvey');
@@ -148,6 +149,11 @@ class QuotationRepository extends BaseRepository
         $order->update(['vendor_id' => $this->getUserInfo($request->auth_user_id)->vendor_id,'order_status' => config('enums.orderStatus.inProgress') , 'survey_status' => $order->survey_status == 0 ? 0 : config('enums.survey.done')]);
         $notiOrder = $this->orderModel->where('id', $request->orderId)->first();
         $this->customerNotificationService->sendConfirmOrderNoti($notiOrder);
+    }
+
+    public function storeVoucherDetails($data)
+    {
+        $this->plumbingServiceVoucherDetail->create($data);
     }
 
     // Validations
