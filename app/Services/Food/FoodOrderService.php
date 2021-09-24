@@ -60,12 +60,16 @@ class FoodOrderService
         }
 
         if($order->order_type == config('enums.orderType.deliver') && $request->riderType==config('enums.riderType.akoneyaDeliver')){
-            $this->foodOrderRepo->getRider($order, $vendorUser->vendor_id);
-            $order->update([
-                'order_status' => config('enums.orderStatus.inProgress'),
-                'rider_type' => $request->riderType ? $request->riderType: null,
-                'cooking_time' => $request->cookingTime ? $request->cookingTime: null
-            ]);
+            $riderNotFound = $this->foodOrderRepo->getRider($order, $vendorUser->vendor_id);
+            if($riderNotFound==false){
+                return 1;
+            }else{
+                $order->update([
+                    'order_status' => config('enums.orderStatus.inProgress'),
+                    'rider_type' => $request->riderType ? $request->riderType: null,
+                    'cooking_time' => $request->cookingTime ? $request->cookingTime: null
+                ]);
+            }   
         }else{
             $order->update([
                 'order_status' => config('enums.orderStatus.inProgress'),
