@@ -40,7 +40,7 @@ class FoodOrderController extends Controller
 
         $data = $this->foodOrderService->confirmOrder($id, $request->auth_user_id, $request);
         if($data==1){
-            return $this->httpResponseUtility->successResponse(null, trans('message.riderNotArriveMsg'));       
+            return $this->httpResponseUtility->successResponse(null, trans('message.riderNotFound'));       
         }else{
             return $this->httpResponseUtility->successResponse();
         }
