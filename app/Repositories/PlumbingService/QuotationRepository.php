@@ -98,7 +98,6 @@ class QuotationRepository extends BaseRepository
                 'sub_service_category_id' => $detail['subServiceCatId'],
                 'description' => $detail['description'],
                 'price' => $detail['price'],
-                'line_total' => $detail['price'],
                 'discount_amount' => $detail['discountAmount'],
                 'discount_percent' => $detail['discountPercent'],
                 'free_text' => $detail['isFreeText'],
@@ -109,8 +108,19 @@ class QuotationRepository extends BaseRepository
             } else {
                 $detailData['description'] = "";
             }
-            
-            $total_price += $detail['price'];
+
+            if($detail['discountAmount'] !== 0)
+            {
+                $detailData['discount_percent'] = 0;
+                $detailData['discount_amount'] = $detail['discountAmount'];
+                $total_price += ($detail['price']) - $detail['discountAmount'] ;
+                $detailData['line_total'] = ($detail['price']) - $detail['discountAmount'] ;
+            } else {
+                $detailData['discount_amount'] = 0;
+                $detailData['discount_percent'] = $detail['discountPercent'];
+                $total_price += ($detail['price']) - ($detail['price'] * ($detail['discountPercent'] / 100)) ;
+                $detailData['line_total'] = ($detail['price']) - ($detail['price'] * ($detail['discountPercent'] / 100)) ;
+            }
 
             $this->quotationDetailModel->create($detailData);
         }
@@ -155,6 +165,31 @@ class QuotationRepository extends BaseRepository
     {
         $this->plumbingServiceVoucherDetail->create($data);
     }
+
+    public function getSurveyList($request)
+    {
+        $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
+        $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
+        return $this->orderModel->whereIn('id',$orderIds)->get();
+    }
+
+    public function getSurveyInformations($request)
+    {
+        return $this->orderModel->where('id', $request->id)->first();
+    }
+
+    public function getQuotationList($authId)
+    {
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return $this->model->where('vendor_id', $vendorId)->get();
+    }
+
+    public function getQuotationHistory($request)
+    {
+        $vendorId = $this->getUserInfo($request->auth_user_id)->vendor_id;
+        return $this->model->where('vendor_id', $vendorId)->where('order_id', $request->id)->get();
+    }
+
 
     // Validations
     public function checkVendorAvaiableService($request)

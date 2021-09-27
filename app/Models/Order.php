@@ -8,6 +8,7 @@ use App\Models\Foods\FoodOrderDetail;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
 use App\Models\PlumbingService\PlumbingServiceOrderDetails;
+use App\Models\PlumbingService\SurveyInformation as PlumbingServiceSurveyInformation;
 use App\Models\Service\ServicePrice;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Vouchers\VoucherMaster;
@@ -130,5 +131,10 @@ class Order extends Model
     public function surveys()
     {
         return $this->hasMany(SurveyInformation::class , 'order_id');
+    }
+
+    public function plumbingSurveys()
+    {
+        return $this->hasMany(PlumbingServiceSurveyInformation::class , 'order_id');
     }
 }

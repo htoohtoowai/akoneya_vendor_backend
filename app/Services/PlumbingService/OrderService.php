@@ -129,19 +129,19 @@ class OrderService
     {
         $vendorUser = $this->vendorUserRepo->getById($request->auth_user_id);
         if (!$vendorUser) {
-            throw new BadRequestException(trans('message.notFoundMsg'));
+            throw new BadRequestException(trans('message.v'));
         }
 
         $order = $this->orderRepo->getInprogressOrderData($serviceCategoryId, $request->orderId, $vendorUser->vendor_id);
 
         if (!$order) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
+            throw new NotFoundException(trans('message.b'));
         }
 
         $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $serviceCategoryId, $vendorUser->vendor_id);
 
         if (!$getTransaction) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
+            throw new NotFoundException(trans('message.c'));
         }
         $pointSetting = $this->pointSettingRepo->getPointSetting($serviceCategoryId);
 

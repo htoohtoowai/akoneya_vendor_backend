@@ -15,7 +15,7 @@ class QuotationService
         $this->quotationRepository = $quotationRepository;
         $this->vendorUserRepo = $vendorUserRepo;
         $this->orderRepo = $orderRepo;
-        $this->serviceCategoryId = config('enums.serviceCategory.aircon');
+        $this->serviceCategoryId = config('enums.serviceCategory.plumbing');
     }
 
     public function create($request)
@@ -113,6 +113,17 @@ class QuotationService
         return $this->quotationRepository->getQuotationList($authId);
     }
 
+    public function getQuotationHistory($request)
+    {
+        if (!$this->vendorUserRepo->getById($request->auth_user_id)) {
+            throw new BadRequestException(trans('message.notFoundMsg'));
+        }
+        if (!$this->quotationRepository->checkAvailableServiceWithAuthId($this->serviceCategoryId, $request->auth_user_id)) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+        return $this->quotationRepository->getQuotationHistory($request);
+    }
+
 
     public function detail($authId, $id)
     {
@@ -149,13 +160,13 @@ class QuotationService
         return $this->quotationRepository->getQuotationListByOrderId($id);
     }
 
-    // Validators
-    
     public function getsurveyList($request)
     {
         return $this->quotationRepository->getSurveyList($request);
     }
 
+    // Validators
+    
     private function checkAcceptedQuotationExist($request)
     {
         return $this->quotationRepository->checkAcceptedQuotationExist($request);

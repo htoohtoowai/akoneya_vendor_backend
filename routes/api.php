@@ -204,13 +204,19 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/confirm', 'PlumbingServiceOrderController@orderConfirm');
                 Route::post('/done', 'PlumbingServiceOrderController@orderDone');
                 Route::get('/{id}/cancelOrder', 'PlumbingServiceOrderController@cancelOrder');
+                Route::get('/{id}/survey-informations', 'QuotationController@surveyInformations');
+                Route::get('/{id}/quotation-history', 'QuotationController@quotationHistory');
             });
 
             Route::group(['prefix' => 'quotations'], function () {
                 Route::post('orders/{id}/create', 'QuotationController@create');
                 Route::put('orders/{id}/{quotationId}/accept', 'QuotationController@accept');
                 Route::post('confirm', 'QuotationController@confirm');
+                Route::get('/list', 'QuotationController@quotationList');
+                Route::get('/{id}', 'QuotationController@getQuotation');
             });
+
+            Route::get('survey-list', 'QuotationController@surveyList');
 
             
 
