@@ -147,16 +147,16 @@ class FoodOrderService
         ]);
     }
 
-    public function getdoneOrderByDate($request)
+    public function getDoneOrderByDate($request)
     {
         $vendor = $this->foodOrderRepo->checkAvailableServiceWithAuthId(config('enums.serviceCategory.foodshop'),$request->auth_user_id);
         
         if(!$vendor){
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        $orderIds = $this->foodOrderRepo->getdoneOrderByDate($request,$vendor);
+        $orderIds = $this->foodOrderRepo->getDoneOrderByDate($request,$vendor);
    
-       return $this->orderDetailRepo->getOrderDetailByOrderId($orderIds,$request->nextId);
+       return $this->orderDetailRepo->getOrderDetailByOrderId($orderIds,$request);
        
     }
 }

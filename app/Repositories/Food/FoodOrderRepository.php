@@ -166,24 +166,26 @@ class FoodOrderRepository extends BaseRepository
         return $this->riderOrderModel->where('order_id',$orderId)->first();
     }
 
-    public function getdoneOrderByDate($request,$vendor)
+    public function getDoneOrderByDate($request,$vendor)
     {
-        return $this->model->where('order_status',config('enums.orderStatus.done'))
+        return $this->model->where('vendor_id',$vendor->vendor_id)
                     ->where(function ($query) use ($request){
-                        if($request->filterStatus == config('enums.foodShop.topSellingFilterStatus.today')){
+                        if($request->filterStatus == config('enums.foodShop.reportFilterStatus.today')){
                             $query->whereDate('created_at',Carbon::today());
-                        }elseif($request->filterStatus == config('enums.foodShop.topSellingFilterStatus.weekly')){
+                        }elseif($request->filterStatus == config('enums.foodShop.reportFilterStatus.weekly')){
                             $query->whereBetween('created_at',[Carbon::now()->startOfWeek(),Carbon::now()->endOfWeek()]);
                         }
-                        elseif($request->filterStatus == config('enums.foodShop.topSellingFilterStatus.monthly')){
+                        elseif($request->filterStatus == config('enums.foodShop.reportFilterStatus.monthly')){
                             $query->whereBetween('created_at',[Carbon::now()->startOfMonth(),Carbon::now()->endOfMonth()]);
                         }
                         else{
                             $query->whereBetween('created_at',[Carbon::now()->startOfYear(),Carbon::now()->endOfYear()]);
                         }
+
+                        $query->where('order_status',config('enums.orderStatus.done'));
+                        $query->orWhere('order_status',config('enums.orderStatus.completeDelivered'));
+                        $query->orWhere('order_status',config('enums.orderStatus.close'));
                     })
-                    ->where('vendor_id',$vendor->vendor_id)
-                    ->orWhere('order_status', config('enums.orderStatus.completeDelivered'))
                     ->pluck('id')
                     ->toArray();
                            
