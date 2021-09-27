@@ -12,20 +12,23 @@ class FoodOrderDetailRepository extends BaseRepository{
         $this->perPage = config('enums.perPage');
     }
 
-    public function getOrderDetailByOrderId($orderIds,$nextId)
+    public function getOrderDetailByOrderId($orderIds,$request)
     {
-        $getAll = $this->foodOrderModel->whereIn('order_id',$orderIds)
+        $OrderQuery = $this->foodOrderModel->whereIn('order_id',$orderIds)
                     ->select('food_menu_id',DB::raw('SUM(total_price) as total_prices'),DB::raw('SUM(qty) as order_count'))
-                    ->where(function ($query) use ($nextId){
-                        if ($nextId != 0) {
-                            $query->where('food_menu_id', '<=', $nextId);
+                    ->where(function ($query) use ($request){
+                        if ($request->nextId != 0) {
+                            $query->where('food_menu_id', '<=', $request->nextId);
                         }
                     })
-                    ->groupBy('food_menu_id')
-                    ->orderBy('order_count','desc')
-                    ->limit($this->perPage + 1)
+                    ->groupBy('food_menu_id');
+        if($request->sortBy == config('enums.foodShop.sortingForReport.amount')){
+            $OrderQuery = $OrderQuery->orderBy('total_prices','desc');
+        }else{
+            $OrderQuery = $OrderQuery->orderBy('order_count','desc');
+        }          
+        $getAll = $OrderQuery->limit($this->perPage + 1)
                     ->get();
-
         $totalCount = $getAll->count();
 
         if ($totalCount > $this->perPage) {

@@ -25,6 +25,7 @@ class TopSellingDishRequest extends BaseRequest
     {
         return [
             'filterStatus' => 'required|in:'.implode(',', ['1', '2','3','4']),
+            'sortBy' => 'required|in:'.implode(',', ['1', '2'])
         ];
     }
 }

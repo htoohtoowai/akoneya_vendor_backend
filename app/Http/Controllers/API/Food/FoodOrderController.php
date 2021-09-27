@@ -60,7 +60,7 @@ class FoodOrderController extends Controller
     {
     
         $this->nextId = null;
-        $data = $this->foodOrderService->getdoneOrderByDate($request);
+        $data = $this->foodOrderService->getDoneOrderByDate($request);
         
         return $this->httpResponseUtility->successResponse(new TopSellingDishResourceCollection($data['result'], $data['nextId']));
 
