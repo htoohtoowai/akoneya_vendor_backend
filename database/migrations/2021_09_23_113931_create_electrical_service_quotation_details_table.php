@@ -23,7 +23,10 @@ class CreateElectricalServiceQuotationDetailsTable extends Migration
             $table->text('note')->nullable();
             $table->integer('quantity');
             $table->double('price')->nullable();
+            $table->double('discount_percent')->default(0);
+            $table->double('discount_amount')->default(0);
             $table->double('total_price')->default(0);
+            $table->boolean('is_free_text')->default(0);
         });
     }
 
