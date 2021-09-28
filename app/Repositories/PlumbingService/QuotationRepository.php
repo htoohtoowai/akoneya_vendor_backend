@@ -234,7 +234,12 @@ class QuotationRepository extends BaseRepository
 
     public function checkServiceTypeAvailable($serviceTypeId)
     {
-        return $this->serviceType->where('service_category_id', $this->serviceCatId)->where('id', $serviceTypeId)->first() !== null;
+        if($serviceTypeId !== 0)
+        {
+            return $this->serviceType->where('service_category_id', $this->serviceCatId)->where('id', $serviceTypeId)->first() !== null;
+        } else {
+            return true;
+        }
     }
 
     public function isQuotationExist($request)
