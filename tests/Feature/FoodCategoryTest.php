@@ -39,19 +39,4 @@ class FoodCategoryTest extends TestCase
         );
     }
 
-    // public function testFoodCategoryListSuccessfully()
-    // {
-    //     $response = $this->json('GET', 'api/food-shops/food-categories', ['nextId' => 0], $this->headers);
-
-    //     $response->assertJson(
-    //         $this->successJson(
-    //             [
-    //                 'id' => $this->foodCategory->id,
-    //                 'name' => $this->foodCategory->name,
-    //             ],
-    //             $this->createStatusCode,
-    //             $this->createSuccessMsg
-    //         )
-    //     );
-    // }
 }
