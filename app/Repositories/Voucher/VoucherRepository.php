@@ -1,6 +1,7 @@
 <?php
 namespace App\Repositories\Voucher;
 
+use App\Models\HousekeepingService\HKVoucherDetail;
 use App\Models\Vouchers\VoucherDetail;
 use App\Models\Vouchers\VoucherAirconDetail;
 use App\Models\Vouchers\VoucherMaster;
@@ -9,15 +10,17 @@ use App\User;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, VoucherAirconDetail $voucherAirconDetail, User $vendorUsrModel)
+    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, VoucherAirconDetail $voucherAirconDetail, User $vendorUsrModel,HKVoucherDetail $hKVoucherDetail)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
         $this->vourcharDetailModel = $vourcharDetailModel;
         $this->voucherAirconDetail = $voucherAirconDetail;
+        $this->hKVoucherDetail = $hKVoucherDetail;
         $this->voucherSignDirectory = config('media.voucherSignDirectory');
         $this->surveyDoneStatus = config('enums.survey.done');
         $this->airconServiceCategoryId = config('enums.serviceCategory.aircon');
+        $this->housekeepingServiceCategoryId = config('enums.serviceCategory.housekeeping');
     }
 
     public function storeVoucher($request, $order)
@@ -70,7 +73,14 @@ class VoucherRepository extends BaseRepository
         }
 
         if (isset($order->survey_status) && $order->survey_status == config('enums.survey.done')) {
-            $totalPiceMaster = $this->voucherAirconDetail->where('voucher_master_id', $resultMaster->id)->sum('line_total');
+            if($order->service_category_id == $this->airconServiceCategoryId)
+            {
+                $totalPiceMaster = $this->voucherAirconDetail->where('voucher_master_id', $resultMaster->id)->sum('line_total');
+            }
+            elseif($order->service_category_id == $this->housekeepingServiceCategoryId)
+            {
+                $totalPiceMaster = $this->voucherAirconDetail->where('voucher_master_id', $resultMaster->id)->sum('line_total');
+            }
         } else {
             $totalPiceMaster = $this->vourcharDetailModel->where('voucher_master_id', $resultMaster->id)->sum('line_total');
         }
