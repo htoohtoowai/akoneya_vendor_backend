@@ -93,23 +93,17 @@ class FoodOrderRepository extends BaseRepository
                 ->where('status',0)
                 ->get();
 
-        if(!$riders)
+        if($riders->isEmpty())
         {
-            return response()->json([
-                'result' => null,
-                'statusCode' => config('http_status.success'),
-                'message'=> trans('message.riderNotFound'),
-            ], config('http_status.success'));
+            return false;
         }
 
         $riderIds = $riders->pluck('id');
-        
         $riderOrders = $this->riderOrderModel->whereIn('rider_id',$riderIds)
                 ->whereDate('created_at', '=', date('Y-m-d'))
                 ->get();
-
         $riderOrdersRiderIds= $riderOrders->where('order_id',$order->id)->where('order_status','<>',2)->pluck('rider_id');
-        $availbleRider = $riderIds->diff($riderOrdersRiderIds);;
+        $availbleRider = $riderIds->diff($riderOrdersRiderIds);
         if($availbleRider){
             $notiRiderId =$availbleRider->random();
             $notiRider = $this->riderModel->select('riders.*', DB::raw('6371 * acos(cos(radians('.$foodShop->lat.')) * cos(radians(riders.lat)) 
@@ -135,6 +129,8 @@ class FoodOrderRepository extends BaseRepository
             $this->riderNotificationService->sendRiderNoti($notiRider,$order,$authId,$foodShop);
 
         }
+
+        return true;
 
     }
 
@@ -168,5 +164,28 @@ class FoodOrderRepository extends BaseRepository
     public function getArrivedRider($orderId)
     {
         return $this->riderOrderModel->where('order_id',$orderId)->first();
+    }
+
+    public function getdoneOrderByDate($request,$vendor)
+    {
+        return $this->model->where('order_status',config('enums.orderStatus.done'))
+                    ->where(function ($query) use ($request){
+                        if($request->filterStatus == config('enums.foodShop.topSellingFilterStatus.today')){
+                            $query->whereDate('created_at',Carbon::today());
+                        }elseif($request->filterStatus == config('enums.foodShop.topSellingFilterStatus.weekly')){
+                            $query->whereBetween('created_at',[Carbon::now()->startOfWeek(),Carbon::now()->endOfWeek()]);
+                        }
+                        elseif($request->filterStatus == config('enums.foodShop.topSellingFilterStatus.monthly')){
+                            $query->whereBetween('created_at',[Carbon::now()->startOfMonth(),Carbon::now()->endOfMonth()]);
+                        }
+                        else{
+                            $query->whereBetween('created_at',[Carbon::now()->startOfYear(),Carbon::now()->endOfYear()]);
+                        }
+                    })
+                    ->where('vendor_id',$vendor->vendor_id)
+                    ->orWhere('order_status', config('enums.orderStatus.completeDelivered'))
+                    ->pluck('id')
+                    ->toArray();
+                           
     }
 }
