@@ -170,15 +170,26 @@ class FoodOrderRepository extends BaseRepository
         return $this->riderOrderModel->where('order_id',$orderId)->first();
     }
 
-    public function getdoneOrderByDate($request)
+    public function getDoneOrderByDate($request,$vendor)
     {
-   
-        $userInfo = $this->getUserInfo($request->auth_user_id);
-      
-        return $this->model->where('order_status',config('enums.orderStatus.done'))
-                    // ->whereDate('created_at',Carbon::today())
-                    ->where('vendor_id',$userInfo->vendor_id)
-                    ->orWhere('order_status', config('enums.orderStatus.completeDelivered'))
+        return $this->model->where('vendor_id',$vendor->vendor_id)
+                    ->where(function ($query) use ($request){
+                        if($request->filterStatus == config('enums.foodShop.reportFilterStatus.today')){
+                            $query->whereDate('created_at',Carbon::today());
+                        }elseif($request->filterStatus == config('enums.foodShop.reportFilterStatus.weekly')){
+                            $query->whereBetween('created_at',[Carbon::now()->startOfWeek(),Carbon::now()->endOfWeek()]);
+                        }
+                        elseif($request->filterStatus == config('enums.foodShop.reportFilterStatus.monthly')){
+                            $query->whereBetween('created_at',[Carbon::now()->startOfMonth(),Carbon::now()->endOfMonth()]);
+                        }
+                        else{
+                            $query->whereBetween('created_at',[Carbon::now()->startOfYear(),Carbon::now()->endOfYear()]);
+                        }
+
+                        $query->where('order_status',config('enums.orderStatus.done'));
+                        $query->orWhere('order_status',config('enums.orderStatus.completeDelivered'));
+                        $query->orWhere('order_status',config('enums.orderStatus.close'));
+                    })
                     ->pluck('id')
                     ->toArray();
                            

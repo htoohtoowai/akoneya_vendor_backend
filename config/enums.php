@@ -44,7 +44,8 @@ return [
         'finishCook' => 6,
         'arrivedAtShop' => 7,
         'riderPickup' => 8,
-        'completeDelivered' => 10 
+        'completeDelivered' => 10 ,
+        'close' => 11
     ],
     'serviceCategory' => [
         'aircon' => 1,
@@ -85,6 +86,17 @@ return [
             'closeForToday' => 1,
             'temporaryClose' => 2,
             'closeByDateRange' => 3,
+        ],
+        'reportFilterStatus' => [
+            'today' => 1,
+            'weekly' => 2,
+            'monthly' => 3,
+            'yearly' => 4,
+            'dateRange' => 5
+        ],
+        'sortingForReport' => [
+            'amount' => 1,
+            'quantity' => 2
         ]
     ],
     'riderType' => [
