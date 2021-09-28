@@ -2,10 +2,12 @@
 
 namespace App\Services\HouseKeeping;
 
+use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Repositories\Aircon\OrderRepository as AirconOrderRepository;
 use App\Repositories\CustomerRepository;
 use App\Repositories\HouseKeeping\OrderRepository;
+use App\Repositories\HouseKeeping\QuotationRepository;
 use App\Repositories\PointSettingRepository;
 use App\Repositories\TransactionRepository;
 use App\Repositories\VendorServices\VendorUserRepository;
@@ -20,7 +22,8 @@ class OrderService
         PointSettingRepository $pointSettingRepo,
         AirconOrderRepository $airConOrderRepo,
         CustomerRepository $customerRepo,
-        VoucherRepository $voucherRepo
+        VoucherRepository $voucherRepo,
+        QuotationRepository $quotationRepository,
     ) {
         $this->orderRepo = $orderRepo;
         $this->vendorUserRepo = $vendorUserRepo;

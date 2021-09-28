@@ -12,6 +12,10 @@ class HousekeepingServiceQuotationDetail extends Model
     protected $guarded = [];
     public $timestamps = false;
 
+    protected $casts = [
+        'is_free_test' => 'boolean',
+    ];
+    
     public function serviceType()
     {
         return $this->belongsTo(ServiceType::class, 'service_type_id', 'id');
