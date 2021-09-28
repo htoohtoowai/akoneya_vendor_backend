@@ -34,6 +34,7 @@ class VoucherRepository extends BaseRepository
             'discount_percent' => $request->discountPercent,
             'discount_amount' => $request->discountAmount,
             'net_amount' => 0,
+            'point_discount' => getPlumbingServicePointDiscount($order->point) ,
             'status' => 0,
             'date' => date('Y-m-d H:i:s'),
             'remark' => $request->remark,
@@ -97,6 +98,8 @@ class VoucherRepository extends BaseRepository
         } else {
             $netAmountMaster = $totalPiceMaster - $request->discountAmount;
         }
+
+        $netAmountMaster = $netAmountMaster - getPlumbingServicePointDiscount($order->point);
 
         return $this->update([
             'total_price' => $totalPiceMaster,
