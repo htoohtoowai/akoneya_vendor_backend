@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Aircon\AirconQuotationDetail;
 use App\Models\HousekeepingService\HousekeepingServiceQuotationDetail;
 use App\Models\Order;
+use App\Models\PlumbingService\PlumbingServiceQuotationDetail;
 
 class Quotation extends Model
 {
@@ -17,6 +18,11 @@ class Quotation extends Model
     public function quotationDetail()
     {
         return $this->hasMany(AirconQuotationDetail::class, 'quotation_id');
+    }
+
+    public function plumbingQuotationDetail()
+    {
+        return $this->hasMany(PlumbingServiceQuotationDetail::class, 'quotation_id');
     }
     
     public function quotationDetailHousekeeping()
