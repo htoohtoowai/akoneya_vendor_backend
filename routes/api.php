@@ -165,8 +165,8 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/confirm', 'QuotationController@confirm');
             });
             Route::get('/survey-list', 'QuotationController@surveyList');
-            Route::get('quotations/{id}', 'QuotationController@show');
-            Route::get('quotations', 'QuotationController@index');
+            Route::get('/quotations/{id}', 'QuotationController@details');
+            Route::get('/quotations', 'QuotationController@index');
 
             Route::group(['prefix' => 'prices'], function () {
                 Route::get('/', 'ElectricalServicePriceController@getAllServicePrice');

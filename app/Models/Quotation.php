@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Aircon\AirconQuotationDetail;
 use App\Models\HousekeepingService\HousekeepingServiceQuotationDetail;
+use App\Models\ElectricalService\ElectricalServiceQuotationDetail;
 use App\Models\Order;
 
 class Quotation extends Model
@@ -30,5 +31,10 @@ class Quotation extends Model
     public function hasHistory($id)
     {
         return $this->Where('id', $id)->where('parent_quotation_id', 0)->where('status', config('enums.quotation.rejectOperator'))->first();
+    }
+
+    public function quotationDetailElectrical()
+    {
+        return $this->hasMany(ElectricalServiceQuotationDetail::class, 'quotation_id');
     }
 }

@@ -7,7 +7,7 @@ use App\Models\ElectricalService\ElectricalServiceQuotationDetail;
 use App\Models\Order;
 use App\Models\Quotation;
 use App\Models\Service\ServiceType;
-use App\Models\ElectricalService\SurveyInformation;
+use App\Models\ElectricalService\ElectricalServiceSurveyInformation;
 use App\Models\OrderVendor;
 use App\Models\PointHistory;
 use App\Models\Service\ServicePrice;
@@ -22,13 +22,13 @@ class QuotationRepository extends BaseRepository
     public function __construct(
         Quotation $model,
         ElectricalServiceQuotationDetail $detailModel,
-        ElectricalServiceOrderDetails $airconOrdDetailModel,
+        ElectricalServiceOrderDetails $electricalOrderDetails,
         ServicePrice $srvPriceModel,
         VoucherMaster $voucherModel,
         VoucherDetail $voucherDetailModel,
         Order $orderModel,
         ServiceType $serviceType,
-        SurveyInformation $surveyInfoModel,
+        ElectricalServiceSurveyInformation $surveyInfoModel,
         OrderVendor $surveyOrderVendorModel,
         Transaction $transactionModel,
         PointHistory $pointHistoryModel,
@@ -40,13 +40,13 @@ class QuotationRepository extends BaseRepository
         $this->voucherModel = $voucherModel;
         $this->voucherDetailModel = $voucherDetailModel;
         $this->orderModel = $orderModel;
-        $this->serviceCategoryId = config('enums.serviceCategory.aircon');
+        $this->serviceCategoryId = config('enums.serviceCategory.electrical');
         $this->serviceType = $serviceType;
         $this->surveyInfoModel = $surveyInfoModel;
         $this->surveyOrderVendorModel = $surveyOrderVendorModel;
         $this->transactionModel = $transactionModel;
         $this->pointHistoryModel = $pointHistoryModel;
-        $this->airconOrdDetailModel = $airconOrdDetailModel;
+        $this->electricalOrderDetails = $electricalOrderDetails;
         $this->srvPriceModel = $srvPriceModel;
         $this->customerNotificationService = $customerNotificationService;
         $this->pricePerPoint = config('point.airconservice.price_per_point');
@@ -109,33 +109,29 @@ class QuotationRepository extends BaseRepository
         foreach ($details as $detail) {
             $detailData = [
                 'quotation_id' => $quotation->id,
-                'service_type_id' =>  $detail['serviceTypeId'],
                 'quantity' => $detail['quantity'],
+                'note' => $detail['note'] ?? '',
+                'is_free_text' => $detail['isFreeText'] ?? 0,
                 'price' => $detail['price'],
-                'line_total' => $detail['price'] * $detail['quantity'],
-                'aircon_type_id' => $detail['airconTypeId'],
-                'aircon_power_id' => $detail['airconPowerId'],
-                'is_free_text' => $detail['isFreeText'],
+                'service_type_id' =>  $detail['serviceTypeId'],
+                'electrical_service_category_id' => $detail['electricalServiceCategoryId'],
+                'sub_service_category_id' => $detail['subServiceCategoryId'],
+                'building_type_id' => $detail['buildingTypeId'],
             ];
-
-            if ($detail['isFreeText'] == true) {
-                $detailData['description'] = $detail['description'];
-            } else {
-                $detailData['description'] = "";
-            }
 
             if($detail['discountAmount'] !== 0)
             {
                 $detailData['discount_percent'] = 0;
                 $detailData['discount_amount'] = $detail['discountAmount'];
-                $total_price += ($detail['price'] * $detail['quantity']) - $detail['discountAmount'] ;
+                $detailData['total_price'] = ($detail['price'] * $detail['quantity']) - $detail['discountAmount'] ;
+                $total_price += $detailData['total_price'];
             } else {
                 $detailData['discount_amount'] = 0;
                 $detailData['discount_percent'] = $detail['discountPercent'];
-                $total_price += ($detail['price'] * $detail['quantity']) - ($detail['discountPercent'] / 100) ;
+                $detailData['total_price'] = ($detail['price'] * $detail['quantity']) - ($detail['discountPercent'] / 100);
+                $total_price += $detailData['total_price'];
             }
 
-            
             $this->detailModel->create($detailData);
         }
 
@@ -144,8 +140,8 @@ class QuotationRepository extends BaseRepository
 
     public function acceptQuotation($request)
     {
-        $quotation = $this->model->find($request->quotationId);
-        $quotation->update(['status' => $this->quoteAcceptVendor]);
+        $this->orderModel->where('id', $request->id)->update(['survey_status' => $this->surveyDone]);
+        return $this->model->find($request->quotationId)->update(['status' => $this->quoteAcceptVendor]);
     }
 
     public function orderConfirm($request)
@@ -175,6 +171,11 @@ class QuotationRepository extends BaseRepository
         $this->customerNotificationService->sendConfirmOrderNoti($notiOrder);
     }
 
+    public function getQuotationListByOrderId($id)
+    {
+        return $this->model->where('order_id', $id)->get();
+    }
+
     // Validations
 
     public function isQuotationExist($request)
@@ -190,7 +191,7 @@ class QuotationRepository extends BaseRepository
     public function checkOrderCanConfirm($request, $isSurvey)
     {
         if ($isSurvey) {
-            return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->surveyPending)->where('vendor_id', 0)->first() !== null;
+            return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->surveyDone)->where('vendor_id', 0)->first() !== null;
         } else {
             return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->notSurvey)->where('vendor_id', 0)->first() !== null;
         }
@@ -278,27 +279,27 @@ class QuotationRepository extends BaseRepository
         $realPrice = 0;
 
         if ($survey_type == $this->notSurvey) {
-            $airconDetails = $this->airconOrdDetailModel->where('order_id', $orderId)->get();
+            $electricalDetails = $this->electricalOrderDetails->where('order_id', $orderId)->get();
 
-            foreach ($airconDetails as $airconDetail) {
-                $servicePrice = $this->srvPriceModel->where('service_type_id', $airconDetail->service_type_id)->where('vendor_id', $vendorId)->first();
+            foreach ($electricalDetails as $electricalDetail) {
+                $servicePrice = $this->srvPriceModel->where('service_type_id', $electricalDetail->service_type_id)->where('vendor_id', $vendorId)->first();
     
                 if (!$servicePrice) {
                     $servicePrice = 0;
                 }
     
-                $airconDetail->update([
+                $electricalDetail->update([
                     'price' => $servicePrice->price,
-                    'total_price' => $airconDetail->quantity * $servicePrice->price,
+                    'total_price' => $electricalDetail->quantity * $servicePrice->price,
                 ]);
     
-                $realPrice += $airconDetail->quantity * $servicePrice->price;
+                $realPrice += $electricalDetail->quantity * $servicePrice->price;
             }
         } else {
             $quotation = $this->model->where('order_id', $orderId)->where('vendor_id', $vendorId)->where('status', $this->quoteAcceptVendor)->first();
-            $airconDetails = $this->detailModel->where('quotation_id', $quotation->id)->get();
-            foreach ($airconDetails as $airconDetail) {
-                $realPrice += $airconDetail->line_total;
+            $electricalDetails = $this->detailModel->where('quotation_id', $quotation->id)->get();
+            foreach ($electricalDetails as $electricalDetail) {
+                $realPrice += $electricalDetail->line_total;
             }
         }
 
@@ -330,10 +331,5 @@ class QuotationRepository extends BaseRepository
 
             return $finalPrice;
         }
-    }
-
-    public function getQuotationListByOrderId($id)
-    {
-        return $this->model->where('order_id', $id)->get();
     }
 }

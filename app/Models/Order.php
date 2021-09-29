@@ -10,6 +10,7 @@ use App\Models\Vouchers\VoucherMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Foods\FoodOrderDetail;
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
+use App\Models\ElectricalService\ElectricalServiceSurveyInformation;
 use App\Models\Rating;
 
 class Order extends Model
@@ -107,4 +108,15 @@ class Order extends Model
     {
         return $this->hasOne(Rating::class);
     }
+
+    public function quotation()
+    {
+        return $this->hasMany(Quotation::class, 'order_id')->where('status', '<>', config('enums.quotation.rejectCustomer'))->where('status', '<>', config('enums.quotation.acceptCustomer'));
+    }
+
+    public function electricalServiceSurveys()
+    {
+        return $this->hasMany(ElectricalServiceSurveyInformation::class , 'order_id');
+    }
+
 }

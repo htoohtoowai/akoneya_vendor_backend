@@ -13,6 +13,7 @@ use App\Models\Service\ServicePrice;
 use App\Models\Service\ServiceType;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Transaction;
+use App\Models\Quotation;
 use App\Services\CustomerNotificationService;
 use App\User;
 use App\Filters\ElectricalService\DateFilter;

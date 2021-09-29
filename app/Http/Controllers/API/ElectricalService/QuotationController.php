@@ -27,7 +27,7 @@ class QuotationController extends Controller
         $data = $this->quotationService->getQuotationList($request->auth_user_id);
         return $this->httpResponseUtility->successResponse(QuotationListResource::collection($data));
     }
-
+    
     public function surveyList(Request $request)
     {
         $data = $this->quotationService->getsurveyList($request);
@@ -38,17 +38,22 @@ class QuotationController extends Controller
     public function surveyInformations(Request $request)
     {
         $data = $this->quotationService->getSurveyInformations($request);
-        dd($data);
         return $this->httpResponseUtility->successResponse(new SurveyInformationResource($data));
     }
-
+    
     public function create(QuotationCreateRequest $request)
     {
         $this->quotationService->create($request);
         return $this->httpResponseUtility->createResponse();
     }
+    
+    public function getQuotationListByOrderId(Request $request, $id)
+    {
+        $data = $this->quotationService->getQuotationListByOrderId($request->auth_user_id, $id);
+        return $this->httpResponseUtility->successResponse(QuotationListByOrderResource::collection($data));
+    }
 
-    public function show(Request $request, $id)
+    public function details(Request $request, $id)
     {
         return $this->httpResponseUtility->successResponse(new QuotationDetailResource($this->quotationService->detail($request->auth_user_id, $id)));
     }
@@ -65,9 +70,4 @@ class QuotationController extends Controller
         return $this->httpResponseUtility->successResponse();
     }
 
-    public function getQuotationListByOrderId(Request $request, $id)
-    {
-        $data = $this->quotationService->getQuotationListByOrderId($request->auth_user_id, $id);
-        return $this->httpResponseUtility->successResponse(QuotationListByOrderResource::collection($data));
-    }
 }

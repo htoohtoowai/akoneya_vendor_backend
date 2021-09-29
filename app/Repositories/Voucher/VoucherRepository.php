@@ -3,17 +3,21 @@ namespace App\Repositories\Voucher;
 
 use App\Models\Vouchers\VoucherDetail;
 use App\Models\Vouchers\VoucherMaster;
+use App\Models\ElectricalService\ElectricalServiceVoucherDetail;
 use App\Repositories\BaseRepository;
 use App\User;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, User $vendorUsrModel)
+    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, User $vendorUsrModel,ElectricalServiceVoucherDetail $electricalVoucherDetail )
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
         $this->vourcharDetailModel = $vourcharDetailModel;
+        $this->electricalVoucherDetail = $electricalVoucherDetail;
         $this->voucherSignDirectory = config('media.voucherSignDirectory');
+        $this->surveyDoneStatus = config('enums.survey.done');
+        $this->electricalServiceCategoryId = config('enums.serviceCategory.electrical');
     }
 
     public function storeVoucher($request, $order)
@@ -44,21 +48,40 @@ class VoucherRepository extends BaseRepository
             } else {
                 $lineTotal = ($item['price'] * $item['qty']) - $item['discountAmount'];
             }
-            $this->vourcharDetailModel->create([
-                'voucher_master_id' => $resultMaster->id,
-                'service_type_id' => $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'],
-                'price' => $item['price'],
-                'qty' => $item['qty'],
-                'discount_percent' => $item['discountPercent'],
-                'discount_amount' => $item['discountAmount'],
-                'line_total' => $lineTotal,
-                'description' => $item['description'],
-                'foc' => $item['isFoc'],
-                'free_text' => $item['isFreeText'],
-           ]);
+
+            $data = [];
+            $data['voucher_master_id'] = $resultMaster->id;
+            $data['service_type_id'] = $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'];
+            $data['price'] = $item['price'];
+            $data['discount_percent'] = $item['discountPercent'] ?? 0;
+            $data['discount_amount'] = $item['discountAmount'] ?? 0;
+            
+            if (isset($order->survey_status) && $order->survey_status == $this->surveyDoneStatus) {
+                $data['sub_service_category_id'] = $item['subServiceCategoryId'] ?? 0;
+                $data['building_type_id'] = $item['buildingTypeId'] ?? 0;
+                $data['electrical_service_category_id'] = $item['electricalServiceCategoryId'] ?? 0;
+                $data['quantity'] = $item['qty'];
+                $data['total_price'] = $lineTotal;
+                $this->electricalVoucherDetail->create($data);
+            } else {
+                $data['description'] = $item['description'];
+                $data['qty'] = $item['qty'];
+                $data['free_text'] = $item['isFreeText'];
+                $data['line_total'] = $lineTotal;
+                $data['foc'] = $item['isFoc'];
+                $this->vourcharDetailModel->create($data);
+            }
         }
 
-        $totalPiceMaster = $this->vourcharDetailModel->where('voucher_master_id', $resultMaster->id)->sum('line_total');
+        if (isset($order->survey_status) && $order->survey_status == config('enums.survey.done')) {
+            if($order->service_category_id == $this->electricalServiceCategoryId)
+            {
+                $totalPiceMaster = $this->electricalVoucherDetail->where('voucher_master_id', $resultMaster->id)->sum('total_price');
+            }
+        } else {
+            $totalPiceMaster = $this->vourcharDetailModel->where('voucher_master_id', $resultMaster->id)->sum('line_total');
+        }
+
         $netAmountMaster = 0;
         if ($request->discountAmount == 0 || $request->discountAmount == null || $request->discountAmount == '') {
             $netAmountMaster = $totalPiceMaster - ($totalPiceMaster * $request->discountPercent / 100);
