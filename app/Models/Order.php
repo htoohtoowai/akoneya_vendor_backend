@@ -13,6 +13,7 @@ use App\Models\Service\ServicePrice;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Vouchers\VoucherMaster;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\ElectricalService\ElectricalServiceSurveyInformation;
 use App\Models\Rating;
 use App\Models\Quotation;
 use App\PersonalInformation;
@@ -130,11 +131,15 @@ class Order extends Model
 
     public function surveys()
     {
-        return $this->hasMany(SurveyInformation::class , 'order_id');
+        return $this->hasMany(SurveyInformation::class, 'order_id');
     }
 
     public function plumbingSurveys()
     {
-        return $this->hasMany(PlumbingServiceSurveyInformation::class , 'order_id');
+        return $this->hasMany(PlumbingServiceSurveyInformation::class, 'order_id');
+    }
+    public function electricalServiceSurveys()
+    {
+        return $this->hasMany(ElectricalServiceSurveyInformation::class, 'order_id');
     }
 }

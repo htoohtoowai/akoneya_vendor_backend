@@ -5,13 +5,14 @@ use App\Models\HousekeepingService\HKVoucherDetail;
 use App\Models\Vouchers\VoucherDetail;
 use App\Models\Vouchers\VoucherAirconDetail;
 use App\Models\Vouchers\VoucherMaster;
+use App\Models\ElectricalService\ElectricalServiceVoucherDetail;
 use App\Repositories\BaseRepository;
 use App\Repositories\PlumbingService\QuotationRepository;
 use App\User;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, VoucherAirconDetail $voucherAirconDetail, User $vendorUsrModel, QuotationRepository $plumbingQuotationRepo)
+    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, VoucherAirconDetail $voucherAirconDetail, User $vendorUsrModel, QuotationRepository $plumbingQuotationRepo, ElectricalServiceVoucherDetail $electricalVoucherDetail)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -23,6 +24,10 @@ class VoucherRepository extends BaseRepository
         $this->surveyDoneStatus = config('enums.survey.done');
         $this->airconServiceCategoryId = config('enums.serviceCategory.aircon');
         $this->housekeepingServiceCategoryId = config('enums.serviceCategory.housekeeping');
+        $this->electricalVoucherDetail = $electricalVoucherDetail;
+        $this->voucherSignDirectory = config('media.voucherSignDirectory');
+        $this->surveyDoneStatus = config('enums.survey.done');
+        $this->electricalServiceCategoryId = config('enums.serviceCategory.electrical');
     }
 
     public function storeVoucher($request, $order)
@@ -40,7 +45,7 @@ class VoucherRepository extends BaseRepository
             'discount_percent' => $request->discountPercent,
             'discount_amount' => $request->discountAmount,
             'net_amount' => 0,
-            'status' => 2,
+            'status' => (isset($order->survey_status) && $order->survey_status == $this->surveyDoneStatus) ? 2 : 0,
             'date' => date('Y-m-d H:i:s'),
             'remark' => $request->remark,
             'sign' => $request->sign != null ? base64ImageUploadToAkoneyaMedia($request->sign, $this->voucherSignDirectory) : null,
@@ -58,37 +63,29 @@ class VoucherRepository extends BaseRepository
                 $data = [];
                 $data['voucher_master_id'] = $resultMaster->id;
                 $data['service_type_id'] = $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'];
-                $data['sub_service_category_id'] = $item['subServiceCatId'] == null ? 0 : $item['subServiceCatId'];
                 $data['price'] = $item['price'];
                 $data['discount_percent'] = $item['discountPercent'] ?? "";
                 $data['discount_amount'] = $item['discountAmount'];
-                $data['line_total'] = $lineTotal;
                 $data['description'] = $item['description'];
                 $data['free_text'] = $item['isFreeText'];
-                
-                $this->plumbingQuotationRepo->storeVoucherDetails($data);
-            } else {
-                $lineTotal = 0;
-                if ($item['discountAmount'] == 0 || $item['discountAmount'] == null || $item['discountAmount'] == '') {
-                    $lineTotal = ($item['price'] * $item['qty']) - ($item['price'] * $item['qty'] * $item['discountPercent'] / 100);
-                } else {
-                    $lineTotal = ($item['price'] * $item['qty']) - $item['discountAmount'];
-                }
-    
-                $data = [];
-                $data['voucher_master_id'] = $resultMaster->id;
-                $data['service_type_id'] = $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'];
-                $data['price'] = $item['price'];
-                $data['discount_percent'] = $item['discountPercent'] ?? "";
-                $data['discount_amount'] = $item['discountAmount'];
                 $data['line_total'] = $lineTotal;
-                $data['description'] = $item['description'];
-                $data['free_text'] = $item['isFreeText'];
                 $data['qty'] = $item['qty'];
-                
+
                 if (isset($order->survey_status) && $order->survey_status == $this->surveyDoneStatus) {
-                    if ($order->service_category_id == 1) {
+                    if ($order->service_category_id == $this->airconServiceCategoryId) {
                         $this->voucherAirconDetail->create($data);
+                    } elseif ($order->service_category_id == $this->housekeepingServiceCategoryId) {
+                        $data['duration'] = $item['duration'] ?? 0;
+                        $data['square_feet'] = $item['squareFeet'] ?? 0;
+                        $this->voucherAirconDetail->create($data);
+                    } elseif ($order->service_category_id == $this->electricalServiceCategoryId) {
+                        unset($data['description'], $data['free_text'], $data['line_total'], $data['qty']);
+                        $data['sub_service_category_id'] = $item['subServiceCategoryId'] ?? 0;
+                        $data['building_type_id'] = $item['buildingTypeId'] ?? 0;
+                        $data['electrical_service_category_id'] = $item['electricalServiceCategoryId'] ?? 0;
+                        $data['quantity'] = $item['qty'];
+                        $data['total_price'] = $lineTotal;
+                        $this->electricalVoucherDetail->create($data);
                     }
                 } else {
                     $data['foc'] = $item['isFoc'];
@@ -102,15 +99,17 @@ class VoucherRepository extends BaseRepository
                 $totalPiceMaster = $this->voucherAirconDetail->where('voucher_master_id', $resultMaster->id)->sum('line_total');
             } elseif ($order->service_category_id == $this->housekeepingServiceCategoryId) {
                 $totalPiceMaster = $this->voucherAirconDetail->where('voucher_master_id', $resultMaster->id)->sum('line_total');
+            } elseif ($order->service_category_id == $this->electricalServiceCategoryId) {
+                $totalPiceMaster = $this->electricalVoucherDetail->where('voucher_master_id', $resultMaster->id)->sum('total_price');
             }
         } else {
             $totalPiceMaster = $this->vourcharDetailModel->where('voucher_master_id', $resultMaster->id)->sum('line_total');
         }
-
+        
         $netAmountMaster = 0;
 
         if ($request->discountAmount == 0 || $request->discountAmount == null || $request->discountAmount == '') {
-            $netAmountMaster = $totalPiceMaster - ($totalPiceMaster * $request->discountPercent / 100);
+            $netAmountMaster = $totalPiceMaster - ($totalPiceMaster * ($request->discountPercent / 100));
         } else {
             $netAmountMaster = $totalPiceMaster - $request->discountAmount;
         }

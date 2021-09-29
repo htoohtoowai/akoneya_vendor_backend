@@ -153,10 +153,10 @@ class OrderService
         }
 	
         $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $this->electricalServiceCatId, $vendorUser->vendor_id);
-
         if (!$getTransaction) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
+
 
         $this->checkAvailableServiceType($request->details,$order->is_individual);
 

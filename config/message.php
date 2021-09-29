@@ -51,4 +51,6 @@ return [
     'riderNotFound' => 'Rider not found.',
     'cantCreateQuotation' => 'This order cannot create quotation',
     'customerEditMsg' => 'Customer is updating order items',
+    'cantCreateQuotation' => 'This order cannot create quotation',
+    'quotationNotFound' => 'Quotation Not Found',
 ];
