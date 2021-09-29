@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\AirCon;
+namespace App\Http\Resources\ElectricalService;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,7 +18,7 @@ class SurveyInformationListResource extends JsonResource
             'orderId' => $this->id,
             'orderNumber' => $this->order_code,
             'orderDate' => date("j M Y", strtotime($this->desire_date)),
-            'numberOfSurveys' => count($this->surveys)
+            'numberOfSurveys' => count($this->electricalServiceSurveys)
         ];
     }
 }
