@@ -99,10 +99,12 @@ class QuotationRepository extends BaseRepository
                 $detailData['discount_percent'] = 0;
                 $detailData['discount_amount'] = $detail['discountAmount'];
                 $total_price += ($detail['price'] * $detail['quantity']) - $detail['discountAmount'] ;
+                $detailData['line_total'] = ($detail['price']) - $detail['discountAmount'] ;
             } else {
                 $detailData['discount_amount'] = 0;
                 $detailData['discount_percent'] = $detail['discountPercent'];
-                $total_price += ($detail['price'] * $detail['quantity']) - ($detail['discountPercent'] / 100) ;
+                $total_price += ($detail['price']) - ($detail['price'] * ($detail['discountPercent'] / 100)) ;
+                $detailData['line_total'] = ($detail['price']) - ($detail['price'] * ($detail['discountPercent'] / 100)) ;
             }
 
             

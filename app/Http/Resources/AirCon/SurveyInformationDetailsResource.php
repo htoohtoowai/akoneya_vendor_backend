@@ -17,7 +17,7 @@ class SurveyInformationDetailsResource extends JsonResource
         return [
             'id' => $this->id,
             'serviceTypeId' => $this->service_type_id,
-            'serviceName' => optional($this->serviceType)->service_name,
+            'serviceName' => $this->service_type_id == 0 ? $this->description : optional($this->serviceType)->service_name,
             'qty' => $this->quantity,
             'airconTypeId' => $this->airconType->id,
             'airconTypeName' => changeLanguage($request, optional($this->airconType)->name, optional($this->airconType)->mm_name, optional($this->airconType)->zh_name),
