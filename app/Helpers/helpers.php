@@ -117,3 +117,10 @@ if (!function_exists('changeLanguage')) {
         return $lang;
     }
 }
+
+if (!function_exists('getPlumbingServicePointDiscount')) {
+    function getPlumbingServicePointDiscount($point)
+    {
+        return $point * config('point.plumbingService.price_per_point');
+    }
+}
