@@ -8,11 +8,11 @@ use App\Http\Requests\ElectricalService\QuotationCreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\ElectricalService\QuotationService;
 use Illuminate\Http\Request;
-use App\Http\Resources\QuotationListResource;
+use App\Http\Resources\ElectricalService\QuotationListResource;
 use App\Http\Resources\ElectricalService\QuotationDetailResource;
 use App\Http\Resources\ElectricalService\SurveyInformationListResourceCollection;
 use App\Http\Resources\ElectricalService\SurveyInformationResource;
-use App\Http\Resources\QuotationListByOrderResource;
+use App\Http\Resources\ElectricalService\QuotationListByOrderResource;
 
 class QuotationController extends Controller
 {

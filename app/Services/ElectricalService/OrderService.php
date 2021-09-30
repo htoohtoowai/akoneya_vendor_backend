@@ -12,11 +12,12 @@ use App\Repositories\TransactionRepository;
 use App\Repositories\VendorServices\VendorRepository;
 use App\Repositories\VendorServices\VendorUserRepository;
 use App\Repositories\Voucher\VoucherRepository;
+use App\Repositories\ElectricalService\ElectricalVoucherRepository;
 use Illuminate\Http\Request;
 
 class OrderService
 {
-    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, VendorRepository $vendorRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo)
+    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, VendorRepository $vendorRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo, ElectricalVoucherRepository $electricalVoucherRepo)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
@@ -25,8 +26,10 @@ class OrderService
         $this->vendorUserRepo = $vendorUserRepo;
         $this->customerRepo = $customerRepo;
         $this->voucherRepo = $voucherRepo;
+        $this->electricalVoucherRepo = $electricalVoucherRepo;
         $this->electricalServiceCatId = config('enums.serviceCategory.electrical');
         $this->houseKeepingId = config('enums.houseKeepingId');
+        $this->surveyDoneStatus = config('enums.survey.done');
     }
 
     public function getOrderList($filter, $request)
@@ -175,7 +178,11 @@ class OrderService
         $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
 
         $this->orderRepo->updatePointHistory($order->id, $order->vendor_id, config('enums.orderStatus.inProgress'), config('enums.orderStatus.done'));
-        $this->voucherRepo->storeVoucher($request, $order);
+        if (isset($order->survey_status) && $order->survey_status == $this->surveyDoneStatus) {
+            $this->electricalVoucherRepo->storeVoucher($request, $order);
+        } else {
+            $this->voucherRepo->storeVoucher($request, $order);
+        }
     }
 
     private function checkAvailableServiceType($details,$isIndividual)
