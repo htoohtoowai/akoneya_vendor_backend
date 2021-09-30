@@ -32,7 +32,7 @@ class FoodMenuController extends Controller
     public function getAllFoodMenu(FoodCategoryFilter $filter, Request $request)
     {
         $data = $this->foodMenuService->getAllFoodMenu($filter, $request);
-
+        dd($data);
         return $this->httpResponseUtility->successResponse(new FoodMenuResourceCollection($data['result'], $data['nextId']));
     }
 
