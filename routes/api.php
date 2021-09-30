@@ -185,7 +185,16 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/confirm', 'ElectricalServiceOrderController@orderConfirm');
                 Route::get('/{id}/cancelOrder', 'ElectricalServiceOrderController@cancelOrder');
                 Route::post('/done', 'ElectricalServiceOrderController@doneOrder');
+
+                Route::get('/{id}/survey-informations', 'QuotationController@surveyInformations');
+                Route::post('/{id}/quotations/create', 'QuotationController@create');
+                Route::get('/{id}/quotations', 'QuotationController@getQuotationListByOrderId');
+                Route::put('/{id}/quotations/{quotationId}/accept', 'QuotationController@accept');
+                Route::post('/confirm', 'QuotationController@confirm');
             });
+            Route::get('/survey-list', 'QuotationController@surveyList');
+            Route::get('/quotations/{id}', 'QuotationController@details');
+            Route::get('/quotations', 'QuotationController@index');
 
             Route::group(['prefix' => 'prices'], function () {
                 Route::get('/', 'ElectricalServicePriceController@getAllServicePrice');
