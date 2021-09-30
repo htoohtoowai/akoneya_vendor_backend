@@ -84,7 +84,7 @@ class OrderService
         
         $vendor = $this->vendorRepo->getVendorInfo($vendorId);
 
-        $order = $this->orderRepo->getPendingOrderById($id, $vendor->is_individual);
+        $order = $this->orderRepo->getPendingOrderById($id);
 
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
@@ -107,7 +107,7 @@ class OrderService
 
     public function confirmOrder($request)
     {
-        if($request->serviceCategoryId != $this->electricalServiceCatId){
+        if ($request->serviceCategoryId != $this->electricalServiceCatId) {
             throw new NotFoundException(trans('message.serviceCategoryNotFound'));
         }
         $this->checkValidation($request);
@@ -154,14 +154,14 @@ class OrderService
         if (!$order) {
             throw new NotFoundException(trans('message.orderNotFound'));
         }
-	
+    
         $getTransaction = $this->transactionRepo->getTransactionData($request->orderId, $this->electricalServiceCatId, $vendorUser->vendor_id);
         if (!$getTransaction) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
 
-        $this->checkAvailableServiceType($request->details,$order->is_individual);
+        $this->checkAvailableServiceType($request->details, $order->is_individual);
 
         $pointSetting = $this->pointSettingRepo->getPointSetting($this->electricalServiceCatId);
 
@@ -185,12 +185,11 @@ class OrderService
         }
     }
 
-    private function checkAvailableServiceType($details,$isIndividual)
+    private function checkAvailableServiceType($details, $isIndividual)
     {
         foreach ($details as $detail) {
-            $voucherServiceType = $this->orderRepo->checkVoucherDetailServiceTypeAvailable($detail,$isIndividual);
-            if(!$voucherServiceType)
-            {
+            $voucherServiceType = $this->orderRepo->checkVoucherDetailServiceTypeAvailable($detail, $isIndividual);
+            if (!$voucherServiceType) {
                 throw new NotFoundException(trans('message.serviceTypeNotFound'));
             }
         }
