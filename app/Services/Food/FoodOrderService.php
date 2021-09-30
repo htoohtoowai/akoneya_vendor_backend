@@ -92,12 +92,16 @@ class FoodOrderService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         
-        $riderorder = $this->foodOrderRepo->getArrivedRider($id);
+        if($order->order_type == config('enums.orderType.deliver') && $order->rider_type==config('enums.riderType.akoneyaDeliver')){
+            $riderorder = $this->foodOrderRepo->getArrivedRider($id);
+            if(!$riderorder){
+                throw new NotFoundException(trans('message.riderNotFound'));
+            }
 
-        if ($riderorder->order_status!=config('enums.riderOrderStatus.arrivedAtShop') && $order->rider_type==config('enums.riderType.akoneyaDeliver')){
-            throw new NotFoundException(trans('message.riderNotArriveMsg'));
+            if ($riderorder->order_status!=config('enums.riderOrderStatus.arrivedAtShop') && $order->rider_type==config('enums.riderType.akoneyaDeliver')){
+                throw new NotFoundException(trans('message.riderNotArriveMsg'));
+            }
         }
-
 
         $transaction = $this->transactionRepo->getTransactionData($order->id, config('enums.serviceCategory.foodshop'), $order->vendor_id);
         if (!$transaction) {
