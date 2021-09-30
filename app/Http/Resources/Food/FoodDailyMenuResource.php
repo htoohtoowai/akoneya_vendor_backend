@@ -4,7 +4,7 @@ namespace App\Http\Resources\Food;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class FoodDailyReportCategoryResource extends JsonResource
+class FoodDailyMenuResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -14,10 +14,10 @@ class FoodDailyReportCategoryResource extends JsonResource
      */
     public function toArray($request)
     {
-        
         return [
-            'name' => $this['name'],
-            'orderedQtyCount' => $this['orderedQtyCount']
+            'id' => $this->id,
+            'name' => $this->name,
+            'orderedQtyCount' => $this->order_count
         ];
     }
 }

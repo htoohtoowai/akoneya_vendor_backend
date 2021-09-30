@@ -14,12 +14,9 @@ class FoodDailyMenuReportListResource extends JsonResource
      */
     public function toArray($request)
     {
-        // dd($this['category']['name']);
-    //   dd($this->order_count);
-        // $totalOrderCount =0;
-        // $totalOrderCount += $this->order_count;
         return [
-            'category' => new FoodDailyReportCategoryResource($this['category']),
+            'category' => $this['category'],
+            'menus' => FoodDailyMenuResource::collection($this['menu'])
         ];
     }
 }
