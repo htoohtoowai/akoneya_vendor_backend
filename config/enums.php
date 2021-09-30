@@ -45,10 +45,7 @@ return [
         'arrivedAtShop' => 7,
         'riderPickup' => 8,
         'completeDelivered' => 10 ,
-<<<<<<< HEAD
         'close' => 11
-=======
->>>>>>> 6c2ce0188055108dea35ec99a7dca644fcb5af90
     ],
     'serviceCategory' => [
         'aircon' => 1,
