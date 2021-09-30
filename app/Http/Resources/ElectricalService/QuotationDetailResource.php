@@ -21,7 +21,7 @@ class QuotationDetailResource extends JsonResource
             'total'=>$this->total,
             'netAmount'=>$this->net_amount,
             'status'=>$this->status,
-            'isRead'=>$this->is_read,
+            'isRead'=>(bool)$this->is_read,
             'createdAt' => strTo24hrFormat($this->created_at),
             'updatedAt' => strTo24hrFormat($this->updated_at),
             'details' => QuotationDetailListResource::collection(optional($this->quotationDetailElectrical)),
