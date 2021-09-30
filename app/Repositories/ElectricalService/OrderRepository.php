@@ -18,10 +18,9 @@ use App\Services\CustomerNotificationService;
 use App\User;
 use App\Filters\ElectricalService\DateFilter;
 
-
 class OrderRepository extends BaseRepository
 {
-    public function __construct(Order $model, ElectricalServiceOrderDetails $electricalOrderDetails, User $vendorUsrModel,Transaction $transactionModel,PointHistory $pointHistoryModel, OrderVendor $orderVendorModel, ServicePrice $srvPriceModel, ServiceType $srvTypeModel, SubServiceCategory $subServiceCategoryModel,CustomerNotificationService $customerNotificationService)
+    public function __construct(Order $model, ElectricalServiceOrderDetails $electricalOrderDetails, User $vendorUsrModel, Transaction $transactionModel, PointHistory $pointHistoryModel, OrderVendor $orderVendorModel, ServicePrice $srvPriceModel, ServiceType $srvTypeModel, SubServiceCategory $subServiceCategoryModel, CustomerNotificationService $customerNotificationService)
     {
         $this->model = $model;
         $this->electricalOrderDetails = $electricalOrderDetails;
@@ -64,31 +63,29 @@ class OrderRepository extends BaseRepository
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->electricalServiceId)->pluck('order_id');
     }
 
-    public function getOrderList($filter, $nextId = 0,$zones,$township, $orderVendorInfo, $isIndividual)
+    public function getOrderList($filter, $nextId = 0, $zones, $township, $orderVendorInfo, $isIndividual)
     {
         return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $isIndividual) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
 
-                if ($nextId != 0) {
-                    $query->where('id', '<=', $nextId);
-                }
+            $query->where('service_category_id', $this->electricalServiceId);
 
-                $query->where('service_category_id', $this->electricalServiceId);
-
-                if (count($orderVendorInfo) != 0) {
-                    $query->where(function ($q) use ($orderVendorInfo) {
-                        $q->whereIn('id', $orderVendorInfo);
-                        $q->where('vendor_id', 0);
-                        $q->orWhere('order_status', $this->pendingStatus);
-                    });
-                }
-
-                $query->where('vendor_id', 0);
-                $query->where('order_status', $this->pendingStatus);
-                $query->where('is_individual', $isIndividual);
-                $query->whereIn('zone_id', $zones);
-                $query->whereIn('township_id', $township);
-
-            })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+            if (count($orderVendorInfo) != 0) {
+                $query->where(function ($q) use ($orderVendorInfo) {
+                    $q->whereIn('id', $orderVendorInfo);
+                    $q->where('vendor_id', 0);
+                    $q->orWhere('order_status', $this->pendingStatus);
+                });
+            }
+            $query->where('survey_status', '<>', config('enums.survey.survey'));
+            $query->where('vendor_id', 0);
+            $query->where('order_status', $this->pendingStatus);
+            $query->where('is_individual', $isIndividual);
+            $query->whereIn('zone_id', $zones);
+            $query->whereIn('township_id', $township);
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
     }
 
     public function orderConfirm($request, $serviceCategoryID)
@@ -233,16 +230,20 @@ class OrderRepository extends BaseRepository
                                             ->where('order_status', $this->inProgessStatus)
                                             ->first();
 
-        if (!$getOrder) throw new NotFoundException(trans('message.notFoundMsg'));
+        if (!$getOrder) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
 
         $getTransaction = $this->transactionModel->where('reference_id', $orderId)
                                                 ->where('service_id', $this->electricServiceCategoryId)
                                                 ->where('vendor_id', $vendorUser->vendor_id)
-                                                ->first();    
+                                                ->first();
 
-        if (!$getTransaction) throw new NotFoundException(trans('message.notFoundMsg'));
+        if (!$getTransaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
 
-        // Cancel Order Status 
+        // Cancel Order Status
         $getOrder->update(['order_status' => $this->cancelStatus]);
      
         $getTransaction->update([
@@ -259,9 +260,9 @@ class OrderRepository extends BaseRepository
 
     public function checkOrderAvailable($request)
     {
-        return $this->model->where('vendor_id',$this->getUserInfo($request->auth_user_id)->vendor_id)
-                            ->where('id',$request->orderId)
-                            ->where('order_status',$this->inProgessStatus)
+        return $this->model->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
+                            ->where('id', $request->orderId)
+                            ->where('order_status', $this->inProgessStatus)
                             ->first();
     }
 
@@ -280,11 +281,11 @@ class OrderRepository extends BaseRepository
         $order->update(['reward_point' => $updateRewardPoint]);
     }
 
-    public function checkVoucherDetailServiceTypeAvailable($voucher,$isIndividual)
+    public function checkVoucherDetailServiceTypeAvailable($voucher, $isIndividual)
     {
-        $serviceType = $this->srvTypeModel->where('id',$voucher['serviceTypeId'])->where('service_category_id',$this->electricalServiceId)->first();
-        if($serviceType) {
-            return $this->subServiceCategoryModel->where('id',$serviceType->sub_service_category_id)->where('is_individual',$isIndividual)->first();
+        $serviceType = $this->srvTypeModel->where('id', $voucher['serviceTypeId'])->where('service_category_id', $this->electricalServiceId)->first();
+        if ($serviceType) {
+            return $this->subServiceCategoryModel->where('id', $serviceType->sub_service_category_id)->where('is_individual', $isIndividual)->first();
         }
         return null;
     }
