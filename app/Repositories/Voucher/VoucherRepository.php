@@ -12,7 +12,7 @@ use App\User;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, VoucherAirconDetail $voucherAirconDetail, User $vendorUsrModel, QuotationRepository $plumbingQuotationRepo, ElectricalServiceVoucherDetail $electricalVoucherDetail)
+    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, VoucherAirconDetail $voucherAirconDetail, User $vendorUsrModel, QuotationRepository $plumbingQuotationRepo, ElectricalServiceVoucherDetail $electricalVoucherDetail, HKVoucherDetail $hKVoucherDetail)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
