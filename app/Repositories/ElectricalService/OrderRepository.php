@@ -79,7 +79,7 @@ class OrderRepository extends BaseRepository
                     $q->orWhere('order_status', $this->pendingStatus);
                 });
             }
-
+            $query->where('survey_status', '<>', config('enums.survey.survey'));
             $query->where('vendor_id', 0);
             $query->where('order_status', $this->pendingStatus);
             $query->where('is_individual', $isIndividual);
