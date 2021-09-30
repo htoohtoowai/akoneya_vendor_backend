@@ -43,9 +43,9 @@ class OrderRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
-    public function getPendingOrderById($id, $isIndividual)
+    public function getPendingOrderById($id)
     {
-        return $this->model->where('order_status', $this->pendingStatus)->where('is_individual', $isIndividual)->where('id', $id)->first();
+        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
     }
 
     public function getAreaByOrderId($order, $vendorId)
@@ -79,7 +79,7 @@ class OrderRepository extends BaseRepository
                     $q->orWhere('order_status', $this->pendingStatus);
                 });
             }
-            $query->where('survey_status', '<>', config('enums.survey.survey'));
+
             $query->where('vendor_id', 0);
             $query->where('order_status', $this->pendingStatus);
             $query->where('is_individual', $isIndividual);
