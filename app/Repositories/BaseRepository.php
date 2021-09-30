@@ -7,11 +7,11 @@ use App\Models\Service\ServiceArea;
 use App\Models\Service\ServiceCategory;
 use App\Models\Vendors\VendorAvaliableService;
 use App\Models\Vendors\VendorInformation;
-use App\User;
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Order;
 use App\Models\Quotation;
 use App\Models\OrderVendor;
+use App\User;
+use Illuminate\Database\Eloquent\Model;
 
 abstract class BaseRepository
 {
@@ -187,14 +187,15 @@ abstract class BaseRepository
         $vendorId = $this->getUserInfo($authId)->vendor_id;
         return Order::where('id', $orderId)->where('vendor_id', $vendorId)->first();
     }
-    public function checkAvailableQuotationWithAuthId($authId, $id)
-    {
-        $vendorId = $this->getUserInfo($authId)->vendor_id;
-        return Quotation::where('id', $id)->where('vendor_id', $vendorId)->first();
-    }
     public function checkAvailableOrderVendorWithAuthId($authId, $orderId)
     {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
         return OrderVendor::where('order_id', $orderId)->where('vendor_id', $vendorId)->first();
+    }
+
+    public function checkAvailableQuotationWithAuthId($authId, $id)
+    {
+        $vendorId = $this->getUserInfo($authId)->vendor_id;
+        return Quotation::where('id', $id)->where('vendor_id', $vendorId)->first();
     }
 }
