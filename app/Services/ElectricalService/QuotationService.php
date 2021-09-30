@@ -101,10 +101,6 @@ class QuotationService
 
     public function orderConfirm($request)
     {
-        if (!$this->checkAcceptedQuotationExist($request)) {
-            throw new NotFoundException(trans('message.quotationNotFound'));
-        }
-
         $order = $this->orderRepo->getById($request->orderId);
 
         if ($order->survey_status == 0) {
@@ -112,6 +108,9 @@ class QuotationService
                 throw new NotFoundException(trans('message.orderNotFound'));
             }
         } else {
+            if (!$this->checkAcceptedQuotationExist($request)) {
+                throw new NotFoundException(trans('message.quotationNotFound'));
+            }
             if (!$this->checkOrderCanConfirm($request, true)) {
                 throw new NotFoundException(trans('message.orderNotFound'));
             }
