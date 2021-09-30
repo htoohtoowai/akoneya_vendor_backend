@@ -11,19 +11,28 @@ class FoodDailyReportService {
 
     public function getDailyReportMenu($request,$filter)
     {
-        $resultData = [];
+        $resultData['infos'] = [];
         $totalOrderCount = 0 ;
         $foodMenu = $this->foodDailyReportRepo->getDailyReportMenu($request,$filter);
-       
+        // return $foodMenu;
+    //    dd($foodMenu);
+    // foreach ($menus as $indexOne => $menu) {
+    //     foreach ($menu as $indexTwo => $res) {
+    //         $resultData['infos'][$indexOne]['category'] = optional($this->foodShopCategoryService->getById($res->food_shop_category_id))->name;
+    //         $resultData['infos'][$indexOne]['menu'] = $menu;
+    //     }
+    // }
+
         $menus = $foodMenu['result']->groupBy('food_shop_category_id');
-        foreach($menus as $menu){
+        foreach($menus as $indexOne => $menu){
             foreach ($menu as $indexTwo => $res) {
                 $totalOrderCount += $res->order_count;
-                $resultData['category']['name'] = optional($this->foodDailyReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
-                $resultData['category']['orderedQtyCount'] = $totalOrderCount;
-                $resultData['menu'] = $menu;
+                $resultData['infos']['category']['name'] = optional($this->foodDailyReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
+                $resultData['infos']['category']['orderedQtyCount'] = $totalOrderCount;
+                $resultData['infos']['menu'] = $menu;
             } 
         }
+        // return $resultData;
         return ['result'=>$resultData,'nextId' => $foodMenu['nextId']];
     }
 }

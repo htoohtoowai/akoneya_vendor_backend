@@ -20,13 +20,14 @@ class FoodDailyReportController extends Controller
     public function getDailyReportMenu(FoodDailyReportRequest $request,FoodDailyReportFilter $filter)
     {
         $data = $this->foodDailyReportService->getDailyReportMenu($request,$filter);
-        // dd($data);
+        // return $data;
         if (empty($data)) {
             $report = new FoodDailyMenuReportListResourceCollection($data, $this->nextId);
         } else {
             $report =  new FoodDailyMenuReportListResourceCollection($data['result'], $data['nextId']);
         }
         // dd($report);
+        return $report;
         return $this->httpResponseUtility->successResponse($report);
     }
 }
