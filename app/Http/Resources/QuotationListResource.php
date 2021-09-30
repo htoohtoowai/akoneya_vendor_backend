@@ -20,7 +20,7 @@ class QuotationListResource extends JsonResource
             'status'=>$this->status,
             'discountNetAmount'=>$this->net_amount-$this->discount,
             'netAmount'=>$this->net_amount,
-            'totalService'=>$this->quotationDetailElectrical->count(),
+            'totalService'=>$this->quotationDetail->count(),
             'createdAt' => strTo24hrFormat($this->created_at),
             'order'=>[
                 'id'=>$this->order->id,
