@@ -113,7 +113,7 @@ class FoodOrderService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-        if($order->rider_type==config('enums.riderType.akoneyaDeliver')){
+        if($order->order_type == config('enums.orderType.deliver') && $order->rider_type==config('enums.riderType.akoneyaDeliver')){
             $order->update([
                 'order_status' => config('enums.orderStatus.riderPickup'),
             ]);
