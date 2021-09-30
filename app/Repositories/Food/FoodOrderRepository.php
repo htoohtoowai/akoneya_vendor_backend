@@ -78,7 +78,7 @@ class FoodOrderRepository extends BaseRepository
 
     public function getFinishCookOrder($id, $authId)
     {
-        return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.finishCook'))->orWhere('order_status', config('enums.orderStatus.arrivedAtShop'))->where('vendor_id', $authId)->first();
+       return $this->model->where('id', $id)->where('vendor_id', $authId)->first();
     }
 
     public function getRider($order, $authId)

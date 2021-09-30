@@ -91,6 +91,11 @@ class FoodOrderService
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
+
+        if($order->order_status!=config('enums.orderStatus.finishCook') && $order->order_status!=config('enums.orderStatus.arrivedAtShop'))
+        {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
         
         if($order->order_type == config('enums.orderType.deliver') && $order->rider_type==config('enums.riderType.akoneyaDeliver')){
             $riderorder = $this->foodOrderRepo->getArrivedRider($id);
