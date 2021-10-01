@@ -21,10 +21,9 @@ class FoodDailyReportController extends Controller
     public function getDailyReportMenu(FoodDailyReportRequest $request,FoodDailyReportFilter $filter)
     {
         $data = $this->foodDailyReportService->getDailyReportMenu($request,$filter);
+        $date = Carbon::today()->format('Y-m-d');
         if($request->date){
             $date = $request->date;
-        }else{
-            $date = Carbon::today()->format('Y-m-d');
         }
         if (empty($data)) {
             $report = new FoodDailyMenuReportListResourceCollection($data, $this->nextId);
