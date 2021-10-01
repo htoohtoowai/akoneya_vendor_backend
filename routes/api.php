@@ -159,6 +159,9 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::post('/{id}/done', 'FoodOrderController@doneOrder');
                 Route::get('/{id}/finishCook', 'FoodOrderController@finishCookOrder');
             });
+            Route::group(['prefix' => 'daily-report/menus'],function () {
+                Route::get('/','FoodDailyReportController@getDailyReportMenu');
+            });
             
         });
 
