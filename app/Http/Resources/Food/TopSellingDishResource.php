@@ -17,6 +17,7 @@ class TopSellingDishResource extends JsonResource
         return [
             'menu' => [
                 'id' => $this->food_menu_id,
+                'image' => $this->foodMenu->image ? getFileUrlFromAkoneyaMedia($this->foodMenu->image) : null,
                 'name' => $this->foodMenu->name,
                 'price' => $this->foodMenu->price
             ],
