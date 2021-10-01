@@ -14,16 +14,20 @@ class FoodDailyReportService {
         $resultData = [];
         $totalOrderCount = 0 ;
         $foodMenu = $this->foodDailyReportRepo->getDailyReportMenu($request,$filter);
-       
+        $foodCategories =  $this->foodDailyReportRepo->getTotalOrderedCategoryCount($request,$filter);
         $menus = $foodMenu['result']->groupBy('food_shop_category_id');
         foreach($menus as $indexOne => $menu){
             foreach ($menu as $indexTwo => $res) {
-                $totalOrderCount += $res->order_count;
+                // $totalOrderCount += $res->order_count;
                 $resultData[$indexOne]['category']['name'] = optional($this->foodDailyReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
-                $resultData[$indexOne]['category']['orderedQtyCount'] = $totalOrderCount;
+                
+                // $resultData[$indexOne]['category']['orderedQtyCount'] = $totalOrderCount;
                 $resultData[$indexOne]['menu'] = $menu;
             } 
         } 
+        foreach ($foodCategories as $foodCategory) {
+            $resultData[$indexOne]['category']['orderedQtyCount'] = $foodCategory->order_count;
+        }
         return ['result'=>$resultData,'nextId' => $foodMenu['nextId']];
     }
 }
