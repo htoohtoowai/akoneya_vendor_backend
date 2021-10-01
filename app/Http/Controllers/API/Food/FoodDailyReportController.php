@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use App\Services\Food\FoodDailyReportService;
 use App\Http\Requests\Food\FoodDailyReportRequest;
 use App\Filters\Food\FoodDailyReportFilter;
+use App\Filters\Food\FoodDailyReportMenuFilter;
 use App\Http\Resources\Food\FoodDailyMenuReportListResourceCollection;
+use App\Http\Resources\Food\FoodDailyReportListResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use Carbon\Carbon;
 
@@ -26,11 +28,21 @@ class FoodDailyReportController extends Controller
             $date = $request->date;
         }
         if (empty($data)) {
-            $report = new FoodDailyMenuReportListResourceCollection($data, $this->nextId);
+            $report = new FoodDailyMenuReportListResourceCollection($data,0,0,$date);
         } else {
            
-            $report =  new FoodDailyMenuReportListResourceCollection($data['result'], $data['nextId'],0,$date);
+            $report =  new FoodDailyMenuReportListResourceCollection($data,0,0,$date);
         }
         return $this->httpResponseUtility->successResponse($report);
+    }
+
+    public function getDailyReportByMenuId($menuId,FoodDailyReportRequest $request,FoodDailyReportMenuFilter $filter)
+    {
+        $date = Carbon::today()->format('Y-m-d');
+        if($request->date){
+            $date = $request->date;
+        }
+        $data = $this->foodDailyReportService->getDailyReportByMenuId($menuId,$request,$filter);
+        return $this->httpResponseUtility->successResponse(new FoodDailyReportListResourceCollection($data['orderDetails'],0,0,$date,$data['menu']));
     }
 }

@@ -2,8 +2,6 @@
 
 namespace App\Filters\Food;
 use App\Filters\BaseFilter;
-use Carbon\Carbon;
-use App\Models\Order;
 
 class FoodDailyReportFilter extends BaseFilter
 {

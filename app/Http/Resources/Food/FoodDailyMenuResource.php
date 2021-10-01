@@ -16,6 +16,7 @@ class FoodDailyMenuResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'image' => $this->image ? getFileUrlFromAkoneyaMedia($this->image) : null,
             'name' => $this->name,
             'orderedQtyCount' => $this->order_count
         ];
