@@ -97,6 +97,11 @@ return [
         'sortingForReport' => [
             'amount' => 1,
             'quantity' => 2
+        ],
+        'orderListType' => [
+            'all' => 0,
+            'success' => 1,
+            'cancel' => 2
         ]
     ],
     'riderType' => [

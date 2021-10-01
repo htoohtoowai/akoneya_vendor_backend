@@ -157,7 +157,11 @@ Route::group(['middleware' => 'localization'], function () {
             });
 
             Route::group(['prefix' => 'monthly-report/menus'], function () {
-                Route::get('/', 'FoodMonthlyReportController@getFoodMenu');
+                Route::get('/', 'FoodMonthlyReportController@getMonthlyReportMenu');
+            });
+            
+            Route::group(['prefix' => 'daily-report/menus'],function () {
+                Route::get('/','FoodDailyReportController@getDailyReportMenu');
             });
             
         });

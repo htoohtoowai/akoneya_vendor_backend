@@ -28,4 +28,18 @@ class FoodMonthlyReportController extends Controller
 
         return $this->httpResponseUtility->successResponse(new FoodMonthlyReportResourceCollection($data['result'], $data['nextId']));
     }
+
+
+    public function getMonthlyReportMenu(FoodDailyReportRequest $request,FoodDailyReportFilter $filter)
+    {
+        $data = $this->foodDailyReportService->getDailyReportMenu($request,$filter);
+        
+        if (empty($data)) {
+            $report = new FoodDailyMenuReportListResourceCollection($data, $this->nextId);
+        } else {
+           
+            $report =  new FoodDailyMenuReportListResourceCollection($data['result'], $data['nextId'],0,$date);
+        }
+        return $this->httpResponseUtility->successResponse($report);
+    }
 }
