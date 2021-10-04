@@ -41,6 +41,8 @@ class FoodDailyReportRepository extends BaseRepository {
 
     public function getDailyReportByMenuId($menuId,$request,$filter)
     {
+        $resultData = [];
+        $totalQty = 0;
         $query = $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
                 ->join('food_order_details','food_order_details.order_id','=','orders.id')
                 ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
@@ -53,7 +55,42 @@ class FoodDailyReportRepository extends BaseRepository {
                     $query->whereDate('created_at',$request->date);
                 }
         $getAll = $query->orderBy('created_at')->get();
-        return $getAll;
+       
+        foreach ($getAll as $key => $data) {
+            $getAll[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d H:i');
+        }
+
+        $groupByData = $getAll->groupBy('createdAt');
+        // dd($groupByData);
+        $indexOne = 0;
+        foreach ($groupByData as  $data) {
+         
+           foreach ($data as $indexTwo => $res) {
+
+                $resultData[$indexOne] =  $res;
+           }
+           $resultData[$indexOne]['totalQty'] = $data->sum('qty');
+           $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
+           $indexOne++;
+        }
+        return $resultData;
+        
+    }
+
+    public function getDailyOrderListByMenuId($menuId,$request,$date,$filter)
+    {
+        
+        $start =  Carbon::parse($date.' '.$request->time)->format('Y-m-d H:i');
+        $end = Carbon::parse($date.' '.$request->time)->addMinute()->format('Y-m-d H:i');
+     
+        return $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
+        ->join('food_order_details','food_order_details.order_id','=','orders.id')
+        ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
+        ->where('food_menus.id','=',$menuId)
+        ->whereBetween('orders.created_at',[$start,$end])
+        ->select('orders.*','orders.created_at')
+        ->filter($filter)->orderBy('orders.id','desc')->get();
+
     }
 
 }
