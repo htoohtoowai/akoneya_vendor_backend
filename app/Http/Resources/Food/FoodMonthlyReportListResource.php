@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Food;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 
 class FoodMonthlyReportListResource extends JsonResource
 {
@@ -15,10 +16,9 @@ class FoodMonthlyReportListResource extends JsonResource
     public function toArray($request)
     {
         return [
-            // 'orderId' => $this->order_id,
-            'orderedDate' => $this->date,
-            'qty' => $this->qty,
-            'amount' => $this->total_price
+            'orderedDate' => Carbon::parse($this->created_at)->format('Y-m'),
+            'totalQty' => $this->totalQty,
+            'totalAmount' => $this->totalAmount
         ];
     }
 }

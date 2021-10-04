@@ -47,7 +47,7 @@ class FoodMonthlyReportRepository extends BaseRepository
                 ->join('food_order_details','food_order_details.order_id','=','orders.id')
                 ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
                 ->where('food_menus.id','=',$menuId)
-                ->select('food_order_details.*',DB::raw('DATE(created_at) as date'))
+                ->select('food_order_details.*','orders.created_at')
                 ->filter($filter);
                 if(!$request->date){
                     $query->whereMonth('created_at',Carbon::now()->month);
@@ -56,9 +56,26 @@ class FoodMonthlyReportRepository extends BaseRepository
                     $query->whereMonth('created_at',$getMonth->month);
                     $query->whereYear('created_at',$getMonth->year);
                 }
-        $getAll = $query->orderBy('date')->groupBy('date')->get();
+        $getAll = $query->orderBy('created_at')->get();
+              
+        foreach ($getAll as $key => $data) {
+            $getAll[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
+        }
 
-        // dd($getAll);
-        return $getAll;
+        $groupByData = $getAll->groupBy('createdAt');
+        $resultData=[];
+        $indexOne = 0;
+        foreach ($groupByData as  $data) {
+         
+           foreach ($data as $indexTwo => $res) {
+
+                $resultData[$indexOne] =  $res;
+           }
+           $resultData[$indexOne]['totalQty'] = $data->sum('qty');
+           $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
+           $indexOne++;
+        }
+    
+        return ['resultData' => $resultData,'getAll' => $getAll];
     }
 }
