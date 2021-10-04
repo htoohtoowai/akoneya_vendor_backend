@@ -61,14 +61,18 @@ class FoodDailyReportRepository extends BaseRepository {
         }
 
         $groupByData = $getAll->groupBy('createdAt');
-        foreach ($groupByData as $indexOne => $data) {
+        // dd($groupByData);
+        $indexOne = 0;
+        foreach ($groupByData as  $data) {
+         
            foreach ($data as $indexTwo => $res) {
 
-            $resultData[$indexOne] =  $res;
+                $resultData[$indexOne] =  $res;
            }
            $resultData[$indexOne]['totalQty'] = $data->sum('qty');
+           $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
+           $indexOne++;
         }
-        dd($resultData->toArray());
         return $resultData;
         
     }
