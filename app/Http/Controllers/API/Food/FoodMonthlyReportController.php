@@ -22,23 +22,16 @@ class FoodMonthlyReportController extends Controller
         $this->httpResponseUtility = $httpResponseUtility;
     }
 
-    public function getFoodMenu(FoodMonthlyReportFilter $filter, Request $request)
-    {
-        $data = $this->foodReportService->getFoodMenu($filter, $request);
 
-        return $this->httpResponseUtility->successResponse(new FoodMonthlyReportResourceCollection($data['result'], $data['nextId']));
-    }
-
-
-    public function getMonthlyReportMenu(FoodDailyReportRequest $request,FoodDailyReportFilter $filter)
+    public function getMonthlyReportMenu(FoodMonthlyReportRequest $request,FoodMonthlyReportFilter $filter)
     {
         $data = $this->foodDailyReportService->getDailyReportMenu($request,$filter);
         
         if (empty($data)) {
-            $report = new FoodDailyMenuReportListResourceCollection($data, $this->nextId);
+            $report = new FoodMonthlyReportResourceCollection($data, $this->nextId);
         } else {
            
-            $report =  new FoodDailyMenuReportListResourceCollection($data['result'], $data['nextId'],0,$date);
+            $report =  new FoodMonthlyReportResourceCollection($data['result'], $data['nextId'],0,$date);
         }
         return $this->httpResponseUtility->successResponse($report);
     }

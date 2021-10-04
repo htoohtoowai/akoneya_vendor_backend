@@ -19,7 +19,7 @@ class FoodOrderListResource extends JsonResource
         return [
             'id' => $this->id,
             'orderCode' => $this->order_code,
-            'customer' => optional($this->customer->personalInfo)->name,
+            'customer' => optional(optional($this->customer)->personalInfo)->name,
             'orderedAddress' => new AddressResource($this->customerAddress),
             'deliverType' => $this->deliver_type,
             'desireDate' => $this->desire_date,
