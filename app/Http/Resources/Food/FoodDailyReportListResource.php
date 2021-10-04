@@ -14,6 +14,11 @@ class FoodDailyReportListResource extends JsonResource
      */
     public function toArray($request)
     {
-        return parent::toArray($request);
+        return [
+            'orderId' => $this->order_id,
+            'orderedTime' => $this->created_at->format('H:i:s'),
+            'qty' => $this->qty,
+            'amount' => $this->total_price
+        ];
     }
 }

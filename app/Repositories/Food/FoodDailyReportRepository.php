@@ -20,16 +20,10 @@ class FoodDailyReportRepository extends BaseRepository {
 
     public function getDailyReportMenu($request,$filter)
     {
-        
         $query = $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
                 ->join('food_order_details','food_order_details.order_id','=','orders.id')
                 ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
-                ->select('food_menus.*','orders.id as orderId','created_at',DB::raw('SUM(qty) as order_count'))
-                ->where(function ($query) use ($request){
-                    if ($request->nextId != 0) {
-                        $query->where('food_menus.id', '<=', $request->nextId);
-                    }
-                })
+                ->select('food_menus.*',DB::raw('SUM(qty) as order_count'))
                 ->groupBy('food_menu_id')
                 ->filter($filter);
         if(!$request->date){
@@ -37,23 +31,29 @@ class FoodDailyReportRepository extends BaseRepository {
         }else{
             $query->whereDate('created_at',$request->date);
         }
-        $getAll = $query->orderBy('order_count','desc')->limit($this->perPage + 1)->get();
-
-        $totalCount = $getAll->count();
-
-        if ($totalCount > $this->perPage) {
-            $this->nextId = $getAll[$this->perPage]->id;
-            unset($getAll[$totalCount - 1]);
-        } else {
-            $this->nextId = null;
-        }
-
-        return ['result' => $getAll, 'nextId' => $this->nextId];
+        return $query->orderBy('order_count','desc')->get();
     }
 
     public function getFoodCategoryById($id)
     {
         return $this->foodCategoryModel->find($id);
+    }
+
+    public function getDailyReportByMenuId($menuId,$request,$filter)
+    {
+        $query = $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details','food_order_details.order_id','=','orders.id')
+                ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
+                ->where('food_menus.id','=',$menuId)
+                ->select('food_order_details.*','orders.created_at')
+                ->filter($filter);
+                if(!$request->date){
+                    $query->whereDate('created_at',Carbon::today());
+                }else{
+                    $query->whereDate('created_at',$request->date);
+                }
+        $getAll = $query->orderBy('created_at')->get();
+        return $getAll;
     }
 
 }

@@ -162,6 +162,7 @@ Route::group(['middleware' => 'localization'], function () {
             
             Route::group(['prefix' => 'daily-report/menus'],function () {
                 Route::get('/','FoodDailyReportController@getDailyReportMenu');
+                Route::get('/{id}','FoodDailyReportController@getDailyReportByMenuId');
             });
             
         });
