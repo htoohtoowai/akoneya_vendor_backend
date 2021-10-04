@@ -46,7 +46,7 @@ class FoodDailyReportController extends Controller
             $date = $request->date;
         }
         $data = $this->foodDailyReportService->getDailyReportByMenuId($menuId,$request,$filter);
-  
+        
         return $this->httpResponseUtility->successResponse(new FoodDailyReportListResourceCollection($data['orderDetails'],0,0,$date,$data['menu']));
     }
 
