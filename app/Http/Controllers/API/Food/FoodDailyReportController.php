@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\Food\FoodDailyReportService;
 use App\Http\Requests\Food\FoodDailyReportRequest;
+use App\Http\Requests\Food\FoodDailyOrderRequest;
 use App\Filters\Food\FoodDailyReportFilter;
 use App\Filters\Food\FoodDailyReportMenuFilter;
+use App\Filters\Food\FoodDailyReportOrderFilter;
 use App\Http\Resources\Food\FoodDailyMenuReportListResourceCollection;
 use App\Http\Resources\Food\FoodDailyReportListResourceCollection;
+use App\Http\Resources\Food\FoodDailyReportOrderListResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use Carbon\Carbon;
 
@@ -43,6 +46,20 @@ class FoodDailyReportController extends Controller
             $date = $request->date;
         }
         $data = $this->foodDailyReportService->getDailyReportByMenuId($menuId,$request,$filter);
+        // dd($data['orderDetails']);
         return $this->httpResponseUtility->successResponse(new FoodDailyReportListResourceCollection($data['orderDetails'],0,0,$date,$data['menu']));
+    }
+
+    public function getDailyOrderListByMenuId($menuId,FoodDailyOrderRequest $request,FoodDailyReportOrderFilter $filter)
+    {
+        
+        $date = Carbon::today()->format('Y-m-d');
+        if($request->date){
+            $date = $request->date;
+        }
+        $data = $this->foodDailyReportService->getDailyOrderListByMenuId($menuId,$request,$date,$filter);
+    
+        return $this->httpResponseUtility->successResponse(new FoodDailyReportOrderListResourceCollection($data));
+      
     }
 }

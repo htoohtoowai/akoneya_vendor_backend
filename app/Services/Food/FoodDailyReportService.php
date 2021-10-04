@@ -4,12 +4,14 @@ namespace App\Services\Food;
 use App\Repositories\Food\FoodDailyReportRepository;
 use App\Repositories\Food\FoodMenuRepository;
 use App\Exceptions\NotFoundException;
+use App\Repositories\Food\FoodOrderDetailRepository;
 
 class FoodDailyReportService {
 
-    public function __construct(FoodDailyReportRepository $foodDailyReportRepo,FoodMenuRepository $foodMenuRepo) {
+    public function __construct(FoodDailyReportRepository $foodDailyReportRepo,FoodMenuRepository $foodMenuRepo,FoodOrderDetailRepository $foodOrderDetailRepo) {
         $this->foodDailyReportRepo = $foodDailyReportRepo;
         $this->foodMenuRepo = $foodMenuRepo;
+        $this->foodOrderDetailRepo = $foodOrderDetailRepo;
     }
 
     public function getDailyReportMenu($request, $filter)
@@ -35,6 +37,16 @@ class FoodDailyReportService {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $orderDetails = $this->foodDailyReportRepo->getDailyReportByMenuId($menuId,$request,$filter);
+      
         return ['menu' => $menu , 'orderDetails' => $orderDetails];
+    }
+
+    public function getDailyOrderListByMenuId($menuId,$request,$date,$filter)
+    {
+        $menu = $this->foodMenuRepo->getById($menuId);
+        if(!$menu){
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        return $this->foodDailyReportRepo->getDailyOrderListByMenuId($menuId,$request,$date,$filter);
     }
 }
