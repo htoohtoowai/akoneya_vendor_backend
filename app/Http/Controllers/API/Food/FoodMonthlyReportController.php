@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\API\Food;
 
 use App\Filters\Food\FoodMonthlyReportFilter;
+use App\Filters\Food\FoodMonthlyReportMenuFilter;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Food\FoodMenuCreateRequest;
-use App\Http\Requests\Food\FoodMenuUpdateRequest;
-use App\Http\Resources\Food\FoodMonthlyReportResourceCollection;
+use App\Http\Requests\Food\FoodMonthlyReportRequest;
+use App\Http\Resources\Food\FoodMonthlyMenuReportListResourceCollection;
+use App\Http\Resources\Food\FoodMonthlyReportListResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodMonthlyReportService;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class FoodMonthlyReportController extends Controller
 {
@@ -22,17 +24,28 @@ class FoodMonthlyReportController extends Controller
         $this->httpResponseUtility = $httpResponseUtility;
     }
 
-
     public function getMonthlyReportMenu(FoodMonthlyReportRequest $request,FoodMonthlyReportFilter $filter)
     {
-        $data = $this->foodDailyReportService->getDailyReportMenu($request,$filter);
-        
+        $data = $this->foodReportService->getMonthlyReportMenu($request,$filter);
+        $date = Carbon::today()->format('Y-m');
+        if($request->date){
+            $date = $request->date;
+        }
         if (empty($data)) {
-            $report = new FoodMonthlyReportResourceCollection($data, $this->nextId);
-        } else {
-           
-            $report =  new FoodMonthlyReportResourceCollection($data['result'], $data['nextId'],0,$date);
+            $report = new FoodMonthlyMenuReportListResourceCollection($data,0,0,$date);
+        } else {           
+            $report =  new FoodMonthlyMenuReportListResourceCollection($data,0,0,$date);
         }
         return $this->httpResponseUtility->successResponse($report);
+    }
+
+    public function getMonthlyReportByMenuId($menuId,FoodMonthlyReportRequest $request,FoodMonthlyReportMenuFilter $filter)
+    {
+        $date = Carbon::today()->format('Y-m');
+        if($request->date){
+            $date = $request->date;
+        }
+        $data = $this->foodReportService->getMonthlyReportByMenuId($menuId,$request,$filter);
+        return $this->httpResponseUtility->successResponse(new FoodMonthlyReportListResourceCollection($data['orderDetails'],0,0,$date,$data['menu']));
     }
 }
