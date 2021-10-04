@@ -55,13 +55,11 @@ class FoodDailyReportRepository extends BaseRepository {
                     $query->whereDate('created_at',$request->date);
                 }
         $getAll = $query->orderBy('created_at')->get();
-       
         foreach ($getAll as $key => $data) {
             $getAll[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d H:i');
         }
 
         $groupByData = $getAll->groupBy('createdAt');
-        // dd($groupByData);
         $indexOne = 0;
         foreach ($groupByData as  $data) {
          
@@ -73,7 +71,7 @@ class FoodDailyReportRepository extends BaseRepository {
            $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
            $indexOne++;
         }
-        return $resultData;
+        return ['resultData' => $resultData , 'getAll' => $getAll];
         
     }
 

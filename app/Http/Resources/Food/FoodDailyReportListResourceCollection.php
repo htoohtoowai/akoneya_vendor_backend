@@ -15,7 +15,7 @@ class FoodDailyReportListResourceCollection extends ResourceCollection
             'menu' => [
                 'id' => $this->menu->id,
                 'name' =>  $this->menu->name,
-                'orderedQtyCount' => $this->collection->sum('qty')
+                'orderedQtyCount' => $this->menu->orderedQtyCount
             ],
             'data' => $this->collection->toArray(),
             // 'pagination' => $this->pagination,

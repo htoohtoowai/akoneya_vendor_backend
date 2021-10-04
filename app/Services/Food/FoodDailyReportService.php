@@ -37,8 +37,8 @@ class FoodDailyReportService {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $orderDetails = $this->foodDailyReportRepo->getDailyReportByMenuId($menuId,$request,$filter);
-      
-        return ['menu' => $menu , 'orderDetails' => $orderDetails];
+        $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
+        return ['menu' => $menu , 'orderDetails' => $orderDetails['resultData']];
     }
 
     public function getDailyOrderListByMenuId($menuId,$request,$date,$filter)
