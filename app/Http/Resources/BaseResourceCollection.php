@@ -8,10 +8,11 @@ trait BaseResourceCollection
     private $nextPage;
     private $totalResultCount;
 
-    public function __construct($resource, $nextId, $totalResultCount = 0)
+    public function __construct($resource, $nextId, $totalResultCount = 0,$date=null)
     {
         $this->nextId = $nextId;
         $this->totalResultCount = $totalResultCount;
+        $this->date = $date;
 
         $this->pagination = [
             'nextId' => $this->nextId
