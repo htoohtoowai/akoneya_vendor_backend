@@ -14,7 +14,7 @@ class CreateSurveyVoucherDetailTable extends Migration
     public function up()
     {
         $driver = Schema::connection($this->getConnection())->getConnection()->getDriverName();
-        Schema::table('survey_voucher_details', function (Blueprint $table) use ($driver) {
+        Schema::create('survey_voucher_details', function (Blueprint $table) use ($driver) {
             $table->unsignedBigInteger('voucher_master_id');
             $table->string('description');
             $table->double('price')->default(0);
