@@ -91,4 +91,9 @@ class FoodDailyReportRepository extends BaseRepository {
 
     }
 
+    public function getDailyReport($request)
+    {
+        # code...
+    }
+
 }

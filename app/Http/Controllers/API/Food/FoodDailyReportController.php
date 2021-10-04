@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Services\Food\FoodDailyReportService;
 use App\Http\Requests\Food\FoodDailyReportRequest;
 use App\Http\Requests\Food\FoodDailyOrderRequest;
+use App\Http\Requests\Food\DailyReportRequest;
 use App\Filters\Food\FoodDailyReportFilter;
 use App\Filters\Food\FoodDailyReportMenuFilter;
 use App\Filters\Food\FoodDailyReportOrderFilter;
@@ -61,5 +62,10 @@ class FoodDailyReportController extends Controller
     
         return $this->httpResponseUtility->successResponse(new FoodDailyReportOrderListResourceCollection($data));
       
+    }
+
+    public function getDailyReport(DailyReportRequest $request)
+    {
+        $this->foodDailyReportService->getDailyReport($request);
     }
 }
