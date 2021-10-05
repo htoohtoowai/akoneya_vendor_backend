@@ -4,10 +4,13 @@ namespace App\Http\Controllers\API\Food;
 
 use App\Filters\Food\FoodMonthlyReportFilter;
 use App\Filters\Food\FoodMonthlyReportMenuFilter;
+use App\Filters\Food\FoodMonthlyReportOrderFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Food\FoodMonthlyReportRequest;
+use App\Http\Requests\Food\FoodMonthlyOrderRequest;
 use App\Http\Resources\Food\FoodMonthlyMenuReportListResourceCollection;
 use App\Http\Resources\Food\FoodMonthlyReportListResourceCollection;
+use App\Http\Resources\Food\FoodMonthlyReportOrderListResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodMonthlyReportService;
 use Illuminate\Http\Request;
@@ -47,5 +50,18 @@ class FoodMonthlyReportController extends Controller
         }
         $data = $this->foodReportService->getMonthlyReportByMenuId($menuId,$request,$filter);
         return $this->httpResponseUtility->successResponse(new FoodMonthlyReportListResourceCollection($data['orderDetails'],0,0,$date,$data['menu']));
+    }
+
+    public function getMonthlyOrderListByMenuId($menuId,FoodMonthlyOrderRequest $request,FoodMonthlyReportOrderFilter $filter)
+    {
+        
+        $date = Carbon::today()->format('Y-m');
+        if($request->date){
+            $date = $request->date;
+        }
+        $data = $this->foodReportService->getMonthlyOrderListByMenuId($menuId,$request,$date,$filter);
+    
+        return $this->httpResponseUtility->successResponse(new FoodMonthlyReportOrderListResourceCollection($data));
+      
     }
 }

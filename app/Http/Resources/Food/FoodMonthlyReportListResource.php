@@ -16,7 +16,7 @@ class FoodMonthlyReportListResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'orderedDate' => Carbon::parse($this->created_at)->format('Y-m'),
+            'orderedDate' => Carbon::parse($this->created_at)->format('m-d'),
             'totalQty' => $this->totalQty,
             'totalAmount' => $this->totalAmount
         ];

@@ -44,4 +44,14 @@ class FoodMonthlyReportService
         return ['menu' => $menu , 'orderDetails' => $orderDetails['resultData']];
     }
 
+    public function getMonthlyOrderListByMenuId($menuId,$request,$date,$filter)
+    {
+        $menu = $this->foodMenuRepo->getById($menuId);
+        if(!$menu){
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        return $this->foodMonthlyReportRepo->getMonthlyOrderListByMenuId($menuId,$request,$date,$filter);
+    }
+    
+
 }

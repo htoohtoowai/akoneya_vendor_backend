@@ -78,4 +78,18 @@ class FoodMonthlyReportRepository extends BaseRepository
     
         return ['resultData' => $resultData,'getAll' => $getAll];
     }
+
+    public function getMonthlyOrderListByMenuId($menuId,$request,$date,$filter)
+    {
+        
+        $orderDay =  Carbon::parse($date.'-'.$request->orderDay)->format('Y-m-d');
+        return $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
+        ->join('food_order_details','food_order_details.order_id','=','orders.id')
+        ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
+        ->where('food_menus.id','=',$menuId)
+        ->whereDate('orders.created_at',$orderDay)
+        ->select('orders.*','orders.created_at')
+        ->filter($filter)->orderBy('orders.id','desc')->get();
+
+    }
 }
