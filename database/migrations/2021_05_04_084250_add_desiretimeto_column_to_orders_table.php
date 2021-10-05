@@ -25,8 +25,8 @@ class AddDesiretimetoColumnToOrdersTable extends Migration
      */
     public function down()
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn('desire_time_to');
-        });
+        // Schema::table('orders', function (Blueprint $table) {
+        //     $table->dropColumn('desire_time_to');
+        // });
     }
 }

@@ -27,10 +27,10 @@ class AddBannedColumnToClientUsersTable extends Migration
      */
     public function down()
     {
-        Schema::table('client_users', function (Blueprint $table) {
-            $table->dropColumn('is_banned');
-            $table->dropColumn('banned_start_date');
-            $table->dropColumn('banned_end_date');
-        });
+        // Schema::table('client_users', function (Blueprint $table) {
+        //     $table->dropColumn('is_banned');
+        //     $table->dropColumn('banned_start_date');
+        //     $table->dropColumn('banned_end_date');
+        // });
     }
 }

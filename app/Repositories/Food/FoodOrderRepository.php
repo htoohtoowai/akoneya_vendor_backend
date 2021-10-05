@@ -78,7 +78,7 @@ class FoodOrderRepository extends BaseRepository
 
     public function getFinishCookOrder($id, $authId)
     {
-        return $this->model->where('id', $id)->where('order_status', config('enums.orderStatus.finishCook'))->orWhere('order_status', config('enums.orderStatus.arrivedAtShop'))->where('vendor_id', $authId)->first();
+       return $this->model->where('id', $id)->where('vendor_id', $authId)->first();
     }
 
     public function getRider($order, $authId)
@@ -93,23 +93,17 @@ class FoodOrderRepository extends BaseRepository
                 ->where('status',0)
                 ->get();
 
-        if(!$riders)
+        if($riders->isEmpty())
         {
-            return response()->json([
-                'result' => null,
-                'statusCode' => config('http_status.success'),
-                'message'=> trans('message.riderNotFound'),
-            ], config('http_status.success'));
+            return false;
         }
 
         $riderIds = $riders->pluck('id');
-        
         $riderOrders = $this->riderOrderModel->whereIn('rider_id',$riderIds)
                 ->whereDate('created_at', '=', date('Y-m-d'))
                 ->get();
-
         $riderOrdersRiderIds= $riderOrders->where('order_id',$order->id)->where('order_status','<>',2)->pluck('rider_id');
-        $availbleRider = $riderIds->diff($riderOrdersRiderIds);;
+        $availbleRider = $riderIds->diff($riderOrdersRiderIds);
         if($availbleRider){
             $notiRiderId =$availbleRider->random();
             $notiRider = $this->riderModel->select('riders.*', DB::raw('6371 * acos(cos(radians('.$foodShop->lat.')) * cos(radians(riders.lat)) 
@@ -135,6 +129,8 @@ class FoodOrderRepository extends BaseRepository
             $this->riderNotificationService->sendRiderNoti($notiRider,$order,$authId,$foodShop);
 
         }
+
+        return true;
 
     }
 

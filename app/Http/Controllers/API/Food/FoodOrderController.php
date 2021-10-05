@@ -37,9 +37,14 @@ class FoodOrderController extends Controller
 
     public function confirmOrder(Request $request, $id)
     {
-        $this->foodOrderService->confirmOrder($id, $request->auth_user_id, $request);
 
-        return $this->httpResponseUtility->successResponse();
+        $data = $this->foodOrderService->confirmOrder($id, $request->auth_user_id, $request);
+        if($data==1){
+            return $this->httpResponseUtility->successResponse(null, trans('message.riderNotFound'));       
+        }else{
+            return $this->httpResponseUtility->successResponse();
+        }
+        
     }
 
     public function doneOrder(Request $request, $id)

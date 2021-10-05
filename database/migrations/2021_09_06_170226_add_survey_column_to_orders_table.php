@@ -25,8 +25,8 @@ class AddSurveyColumnToOrdersTable extends Migration
      */
     public function down()
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn('survey_status');
-        });
+        // Schema::table('orders', function (Blueprint $table) {
+        //     $table->dropColumn('survey_status');
+        // });
     }
 }
