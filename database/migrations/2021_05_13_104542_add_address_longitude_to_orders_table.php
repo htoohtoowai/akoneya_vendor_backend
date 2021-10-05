@@ -25,8 +25,8 @@ class AddAddressLongitudeToOrdersTable extends Migration
      */
     public function down()
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn('address_longitude');
-        });
+        // Schema::table('orders', function (Blueprint $table) {
+        //     $table->dropColumn('address_longitude');
+        // });
     }
 }

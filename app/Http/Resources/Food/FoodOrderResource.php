@@ -31,6 +31,7 @@ class FoodOrderResource extends JsonResource
             'orderedAddress' => new AddressResource($this->customerAddress),
             'details' => FoodOrderDetailResource::collection(optional($this->foodOrderDetails)),
             'review' => new FoodOrderReviewResource($this->orderReview),
+            'createdDate' => strTo24hrFormat($this->created_at)
         ];
     }
 }

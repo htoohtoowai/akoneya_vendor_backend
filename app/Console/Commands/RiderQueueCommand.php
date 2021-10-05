@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
 
 class RiderQueueCommand extends Command
 {
@@ -41,6 +43,6 @@ class RiderQueueCommand extends Command
         $request = Request::create('api/search-rider', 'GET');
         $response = app()->handle($request);
         $responseBody = json_decode($response->getContent(), true);
-        // \Log::channel('search')->info('SEARCH-RIDER',$responseBody);
+        Log::channel('search')->info('SEARCH-RIDER',$responseBody);
     }
 }

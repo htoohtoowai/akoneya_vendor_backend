@@ -40,10 +40,12 @@ return [
         'done' => 2,
         'rejected' => 3,
         'cancelled' => 4,
+        'customerEditing' => 5,
         'finishCook' => 6,
         'arrivedAtShop' => 7,
         'riderPickup' => 8,
-        'completeDelivered' => 10 
+        'completeDelivered' => 10 ,
+        'close' => 11
     ],
     'serviceCategory' => [
         'aircon' => 1,
@@ -84,6 +86,22 @@ return [
             'closeForToday' => 1,
             'temporaryClose' => 2,
             'closeByDateRange' => 3,
+        ],
+        'reportFilterStatus' => [
+            'today' => 1,
+            'weekly' => 2,
+            'monthly' => 3,
+            'yearly' => 4,
+            'dateRange' => 5
+        ],
+        'sortingForReport' => [
+            'amount' => 1,
+            'quantity' => 2
+        ],
+        'orderListType' => [
+            'all' => 0,
+            'success' => 1,
+            'cancel' => 2
         ]
     ],
     'riderType' => [
@@ -93,6 +111,31 @@ return [
     'orderType' => [
         'deliver' => 1,
         'pickup' => 2,
+    ],
+    'survey' => [
+        'notSurvey' => 0,
+        'survey'    => 1,
+        'pending'   => 2,
+        'done'      => 3
+    ],
+    'quotation' => [
+        'createdByVendor'   => 0,
+        'sendToCustomer'    => 1,
+        'rejectCustomer'    => 2,
+        'acceptCustomer'    => 3,
+        'rejectOperator'    => 4,
+        'acceptOperator'    => 5,
+        'acceptVendor'      => 6
+    ],
+    'voucher' => [
+        'createdByVendor'   => 0,
+        'sendToCustomer'    => 1,
+        'PaidVoucherByCustomer'       => 2
+    ],
+    'order' => [
+        'pending' => 0,
+        'confirmed' => 1,
+        'done' => 2
     ],
     'riderOrderStatus' => [
         'acceptedOrder' => 1,

@@ -12,6 +12,10 @@ use App\Models\Vendors\VendorUser;
 use App\Models\ClientDeviceToken;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\Service\ServicePrice;
+use App\Models\Quotation;
+use App\Models\VendorDeviceToken;
+use App\User;
+use JWTAuth;
 
 class HKfreelancerTest extends TestCase
 {
@@ -25,12 +29,17 @@ class HKfreelancerTest extends TestCase
         $this->cancelledOrderStatus = config('enums.orderStatus.cancelled');
         $this->serviceCategory = $this->createServiceCategory();
         $this->hkId = config('enums.serviceCategory.housekeeping');
-        $this->createHkFreelancerVendor();
+        $this->freelancerVendor = $this->createHkFreelancerVendor();
+        $this->user = $this->createUser($this->freelancerVendor->id);
+        $this->vendorDeviceTokens = $this->createFreelanceVendorDeviceTokens($this->user->id);
+        $this->token = JWTAuth::fromUser($this->user);
+        $this->freelancerVendorHeaders = ['Accept' => 'application/json','Authorization' => "Bearer $this->token"];
+        $this->createVendorAvailableService($this->freelancerVendor->id, $this->hkId);
     }
     
     public function createHkFreelancerVendor()
     {
-        $this->vendorinfo =  VendorInformation::create([
+        return  VendorInformation::create([
             'name' => "HK Freelance Vendor",
             'vendor_group_id' => 1,
             'business_id' => config('mock_data.vendorInfo.businessId'),
@@ -60,7 +69,7 @@ class HKfreelancerTest extends TestCase
     {
         return OrderVendor::create(
             [
-                'vendor_id' => $this->vendorInfo->id,
+                'vendor_id' => $this->freelancerVendor->id,
                 'order_id'  => $order->id,
                 'service_category_id'  => $order->service_category_id
             ]
@@ -69,30 +78,32 @@ class HKfreelancerTest extends TestCase
 
     public function createHKFreelancerOrder($orderStatus)
     {
-        $this->createVendorAvailableService($this->vendorInfo->id,$this->hkId);
+        $this->createVendorAvailableService($this->freelancerVendor->id, $this->hkId);
 
         $order = Order::create([
-            'order_code' => mt_rand(1001,9999),
-            'vendor_id' => $this->vendorInfo->id,
-            'customer_id' => 1,
+            'order_code' =>  config('mock_data.orderCode'),
+            'vendor_id' => $this->freelancerVendor->id,
+            'customer_id' =>  config('mock_data.customerId'),
             'service_category_id' => $this->hkId,
             'sub_service_category_id'   => $this->createHKCompanyServiceType($this->hkId)->id,
-            'desire_date' => '2021-04-28',
-            'desire_time' => '13:00:00',
+            'desire_date' => config('mock_data.desireDate'),
+            'desire_time' => config('mock_data.desireTime'),
+            "desire_time_to" => config('mock_data.desireTimeTo'),
             'order_status' => $orderStatus,
             'phone' =>  config('mock_data.phone'),
             'address' =>  config('mock_data.address'),
-            'zone_id' => 9,
-            'township_id' => 1,
-            'point' => 200,
-            'order_status' => 0 ,
-            'address_latitude'  => 33333.56,
-            'address_longitude' => 33333.454,
+            'zone_id' => config('mock_data.zoneId'),
+            'township_id' => config('mock_data.townshipId'),
+            'point' => config('mock_data.point'),
+            'total_price' => config('mock_data.totalPrice'),
+            'is_individual' => config('mock_data.isIndividual'),
+            'address_latitude'  => config('mock_data.latitude'),
+            'address_longitude' => config('mock_data.longitude'),
         ]);
 
         $serviceTypeId = $this->createHKFreelancerOrderDetail($order->id);
-
-        $this->createHKCompanyServicePrice($this->vendorInfo->id, $this->hkId, $serviceTypeId);
+        $this->createOrderVendors($order);
+        $this->createHKCompanyServicePrice($this->freelancerVendor->id, $this->hkId, $serviceTypeId);
 
         return $order;
     }
@@ -100,22 +111,24 @@ class HKfreelancerTest extends TestCase
     public function createHkDoneOrder()
     {
         Order::create([
-            'order_code' => mt_rand(1001,9999),
-            'vendor_id' => $this->vendorInfo->id,
-            'customer_id' => 1,
+            'order_code' => config('mock_data.orderCode'),
+            'vendor_id' => $this->freelancerVendor->id,
+            'customer_id' => config('mock_data.customerId'),
             'service_category_id' => $this->hkId,
             'sub_service_category_id'   => $this->createHKCompanyServiceType($this->hkId)->id,
-            'desire_date' => '2021-04-28',
-            'desire_time' => '13:00:00',
-            'order_status' => 2,
+            'desire_date' => config('mock_data.desireDate'),
+            'desire_time' => config('mock_data.desireTime'),
+            "desire_time_to" => config('mock_data.desireTimeTo'),
+            'order_status' => $this->doneOrderStatus ,
             'phone' =>  config('mock_data.phone'),
             'address' =>  config('mock_data.address'),
-            'zone_id' => 9,
-            'township_id' => 1,
-            'point' => 200,
-            'order_status' => 0 ,
-            'address_latitude'  => 33333.56,
-            'address_longitude' => 33333.454,
+            'zone_id' => config('mock_data.zoneId'),
+            'township_id' => config('mock_data.townshipId'),
+            'point' => config('mock_data.point'),
+            'total_price' => config('mock_data.totalPrice'),
+            'is_individual' => config('mock_data.isIndividual'),
+            'address_latitude'  => config('mock_data.latitude'),
+            'address_longitude' => config('mock_data.longitude'),
         ]);
     }
 
@@ -128,28 +141,25 @@ class HKfreelancerTest extends TestCase
         HousekeepingServiceOrderDetail::create([
             'order_id' => $orderId,
             'service_type_id' => $serviceTypeId,
-            'duration' => 1,
-            'note' =>"notes",
-            'price'=>200 ,
-            'total_price' => 200,  
+            "duration" =>  config('mock_data.duration'),
+            "note" => config('mock_data.note'),
+            'price'=>config('mock_data.price') ,
+            'total_price' => config('mock_data.totalPrice') ,
         ]);
 
         return $serviceTypeId;
-
     }
 
-    public function createHKCompanyServicePrice($vendorId,$categoryId,$serviceTypeId)
+    public function createHKCompanyServicePrice($vendorId, $categoryId, $serviceTypeId)
     {
-
         ServicePrice::create([
             'service_category_id' =>$categoryId,
             'service_type_id' => $serviceTypeId,
             'vendor_id' =>$vendorId,
-            'price' =>"notes",
-            'qty'=>1 ,
-            'unit' => 200,  
+            'price' =>config('mock_data.price') ,
+            'qty'=>config('mock_data.hkCompanySubServiceType.qty'),
+            'unit' => config('mock_data.hkCompanySubServiceType.priceUnit'),
         ]);
-
     }
 
     public function createHKVoucher()
@@ -158,7 +168,7 @@ class HKfreelancerTest extends TestCase
             'voucher_code'=> config('mock_data.voucherInfo.voucherCode'),
             'order_id'=> 1,
             'customer_id' => $this->customer->id,
-            'vendor_id' =>$this->vendorInfo->id,
+            'vendor_id' =>$this->freelancerVendor->id,
             'total_price'=> 200,
             'discount_percent' => 0,
             'discount_amount' => 0,
@@ -188,33 +198,33 @@ class HKfreelancerTest extends TestCase
 
     public function testHkComfirmAndDoneOrderSuccess()
     {
-        $orderId = $this->createHKFreelancerOrder($this->pendingOrderStatus)->id;
+        $order = $this->createHKFreelancerOrder($this->pendingOrderStatus);
         $requestBody = [
-            "orderId"=> $orderId,
+            "orderId"=>$order->id,
             "serviceCategoryId"=>$this->hkId,
             "arrivalTime"=>"13:00",
             "manPower"=>5,
             "vehicle"=>"8H/12345",
             "estDuration"=>2
         ];
-
-        $response = $this->json('POST', 'api/orders/confirm', $requestBody, $this->headers);
-
+        $response = $this->json('POST', 'api/orders/confirm', $requestBody, $this->freelancerVendorHeaders);
         $response->assertCreated();
         $response->assertJson(
             $this->successJson(
                 null,
                 $this->createStatusCode,
                 $this->createSuccessMsg
-            ));
+            )
+        );
 
-        $response = $this->get('api/services/2/orders/1/doneHousekeepingOrder', $this->headers);
+        $response = $this->get('api/services/2/orders/1/doneHousekeepingOrder', $this->freelancerVendorHeaders);
         $response->assertJson(
             $this->successJson(
                 null,
                 $this->successStatusCode,
                 $this->successMsg
-            ));
+            )
+        );
     }
 
     public function testHkComfirmAndDoneOrderVersion11Success()
@@ -229,7 +239,7 @@ class HKfreelancerTest extends TestCase
             "estDuration"=>2
         ];
 
-        $response = $this->json('POST', 'api/orders/confirm', $requestBody, $this->headers);
+        $response = $this->json('POST', 'api/orders/confirm', $requestBody, $this->freelancerVendorHeaders);
 
         $response->assertCreated();
         $response->assertJson(
@@ -237,7 +247,8 @@ class HKfreelancerTest extends TestCase
                 null,
                 $this->createStatusCode,
                 $this->createSuccessMsg
-            ));
+            )
+        );
 
         $requestBody = [
             "orderId"=>1,
@@ -259,13 +270,14 @@ class HKfreelancerTest extends TestCase
                 ]
         ];
 
-        $response = $this->json('POST', 'api/v1.1/housekeeping/orders/done', $requestBody, $this->headers);
+        $response = $this->json('POST', 'api/v1.1/housekeeping/orders/done', $requestBody, $this->freelancerVendorHeaders);
         $response->assertJson(
             $this->successJson(
                 null,
                 $this->successStatusCode,
                 $this->successMsg
-            ));
+            )
+        );
     }
 
     public function testHkDoneVoucherRecreateSuccess()
@@ -294,7 +306,7 @@ class HKfreelancerTest extends TestCase
             ]
         ];
 
-        $response = $this->json('POST', 'api/voucher', $requestBody, $this->headers);
+        $response = $this->json('POST', 'api/voucher', $requestBody, $this->freelancerVendorHeaders);
         $response->assertOk();
         $response->assertJson(
             $this->successJson(
@@ -318,7 +330,7 @@ class HKfreelancerTest extends TestCase
             "estDuration"=>2
         ];
 
-        $response = $this->json('POST', 'api/orders/confirm', $requestBody, $this->headers);
+        $response = $this->json('POST', 'api/orders/confirm', $requestBody, $this->freelancerVendorHeaders);
         
         $response->assertCreated();
         $response->assertJson(
@@ -326,14 +338,84 @@ class HKfreelancerTest extends TestCase
                 null,
                 $this->createStatusCode,
                 $this->createSuccessMsg
-            ));
+            )
+        );
 
-        $response = $this->get('api/services/2/orders/1/cancelOrder', $this->headers);
+        $response = $this->get('api/services/2/orders/1/cancelOrder', $this->freelancerVendorHeaders);
         $response->assertJson(
             $this->successJson(
                 null,
                 $this->successStatusCode,
                 $this->successMsg
-            ));
+            )
+        );
+    }
+
+
+    public function createQuotation($orderId, $vendorId)
+    {
+        return Quotation::create([
+            'vendor_id' => $vendorId,
+            'order_id' => $orderId,
+            'total' => config('mock_data.voucherInfo.totalPrice'),
+            'discount' => config('mock_data.voucherInfo.discountPercent'),
+            'net_amount' => config('mock_data.voucherInfo.netAmount'),
+            'status' => config('enums.quotation.createdByVendor'),
+            'remark' => config('mock_data.remark'),
+            'quotation_code' => config('mock_data.quotation.code'),
+            'cover_letter' => config('mock_data.quotation.coverLetter'),
+        ]);
+    }
+
+    public function createFreelanceVendorDeviceTokens($vendorUserId)
+    {
+        VendorDeviceToken::create([
+        'vendor_user_id' => $vendorUserId,
+        'device_id' => config('mock_data.updateDeviceId'),
+        'device_token' => config('mock_data.updateDeviceToken'),
+        'device_os_type' => 'ios',
+        'last_actived_at' => now(),
+        ]);
+    }
+
+    public function testHousekeepingFreelancerOrderDetailSuccessfully()
+    {
+        $order= $this->createHKFreelancerOrder($this->pendingOrderStatus);
+        $quotation = $this->createQuotation($order->id, $this->freelancerVendor->id);
+        $response = $this->get('api/housekeeping/orders/'.$order->id, $this->freelancerVendorHeaders);
+        $response->assertJson($this->successJson(
+            [
+                "id" => $order->id,
+                "orderCode" => config('mock_data.orderCode'),
+                "customerName" => config('mock_data.name'),
+                "desireDate" => config('mock_data.desireDate'),
+                "desireTime" => config('mock_data.desireTime'),
+                "desireTimeTo" => config('mock_data.desireTimeTo'),
+                "category" => config('mock_data.hkCompanySubServiceType.name'),
+                "serviceName" => config('mock_data.hkCompanySubServiceType.serviceName'),
+                "duration" => config('mock_data.duration'),
+                "squareFeet" => null,
+                "point" => config('mock_data.point'),
+                "pricePerPoint" =>config('point.houseKeepingService.price_per_point'),
+                "orderStatus" => config('enums.orderStatus.pending'),
+                "totalPrice" => config('mock_data.duration')* config('mock_data.totalPrice'),
+                "zone" =>[
+                    "id" => config('mock_data.zoneId'),
+                    "name" => config('mock_data.zoneName')
+                ],
+                "township" => [
+                    "id" =>  config('mock_data.townshipId'),
+                    "name" => config('mock_data.townshipName')
+                ],
+                "quotations"=>[
+                    [
+                        'id'=>$quotation->id,
+                        'code'=> config('mock_data.quotation.code')
+                    ]
+                ],
+            ],
+            $this->successStatusCode,
+            $this->successMsg
+        ));
     }
 }

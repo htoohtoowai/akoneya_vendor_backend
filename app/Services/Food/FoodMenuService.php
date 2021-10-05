@@ -48,8 +48,9 @@ class FoodMenuService
         if (!$avaService) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
+        $vendorUser = $this->foodMenuRepo->getUserInfo($request->auth_user_id);
 
-        return $this->foodMenuRepo->getPaginatedByFilterAndNextId($filter, $request->nextId);
+        return $this->foodMenuRepo->getPaginatedByFilterAndNextIdAndAuthId($filter, $request->nextId, $vendorUser->vendor_id);
     }
 
     public function updateFoodMenu($request, $foodmenuId)

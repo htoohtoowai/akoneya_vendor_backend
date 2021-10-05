@@ -57,7 +57,6 @@ abstract class TestCase extends BaseTestCase
 
     public function setUaaAuthHttpFake()
     {
-
         Http::fake([
             // Stub a JSON response for UAA Service Authenticate endpoint
             config('services.uaa_auth_service.url') => Http::response([
@@ -362,7 +361,7 @@ abstract class TestCase extends BaseTestCase
                 'zone_id' => config('zones.zoneSelections.14.id'),
             ],
             [
-                'township_name' => $faker->cityName,
+                'township_name' => config('zones.zoneSelections.15.name'),
                 'zone_id' => config('zones.zoneSelections.15.id'),
             ]
             ]
@@ -391,6 +390,16 @@ abstract class TestCase extends BaseTestCase
         return ServiceType::create([
             'service_category_id' => config('mock_data.electricalService'),
             'service_name' => config('mock_data.electricalServiceTypeName'),
+            'sub_service_category_id' => $subServiceCategoryId,
+            'item_type' => 2,
+        ]);
+    }
+
+    public function createAircon($subServiceCategoryId)
+    {
+        return ServiceType::create([
+            'service_category_id' => config('mock_data.ariconServiceId'),
+            'service_name' => config('mock_data.airConserviceType'),
             'sub_service_category_id' => $subServiceCategoryId,
             'item_type' => 2,
         ]);

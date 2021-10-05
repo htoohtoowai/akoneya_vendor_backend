@@ -25,8 +25,8 @@ class AddSubServiceCategoryIdToOrdersTable extends Migration
      */
     public function down()
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn('sub_service_category_id');
-        });
+        // Schema::table('orders', function (Blueprint $table) {
+        //     $table->dropColumn('sub_service_category_id');
+        // });
     }
 }

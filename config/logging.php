@@ -99,6 +99,12 @@ return [
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
+         //custom
+         'fetch' => [
+            'driver' => 'search',
+            'path' => storage_path('logs/search.log'),
+            'level' => 'debug',
+        ],
     ],
 
 ];
