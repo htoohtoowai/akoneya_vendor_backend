@@ -25,8 +25,8 @@ class DailyReportRequest extends FormRequest
     {
         return [
             'date' => 'nullable|date_format:"Y-m-d"',
-            'orderListType' => 'required|in:'.implode(',', ['0', '1','2']),
-            'sortBy' => 'required|in:'.implode(',', ['1', '2'])
+            'orderListType' => 'required|in:'.implode(',', ['0', '1', '2']),
+            'showBy' => 'required|in:'.implode(',', ['1', '2']),
         ];
     }
 }

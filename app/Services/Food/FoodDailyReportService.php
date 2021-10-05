@@ -1,14 +1,16 @@
 <?php
 
 namespace App\Services\Food;
+
+use App\Exceptions\NotFoundException;
 use App\Repositories\Food\FoodDailyReportRepository;
 use App\Repositories\Food\FoodMenuRepository;
-use App\Exceptions\NotFoundException;
 use App\Repositories\Food\FoodOrderDetailRepository;
 
-class FoodDailyReportService {
-
-    public function __construct(FoodDailyReportRepository $foodDailyReportRepo,FoodMenuRepository $foodMenuRepo,FoodOrderDetailRepository $foodOrderDetailRepo) {
+class FoodDailyReportService
+{
+    public function __construct(FoodDailyReportRepository $foodDailyReportRepo, FoodMenuRepository $foodMenuRepo, FoodOrderDetailRepository $foodOrderDetailRepo)
+    {
         $this->foodDailyReportRepo = $foodDailyReportRepo;
         $this->foodMenuRepo = $foodMenuRepo;
         $this->foodOrderDetailRepo = $foodOrderDetailRepo;
@@ -17,7 +19,7 @@ class FoodDailyReportService {
     public function getDailyReportMenu($request, $filter)
     {
         $resultData = [];
-        $totalOrderCount = 0 ;
+        $totalOrderCount = 0;
         $foodMenu = $this->foodDailyReportRepo->getDailyReportMenu($request, $filter);
         $menus = $foodMenu->groupBy('food_shop_category_id');
         foreach ($menus as $indexOne => $menu) {
@@ -25,33 +27,36 @@ class FoodDailyReportService {
                 $resultData[$indexOne]['category']['name'] = optional($this->foodDailyReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
                 $resultData[$indexOne]['menu'] = $menu;
             }
-            $resultData[$indexOne]['category']['menuCount']= $menu->count();
+            $resultData[$indexOne]['category']['menuCount'] = $menu->count();
         }
+
         return $resultData;
     }
 
-    public function getDailyReportByMenuId($menuId,$request,$filter)
+    public function getDailyReportByMenuId($menuId, $request, $filter)
     {
         $menu = $this->foodMenuRepo->getById($menuId);
-        if(!$menu){
+        if (!$menu) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        $orderDetails = $this->foodDailyReportRepo->getDailyReportByMenuId($menuId,$request,$filter);
+        $orderDetails = $this->foodDailyReportRepo->getDailyReportByMenuId($menuId, $request, $filter);
         $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
-        return ['menu' => $menu , 'orderDetails' => $orderDetails['resultData']];
+
+        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData']];
     }
 
-    public function getDailyOrderListByMenuId($menuId,$request,$date,$filter)
+    public function getDailyOrderListByMenuId($menuId, $request, $date, $filter)
     {
         $menu = $this->foodMenuRepo->getById($menuId);
-        if(!$menu){
+        if (!$menu) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        return $this->foodDailyReportRepo->getDailyOrderListByMenuId($menuId,$request,$date,$filter);
+
+        return $this->foodDailyReportRepo->getDailyOrderListByMenuId($menuId, $request, $date, $filter);
     }
 
-    public function getDailyReport($request)
+    public function getDailyReport($request, $date, $filter)
     {
-        $this->foodDailyReportRepo->getDailyReport($request)
+        return $this->foodDailyReportRepo->getDailyReport($request, $date, $filter);
     }
 }
