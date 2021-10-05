@@ -49,4 +49,9 @@ class FoodDailyReportService {
         }
         return $this->foodDailyReportRepo->getDailyOrderListByMenuId($menuId,$request,$date,$filter);
     }
+
+    public function getDailyReport($request)
+    {
+        $this->foodDailyReportRepo->getDailyReport($request)
+    }
 }
