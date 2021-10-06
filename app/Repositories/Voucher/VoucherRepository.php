@@ -44,58 +44,24 @@ class VoucherRepository extends BaseRepository
         ]);
 
         foreach ($request->details as $item) {
-            if($order->service_category_id == 1){
-                $lineTotal = 0;
-                if ($item['discountAmount'] == 0 || $item['discountAmount'] == null || $item['discountAmount'] == '') {
-                    $lineTotal = ($item['price'] * $item['qty']) - ($item['price'] * $item['qty'] * $item['discountPercent'] / 100);
-                } else {
-                    $lineTotal = ($item['price'] * $item['qty']) - $item['discountAmount'];
-                }
-    
-                $data = [];
-                $data['voucher_master_id'] = $resultMaster->id;
-                $data['service_type_id'] = $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'];
-                $data['sub_service_category_id'] = $item['subServiceCatId'] == null ? 0 : $item['subServiceCatId'];
-                $data['price'] = $item['price'];
-                $data['discount_percent'] = $item['discountPercent'] ?? "";
-                $data['discount_amount'] = $item['discountAmount'];
-                $data['line_total'] = $lineTotal;
-                $data['description'] = $item['description'];
-                $data['free_text'] = $item['isFreeText'];
-                
-                $this->plumbingQuotationRepo->storeVoucherDetails($data);
+            $lineTotal = 0;
+            if ($item['discountAmount'] == 0 || $item['discountAmount'] == null || $item['discountAmount'] == '') {
+                $lineTotal = ($item['price'] * $item['qty']) - ($item['price'] * $item['qty'] * $item['discountPercent'] / 100);
             } else {
-                $lineTotal = 0;
-                if ($item['discountAmount'] == 0 || $item['discountAmount'] == null || $item['discountAmount'] == '') {
-                    $lineTotal = ($item['price'] * $item['qty']) - ($item['price'] * $item['qty'] * $item['discountPercent'] / 100);
-                } else {
-                    $lineTotal = ($item['price'] * $item['qty']) - $item['discountAmount'];
-                }
-    
-                $data = [];
-                $data['voucher_master_id'] = $resultMaster->id;
-                $data['service_type_id'] = $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'];
-                $data['price'] = $item['price'];
-                $data['discount_percent'] = $item['discountPercent'] ?? "";
-                $data['discount_amount'] = $item['discountAmount'];
-                $data['line_total'] = $lineTotal;
-                $data['description'] = $item['description'];
-                $data['free_text'] = $item['isFreeText'];
-                $data['qty'] = $item['qty'];
-                
-                if (isset($order->survey_status) && $order->survey_status == $this->surveyDoneStatus) {
-                    if($order->service_category_id == 1)
-                    {
-                        $this->voucherAirconDetail->create($data);
-                    }
-                } else {
-                    $data['foc'] = $item['isFoc'];
-                    $this->vourcharDetailModel->create($data);
-                }
+                $lineTotal = ($item['price'] * $item['qty']) - $item['discountAmount'];
             }
-
-            
-
+    
+            $data = [];
+            $data['voucher_master_id'] = $resultMaster->id;
+            $data['service_type_id'] = $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'];
+            $data['sub_service_category_id'] = $item['subServiceCatId'] == null ? 0 : $item['subServiceCatId'];
+            $data['price'] = $item['price'];
+            $data['discount_percent'] = $item['discountPercent'] ?? "";
+            $data['discount_amount'] = $item['discountAmount'];
+            $data['line_total'] = $lineTotal;
+            $data['description'] = $item['description'];
+            $data['free_text'] = $item['isFreeText'];
+            $this->plumbingQuotationRepo->storeVoucherDetails($data);
         }
 
         if (isset($order->survey_status) && $order->survey_status == config('enums.survey.done')) {
