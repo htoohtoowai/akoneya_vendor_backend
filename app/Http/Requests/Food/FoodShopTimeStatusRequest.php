@@ -23,10 +23,15 @@ class FoodShopTimeStatusRequest extends BaseRequest
      */
     public function rules()
     {
-        return [
-            'status' => 'required',
-            'closeStartDate' => 'required_if:status,3|date_format:Y-m-d|after:yesterday',
-            'closeEndDate' => 'required_if:status,3|date_format:Y-m-d|after:closeStartDate'
-        ];
+        if($this->request->get('status') != config('enums.foodShop.openCloseStatus.closeByDateRange')){
+            $rules = [ 'status' => 'required' ];
+        }else{
+            $rules = [
+                'status' => 'required',
+                'closeStartDate' => 'required|date_format:Y-m-d|after:yesterday',
+                'closeEndDate' => 'required|date_format:Y-m-d|after:closeStartDate'
+            ];
+        }
+        return $rules;
     }
 }

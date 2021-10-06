@@ -102,6 +102,13 @@ class FoodShopService
             ]);
         }
 
+        if($request->status == $this->open){
+            return $foodShop->update([
+                'status' => $request->status,
+                'close_today_date' => null
+            ]);
+        }
+
         return $foodShop->update([
             'status' => $request->status
         ]);
