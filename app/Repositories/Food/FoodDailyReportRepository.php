@@ -103,7 +103,7 @@ class FoodDailyReportRepository extends BaseRepository
                                 ->whereBetween('created_at', [$startDate, $endDate])
                                 ->select('order_status', 'created_at', DB::raw('DATE_FORMAT(created_at, "%H") as formatted_date'), 'food_order_details.*', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
                                 ->filter($filter)
-                                ->orderBy('formatted_date')->get();
+                                ->groupBy('formatted_date')->orderBy('formatted_date')->get();
 
         $rawQuery = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                                 ->where('service_category_id', config('enums.serviceCategory.foodshop'))
