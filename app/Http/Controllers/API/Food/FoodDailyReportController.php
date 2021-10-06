@@ -69,6 +69,7 @@ class FoodDailyReportController extends Controller
         if ($request->date) {
             $date = $request->date;
         }
+        dd($this->foodDailyReportService->getDailyReport($request, $date, $filter));
 
         return $this->httpResponseUtility->successResponse(new DailyReportResourceCollection($this->foodDailyReportService->getDailyReport($request, $date, $filter)['order'], $this->foodDailyReportService->getDailyReport($request, $date, $filter)['allOrder'], $this->foodDailyReportService->getDailyReport($request, $date, $filter)['successOrder'], $this->foodDailyReportService->getDailyReport($request, $date, $filter)['cancelOrder']));
     }
