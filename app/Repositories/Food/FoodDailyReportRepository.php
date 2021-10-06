@@ -96,13 +96,13 @@ class FoodDailyReportRepository extends BaseRepository
 
         $shop = $this->foodShopModel->where('vendor_id', $userInfo->vendor_id)->select('available_from', 'available_to')->first();
 
-        $startDate = $date.' '.$shop->available_from;
+        $startDate = $date.$shop->available_from;
 
         $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $startDate)->format('Y-m-d H:i:s');
 
-        $endDate = $date.' '.$shop->available_to;
+        $endDate = $date.$shop->available_to;
         $endDate = Carbon::createFromFormat('Y-m-d H:i:s', $endDate)->format('Y-m-d H:i:s');
-        dd($endDate);
+
         $order = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                                 ->where('service_category_id', config('enums.serviceCategory.foodshop'))
                                 ->whereBetween('created_at', [$startDate, $endDate])
