@@ -98,10 +98,9 @@ class FoodDailyReportRepository extends BaseRepository
 
         $startDate = $date.$shop->available_from;
         $endDate = $date.$shop->available_to;
-
         $order = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                                 ->where('service_category_id', config('enums.serviceCategory.foodshop'))
-                                ->whereBetween('date(created_at) = ?', [Carbon::createFromFormat('Y-m-d H:i:s', $startDate)->format('Y-m-d H:i:s'), Carbon::createFromFormat('Y-m-d H:i:s', $endDate)->format('Y-m-d H:i:s')])
+                                ->whereBetween('created_at', [Carbon::createFromFormat('Y-m-d H:i:s', $startDate), Carbon::createFromFormat('Y-m-d H:i:s', $endDate)])
                                 // ->select('order_status', 'created_at', DB::raw('DATE_FORMAT(created_at, "%H") as formatted_date'), 'food_order_details.*', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
                                 ->filter($filter)
                                 ->get();
