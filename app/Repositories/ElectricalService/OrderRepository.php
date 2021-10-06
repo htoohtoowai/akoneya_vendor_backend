@@ -63,9 +63,9 @@ class OrderRepository extends BaseRepository
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->electricalServiceId)->pluck('order_id');
     }
 
-    public function getOrderList($filter, $nextId = 0, $zones, $township, $orderVendorInfo, $isIndividual)
+    public function getOrderList($filter, $nextId = 0, $zones, $township, $orderVendorInfo, $isIndividual, $surveyStatus)
     {
-        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $isIndividual) {
+        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $isIndividual, $surveyStatus) {
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
@@ -79,11 +79,11 @@ class OrderRepository extends BaseRepository
                     $q->orWhere('order_status', $this->pendingStatus);
                 });
             }
-            $query->where('survey_status', '<>', config('enums.survey.survey'));
+            $query->where('survey_status', ($surveyStatus)?config('enums.survey.survey'):config('enums.survey.notSurvey'));
             $query->where('vendor_id', 0);
             $query->where('order_status', $this->pendingStatus);
             $query->where('is_individual', $isIndividual);
-            if (!$request->surveyStatus) {
+            if (!$surveyStatus) {
                 $query->whereIn('zone_id', $zones);
                 $query->whereIn('township_id', $township);
             }

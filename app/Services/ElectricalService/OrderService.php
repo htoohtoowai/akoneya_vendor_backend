@@ -42,7 +42,10 @@ class OrderService
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        if (!$request->surveyStatus) {
+        $zones=[];
+        $township = [];
+        $surveyStatus =(boolean)$request->surveyStatus;
+        if (!(boolean)$request->surveyStatus) {
             $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->electricalServiceCatId);
 
             if ($areas->isEmpty()) {
@@ -62,7 +65,7 @@ class OrderService
 
         $nextId = $request->nextId;
        
-        $orders = $this->orderRepo->getOrderList($filter, (int) $nextId, $zones, $township, $orderVendorInfo, $vendor->is_individual);
+        $orders = $this->orderRepo->getOrderList($filter, (int) $nextId, $zones, $township, $orderVendorInfo, $vendor->is_individual, $surveyStatus);
 
         $totalCount = $orders->count();
         if ($totalCount > 10) {
