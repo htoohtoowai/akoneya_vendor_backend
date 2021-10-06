@@ -73,7 +73,10 @@ class OrderRepository extends BaseRepository
         if (!$avaService) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        if (!$request->surveyStatus) {
+        $zones = [];
+        $township= [];
+        $surveyStatus = (bool)$request->surveyStatus;
+        if (!$surveyStatus) {
             $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->airconServiceId);
 
             if ($areas->isEmpty()) {
@@ -91,7 +94,7 @@ class OrderRepository extends BaseRepository
 
         $nextId = $request->nextId;
 
-        $getAll = Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $getOrderVendorInfo) {
+        $getAll = Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $getOrderVendorInfo, $surveyStatus) {
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
@@ -103,10 +106,10 @@ class OrderRepository extends BaseRepository
                     $q->orWhere('order_status', $this->pendingStatus);
                 });
             }
-            $query->where('survey_status', '<>', config('enums.survey.survey'));
+            $query->where('survey_status', ($surveyStatus)?config('enums.survey.survey'):config('enums.survey.notSurvey'));
             $query->where('vendor_id', 0);
             $query->where('order_status', $this->pendingStatus);
-            if (!$request->surveyStatus) {
+            if (!$surveyStatus) {
                 $query->whereIn('zone_id', $zones);
                 $query->whereIn('township_id', $township);
             }
