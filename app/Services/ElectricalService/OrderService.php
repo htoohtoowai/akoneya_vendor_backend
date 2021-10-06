@@ -42,16 +42,19 @@ class OrderService
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->electricalServiceCatId);
+        if (!$request->surveyStatus) {
+            $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->electricalServiceCatId);
 
-        if ($areas->isEmpty()) {
-            return ['result' => [], 'nextId' => null];
+            if ($areas->isEmpty()) {
+                return ['result' => [], 'nextId' => null];
+            }
+    
+            foreach ($areas as $area) {
+                $zones[] = $area->zone_id;
+                $township[] = $area->township_id;
+            }
         }
-
-        foreach ($areas as $area) {
-            $zones[] = $area->zone_id;
-            $township[] = $area->township_id;
-        }
+        
        
         $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
 

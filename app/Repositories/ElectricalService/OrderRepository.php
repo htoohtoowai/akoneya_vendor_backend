@@ -83,8 +83,10 @@ class OrderRepository extends BaseRepository
             $query->where('vendor_id', 0);
             $query->where('order_status', $this->pendingStatus);
             $query->where('is_individual', $isIndividual);
-            // $query->whereIn('zone_id', $zones);
-            // $query->whereIn('township_id', $township);
+            if (!$request->surveyStatus) {
+                $query->whereIn('zone_id', $zones);
+                $query->whereIn('township_id', $township);
+            }
         })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
     }
 
