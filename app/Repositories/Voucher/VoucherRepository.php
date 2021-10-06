@@ -62,14 +62,7 @@ class VoucherRepository extends BaseRepository
             $data['description'] = $item['description'];
             $data['free_text'] = $item['isFreeText'];
             $data['qty'] = $item['qty'];
-            
-            if (isset($order->survey_status) && $order->survey_status == $this->surveyDoneStatus) {
-                $this->voucherAirconDetail->create($data);
-            } else {
-                $data['foc'] = $item['isFoc'];
-                $this->vourcharDetailModel->create($data);
-            }
-
+            $this->voucherAirconDetail->create($data);
         }
 
         if (isset($order->survey_status) && $order->survey_status == config('enums.survey.done')) {
