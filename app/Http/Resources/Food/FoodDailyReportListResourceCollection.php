@@ -3,17 +3,22 @@
 namespace App\Http\Resources\Food;
 
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use App\Http\Resources\BaseResourceCollection;
 
 class FoodDailyReportListResourceCollection extends ResourceCollection
 {
-    /**
-     * Transform the resource collection into an array.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array
-     */
+    use BaseResourceCollection;
     public function toArray($request)
     {
-        return parent::toArray($request);
+        return [
+            'date' => $this->date,
+            'menu' => [
+                'id' => $this->menu->id,
+                'name' =>  $this->menu->name,
+                'orderedQtyCount' => $this->menu->orderedQtyCount
+            ],
+            'data' => $this->collection->toArray(),
+            // 'pagination' => $this->pagination,
+        ];
     }
 }

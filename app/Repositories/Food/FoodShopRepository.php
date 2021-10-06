@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Repositories\Food;
 
-use App\Repositories\BaseRepository;
 use App\Models\Foods\FoodShop;
+use App\Repositories\BaseRepository;
 
 class FoodShopRepository extends BaseRepository
 {

@@ -212,5 +212,7 @@ return [
         'coverLetter'=>'This is cover letter'
     ],
     'customerId'=>1,
-    'isIndividual'=>1
+    'isIndividual'=>1,
+    'orderType'=>1,
+    
 ];

@@ -14,7 +14,7 @@ class FoodDailyMenuReportListResourceCollection extends ResourceCollection
         return [
             'date' => $this->date,
             'data' => $this->collection->toArray(),
-            'pagination' => $this->pagination,
+            // 'pagination' => $this->pagination,
         ];
     }
 }
