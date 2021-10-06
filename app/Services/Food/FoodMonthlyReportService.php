@@ -2,14 +2,13 @@
 
 namespace App\Services\Food;
 
-use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
-use App\Repositories\Food\FoodMonthlyReportRepository;
 use App\Repositories\Food\FoodMenuRepository;
+use App\Repositories\Food\FoodMonthlyReportRepository;
 
 class FoodMonthlyReportService
 {
-    public function __construct(FoodMonthlyReportRepository $foodMonthlyReportRepo,FoodMenuRepository $foodMenuRepo)
+    public function __construct(FoodMonthlyReportRepository $foodMonthlyReportRepo, FoodMenuRepository $foodMenuRepo)
     {
         $this->foodMonthlyReportRepo = $foodMonthlyReportRepo;
         $this->foodMenuRepo = $foodMenuRepo;
@@ -19,7 +18,7 @@ class FoodMonthlyReportService
     public function getMonthlyReportMenu($request, $filter)
     {
         $resultData = [];
-        $totalOrderCount = 0 ;
+        $totalOrderCount = 0;
         $foodMenu = $this->foodMonthlyReportRepo->getMonthlyReportMenu($request, $filter);
         $menus = $foodMenu->groupBy('food_shop_category_id');
         foreach ($menus as $indexOne => $menu) {
@@ -27,31 +26,36 @@ class FoodMonthlyReportService
                 $resultData[$indexOne]['category']['name'] = optional($this->foodMonthlyReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
                 $resultData[$indexOne]['menu'] = $menu;
             }
-            $resultData[$indexOne]['category']['menuCount']= $menu->count();
+            $resultData[$indexOne]['category']['menuCount'] = $menu->count();
         }
+
         return $resultData;
     }
 
-    public function getMonthlyReportByMenuId($menuId,$request,$filter)
+    public function getMonthlyReportByMenuId($menuId, $request, $filter)
     {
         $menu = $this->foodMenuRepo->getById($menuId);
-        if(!$menu){
+        if (!$menu) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        $orderDetails = $this->foodMonthlyReportRepo->getMonthlyReportByMenuId($menuId,$request,$filter);
-        $menu->orderedQtyCount=$orderDetails['getAll']->sum('qty');
-       
-        return ['menu' => $menu , 'orderDetails' => $orderDetails['resultData']];
+        $orderDetails = $this->foodMonthlyReportRepo->getMonthlyReportByMenuId($menuId, $request, $filter);
+        $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
+
+        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData']];
     }
 
-    public function getMonthlyOrderListByMenuId($menuId,$request,$date,$filter)
+    public function getMonthlyOrderListByMenuId($menuId, $request, $date, $filter)
     {
         $menu = $this->foodMenuRepo->getById($menuId);
-        if(!$menu){
+        if (!$menu) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
-        return $this->foodMonthlyReportRepo->getMonthlyOrderListByMenuId($menuId,$request,$date,$filter);
-    }
-    
 
+        return $this->foodMonthlyReportRepo->getMonthlyOrderListByMenuId($menuId, $request, $date, $filter);
+    }
+
+    public function getMonthlyReport($request, $filter)
+    {
+        return $this->foodMonthlyReportRepo->getMonthlyReport($request, $filter);
+    }
 }
