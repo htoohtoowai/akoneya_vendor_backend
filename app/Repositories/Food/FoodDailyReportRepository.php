@@ -102,7 +102,7 @@ class FoodDailyReportRepository extends BaseRepository
 
         $endDate = $date.' '.$shop->available_to;
         $endDate = Carbon::createFromFormat('Y-m-d H:i:s', $endDate)->format('Y-m-d H:i:s');
-
+        dd($endDate);
         $order = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                                 ->where('service_category_id', config('enums.serviceCategory.foodshop'))
                                 ->whereBetween('created_at', [$startDate, $endDate])
