@@ -168,6 +168,7 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::get('/{menuId}/orders', 'FoodDailyReportController@getDailyOrderListByMenuId');
             });
             Route::get('/daily-report','FoodDailyReportController@getDailyReport');
+            Route::get('/daily-report/export-excel','FoodDailyReportController@getDailyExportExcel');
             
         });
 

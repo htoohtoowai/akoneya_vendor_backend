@@ -8,6 +8,9 @@ use App\Repositories\BaseRepository;
 use App\User;
 use Carbon\Carbon;
 use DB;
+use App\Exports\FoodShopExport;
+use App\Exports\FoodOrderExport;
+use Maatwebsite\Excel\Facades\Excel;
 class FoodMonthlyReportRepository extends BaseRepository
 {
     public function __construct(FoodShopCategory $foodCategoryModel,Order $orderModel)
@@ -83,6 +86,7 @@ class FoodMonthlyReportRepository extends BaseRepository
     {
         
         $orderDay =  Carbon::parse($date.'-'.$request->orderDay)->format('Y-m-d');
+        // $this->export();
         return $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
         ->join('food_order_details','food_order_details.order_id','=','orders.id')
         ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
@@ -91,5 +95,12 @@ class FoodMonthlyReportRepository extends BaseRepository
         ->select('orders.*','orders.created_at')
         ->filter($filter)->orderBy('orders.id','desc')->get();
 
+    }
+
+    public function export() 
+    {
+        return Excel::download(new FoodOrderExport, 'foodShop.xlsx');
+        // return Excel::store(new FoodShopExport, 'foodShops.xlsx', 's3');
+        // return (new FoodOrderExport(2018))->download('invoices.xlsx');
     }
 }

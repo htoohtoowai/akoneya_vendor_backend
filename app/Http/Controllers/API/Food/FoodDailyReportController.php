@@ -8,6 +8,7 @@ use App\Services\Food\FoodDailyReportService;
 use App\Http\Requests\Food\FoodDailyReportRequest;
 use App\Http\Requests\Food\FoodDailyOrderRequest;
 use App\Http\Requests\Food\DailyReportRequest;
+use App\Http\Requests\Food\DailyExcelRequest;
 use App\Filters\Food\FoodDailyReportFilter;
 use App\Filters\Food\FoodDailyReportMenuFilter;
 use App\Filters\Food\FoodDailyReportOrderFilter;
@@ -16,6 +17,7 @@ use App\Http\Resources\Food\FoodDailyReportListResourceCollection;
 use App\Http\Resources\Food\FoodDailyReportOrderListResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use Carbon\Carbon;
+
 
 class FoodDailyReportController extends Controller
 {
@@ -67,5 +69,11 @@ class FoodDailyReportController extends Controller
     public function getDailyReport(DailyReportRequest $request)
     {
         $this->foodDailyReportService->getDailyReport($request);
+    }
+
+    public function getDailyExportExcel(DailyExcelRequest $request)
+    {
+        $this->foodDailyReportService->getDailyExportExcel($request);
+        return $this->httpResponseUtility->successResponse();
     }
 }

@@ -52,6 +52,11 @@ class FoodDailyReportService {
 
     public function getDailyReport($request)
     {
-        $this->foodDailyReportRepo->getDailyReport($request)
+        $this->foodDailyReportRepo->getDailyReport($request);
+    }
+
+    public function getDailyExportExcel($request)
+    {
+        $this->foodDailyReportRepo->getDailyExportExcel($request);
     }
 }

@@ -7,6 +7,8 @@ use App\Models\Foods\FoodShopCategory;
 use App\Models\Order;
 use Carbon\Carbon;
 use DB;
+use App\Exports\FoodDailyExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class FoodDailyReportRepository extends BaseRepository {
 
@@ -96,4 +98,21 @@ class FoodDailyReportRepository extends BaseRepository {
         # code...
     }
 
+    public function getDailyExportExcel($request)
+    {
+        $query = $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details','food_order_details.order_id','=','orders.id')
+                ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
+                ->where('orders.vendor_id','=',6)
+                ->select('food_order_details.*','orders.created_at','orders.order_status','orders.order_code','food_menus.name');
+                if(!$request->date){
+                    $query->whereDate('created_at',Carbon::today());
+                }else{
+                    $query->whereDate('created_at',$request->date);
+                }
+        $getAll = $query->orderBy('created_at')->get();
+
+        return Excel::download(new FoodDailyExport($getAll), 'foodShop.xlsx');
+        
+    }
 }
