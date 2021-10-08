@@ -99,14 +99,16 @@ Route::group(['middleware' => 'localization'], function () {
         Route::get('housekeeping/orders', 'API\HouseKeeping\OrderController@getHouseKeepingOrderList');
 
         Route::group(['prefix' => 'housekeeping'], function () {
-            Route::get('quotations', 'API\HouseKeeping\QuotationController@index');
-            Route::get('orders/{id}/quotations', 'API\HouseKeeping\QuotationController@getQuotationListByOrderId');
+            Route::get('quotations/list', 'API\HouseKeeping\QuotationController@index');
+            Route::get('orders/{id}/quotation-history', 'API\HouseKeeping\QuotationController@getQuotationListByOrderId');
             Route::get('quotations/{id}', 'API\HouseKeeping\QuotationController@show');
             Route::post('orders/{id}/quotations/create', 'API\HouseKeeping\QuotationController@create');
             Route::put('orders/{id}/quotations/{quotationId}/accept', 'API\HouseKeeping\QuotationController@accept');
             Route::post('orders/confirm', 'API\HouseKeeping\QuotationController@confirm');
+            Route::get('survey-list', 'API\HouseKeeping\QuotationController@surveyList');
+            Route::get('orders/{id}/survey-informations', 'API\HouseKeeping\QuotationController@surveyInformations');
         });
-
+        
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
         Route::get('order/{id}/comments', 'API\Comment\CommentController@getCommentsByOrderId');
         Route::put('order/{id}/comments/{commentId}', 'API\Comment\CommentController@updateCommentsByOrderId');
@@ -120,6 +122,7 @@ Route::group(['middleware' => 'localization'], function () {
             Route::post('/time-setup/change-status', 'FoodShopController@changeTimeSetupStatus');
             Route::get('/top-selling-dish', 'FoodOrderController@getTopSellingDish');
 
+            
             Route::get('check-setup', 'FoodShopServiceController@checkSetup');
             Route::group(['prefix' => 'food-menu'], function () {
                 Route::get('/', 'FoodMenuController@getAllFoodMenu');

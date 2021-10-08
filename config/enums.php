@@ -46,6 +46,9 @@ return [
         'riderPickup' => 8,
         'completeDelivered' => 10,
         'close' => 11,
+        'finishCook' => 6,
+        'arrivedAtShop' => 7,
+        'riderPickup' => 8,
     ],
     'serviceCategory' => [
         'aircon' => 1,
@@ -115,23 +118,23 @@ return [
     ],
     'survey' => [
         'notSurvey' => 0,
-        'survey' => 1,
-        'pending' => 2,
-        'done' => 3,
+        'survey'    => 1,
+        'pending'   => 2,
+        'done'      => 3
     ],
     'quotation' => [
-        'createdByVendor' => 0,
-        'sendToCustomer' => 1,
-        'rejectCustomer' => 2,
-        'acceptCustomer' => 3,
-        'rejectOperator' => 4,
-        'acceptOperator' => 5,
-        'acceptVendor' => 6,
+        'createdByVendor'   => 0,
+        'sendToCustomer'    => 1,
+        'rejectCustomer'    => 2,
+        'acceptCustomer'    => 3,
+        'rejectOperator'    => 4,
+        'acceptOperator'    => 5,
+        'acceptVendor'      => 6
     ],
     'voucher' => [
-        'createdByVendor' => 0,
-        'sendToCustomer' => 1,
-        'PaidVoucherByCustomer' => 2,
+        'createdByVendor'   => 0,
+        'sendToCustomer'    => 1,
+        'PaidVoucherByCustomer'       => 2
     ],
     'order' => [
         'pending' => 0,
