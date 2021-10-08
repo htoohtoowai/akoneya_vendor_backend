@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Repositories\PlumbingService\ServiceCategoryRepository;
+use App\Repositories\ServiceCategoryRepository;
 use App\Repositories\ClientNotificationCategoryRepository;
 use App\Repositories\ClientNotificationRepository;
 use App\Repositories\ClientDeviceTokenRepository;
