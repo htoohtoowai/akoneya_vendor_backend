@@ -12,9 +12,9 @@ class AddAddressLatitudeToOrdersTable extends Migration
      * @return void
      */
     public function up()
-    {
+    { 
         Schema::table('orders', function (Blueprint $table) {
-            $table->double('address_latitude')->after('is_individual');
+            $table->double('address_latitude')->after('is_individual')->nullable();
         });
     }
 

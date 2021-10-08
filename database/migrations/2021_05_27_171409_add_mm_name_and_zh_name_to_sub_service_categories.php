@@ -27,9 +27,11 @@ class AddMmNameAndZhNameToSubServiceCategories extends Migration
     public function down()
     {
         Schema::table('sub_service_categories', function (Blueprint $table) {
-            // $table->dropColumn('mm_name');
-            // $table->dropColumn('zh_name');
+            $table->dropColumn('mm_name');
+        });
 
+        Schema::table('sub_service_categories', function (Blueprint $table) {
+            $table->dropColumn('zh_name');
         });
     }
 }

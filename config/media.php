@@ -2,18 +2,21 @@
 <?php
 
 return [
-    "newsfeed" => [
-        "directory" => "newsfeeds",
-        "maxUploadLimit" => 4
+    'profile' => [
+        'directory' => 'uaa/coverphotos',
     ],
-    "newsfeedComment" => [
-        "directory" => "newsfeeds/comments",
-        "maxUploadLimit" => 1
+    'service' => [
+        'serviceTypes' => 'vendors/serviceTypes',
     ],
-    "profile" => [
-        "directory" => "uaa/coverphotos",
+    'voucherSignDirectory' => 'vouchers',
+    'foodShop' => [
+        'post' => [
+            'directory' => 'vendors/foodShop/posts',
+            'maxUploadLimit' => 4,
+            'minUploadLimit' => 1,
+        ],
+        'menu' => [
+            'directory' => 'vendors/foodShop/menus',
+        ],
     ],
-    "service" => [
-        "serviceTypes" => "vendors/serviceTypes",
-    ]
 ];

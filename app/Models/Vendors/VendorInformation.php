@@ -2,6 +2,7 @@
 
 namespace App\Models\Vendors;
 
+use App\Models\Foods\FoodShop;
 use Illuminate\Database\Eloquent\Model;
 
 class VendorInformation extends Model
@@ -13,6 +14,11 @@ class VendorInformation extends Model
     public function vendorUsers()
     {
         return $this->hasMany(VendorUser::class, 'vendor_id');
+    }
+
+    public function foodShop()
+    {
+        return $this->hasOne(FoodShop::class,'vendor_id','id');
     }
 
 }

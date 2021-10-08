@@ -28,6 +28,9 @@ class AddDescriptionIspackageColumnToServiceTypesTable extends Migration
     {
         Schema::table('service_types', function (Blueprint $table) {
             $table->dropColumn('service_description');
+        });
+
+        Schema::table('service_types', function (Blueprint $table) {
             $table->dropColumn('is_package');
         });
     }

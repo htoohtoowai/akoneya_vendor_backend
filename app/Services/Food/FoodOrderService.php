@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Services\Food;
+
+use App\Exceptions\BadRequestException;
+use App\Exceptions\NotFoundException;
+use App\Repositories\Food\FoodOrderRepository;
+use App\Repositories\TransactionRepository;
+
+class FoodOrderService
+{
+    public function __construct(FoodOrderRepository $foodOrderRepo, TransactionRepository $transactionRepo)
+    {
+        $this->foodOrderRepo = $foodOrderRepo;
+        $this->transactionRepo = $transactionRepo;
+        $this->foodShopCategoryId = config('enums.serviceCategory.foodshop');
+    }
+
+    public function getAllFoodOrder($foodOrderFilter, $request, $nextId)
+    {
+        $avaService = $this->foodOrderRepo->checkAvailableServiceWithAuthId($this->foodShopCategoryId, $request->auth_user_id);
+
+        if (!$avaService) {
+            throw new BadRequestException(trans('message.vendorServicePermission'));
+        }
+
+        return $this->foodOrderRepo->getAllFoodOrder($foodOrderFilter, $request, $nextId);
+    }
+
+    public function getOrderDeatil($id, $authId)
+    {
+        $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
+
+        $data = $this->foodOrderRepo->getBypostIdAndAuthId($id, $vendorUser->vendor_id);
+        if (!$data) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        return $data;
+    }
+
+    public function confirmOrder($id, $authId, $request)
+    {
+        $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
+        $order = $this->foodOrderRepo->getPendingOrder($id, $vendorUser->vendor_id);
+        if (!$order) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $transaction = $this->transactionRepo->getTransactionData($order->id, config('enums.serviceCategory.foodshop'), $order->vendor_id);
+        if ($transaction) {
+            throw new BadRequestException(trans('message.orderExist'));
+        }
+
+        if($order->order_type == config('enums.orderType.deliver') && $request->deliveryType==config('enums.riderType.akoneyaDeliver')){
+            $this->foodOrderRepo->getRider($order, $vendorUser->vendor_id);
+            $order->update([
+                'order_status' => config('enums.orderStatus.inProgress'),
+                'rider_type' => $request->deliveryType ? $request->deliveryType: null
+            ]);
+        }else{
+            $order->update([
+                'order_status' => config('enums.orderStatus.inProgress'),
+                'rider_type' => $request->deliveryType ? $request->deliveryType: null
+            ]);
+        }
+        
+       
+        $this->transactionRepo->createInprogressTransaction($order, $authId);
+    }
+
+    public function doneOrder($id, $authId)
+    {
+        $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
+
+        $order = $this->foodOrderRepo->getFinishCookOrder($id, $vendorUser->vendor_id);
+
+        if (!$order) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+        
+        $riderorder = $this->foodOrderRepo->getArrivedRider($id);
+
+        if ($riderorder->order_status!=config('enums.riderOrderStatus.arrivedAtShop') && $order->rider_type==config('enums.riderType.akoneyaDeliver')){
+            throw new NotFoundException(trans('message.riderNotArriveMsg'));
+        }
+
+
+        $transaction = $this->transactionRepo->getTransactionData($order->id, config('enums.serviceCategory.foodshop'), $order->vendor_id);
+        if (!$transaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        if($order->rider_type==config('enums.riderType.akoneyaDeliver')){
+            $order->update([
+                'order_status' => config('enums.orderStatus.riderPickup'),
+            ]);
+            $transaction->update([
+                'status' => config('enums.orderStatus.riderPickup'),
+            ]);
+
+        }else{
+
+            $order->update([
+                'order_status' => config('enums.orderStatus.done'),
+            ]);
+            $transaction->update([
+                'status' => config('enums.orderStatus.done'),
+            ]);
+        }
+    }
+
+    public function finishCookOrder($id, $authId)
+    {
+        $vendorUser = $this->foodOrderRepo->getUserInfo($authId);
+
+        $order = $this->foodOrderRepo->getInprogressOrderAndArrivedRider($id, $vendorUser->vendor_id);
+
+        if (!$order) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $transaction = $this->transactionRepo->getTransactionData($order->id, config('enums.serviceCategory.foodshop'), $order->vendor_id);
+
+        if (!$transaction) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $order->update([
+            'order_status' => config('enums.orderStatus.finishCook'),
+        ]);
+        $transaction->update([
+            'status' => config('enums.orderStatus.finishCook'),
+        ]);
+    }
+}

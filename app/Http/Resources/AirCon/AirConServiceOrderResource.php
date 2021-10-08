@@ -17,18 +17,17 @@ class AirConServiceOrderResource extends JsonResource
      */
     public function toArray($request)
     {
-        
         return [
             'id' => $this->id,
             'orderCode' => $this->order_code,
-            'customerName' =>  optional($this->customer->personalInfo)->name,
+            'customerName' => ($this->survey_status!==config('enums.survey.survey')&& $this->survey_status !==config('enums.survey.pending'))?optional($this->customer->personalInfo)->name:null,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'priceDiscount' => $this->point * config('point.airconservice.price_per_point'),
-            'totalPrice' => $this->total_price,
+            'totalPrice' =>$this->total_price,
             'zone' => trans('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
-            'details' => AirConServiceOrderDetailsResource::collection($this->airConServiceOrderDetails)
+            'details' => AirConServiceOrderDetailsResource::collection($this->airConServiceOrderDetails),
         ];
     }
 }

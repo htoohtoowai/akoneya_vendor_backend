@@ -15,7 +15,7 @@ class CreateOrdersTable extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->string('order_code')->unique();
+            $table->string('order_code')->unique()->nullable();
             $table->unsignedBigInteger('vendor_id');
             $table->unsignedBigInteger('customer_id');
             $table->unsignedBigInteger('service_category_id');

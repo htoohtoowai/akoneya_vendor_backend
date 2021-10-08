@@ -6,6 +6,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\TownshipListResource;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\HouseKeeping\HouseKeepingDetailsResource;
+use App\Http\Resources\QuotationResource;
 
 class HouseKeepingOrderResource extends JsonResource
 {
@@ -17,11 +18,10 @@ class HouseKeepingOrderResource extends JsonResource
      */
     public function toArray($request)
     {
-        
         return [
             'id' => $this->id,
             'orderCode' => $this->order_code,
-            'customerName' => optional($this->customer->personalInfo)->name,
+            'customerName' => ($this->survey_status!==config('enums.survey.survey')&& $this->survey_status !==config('enums.survey.pending'))?optional($this->customer->personalInfo)->name:null,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'desireTimeTo' => $this->desire_time_to,
@@ -32,9 +32,11 @@ class HouseKeepingOrderResource extends JsonResource
             'point' => $this->point,
             'pricePerPoint' => config('point.houseKeepingService.price_per_point'),
             'orderStatus' => $this->order_status,
-            'totalPrice' => $this->total_price,
+            'totalPrice' => $this->total_price,//$this->getTotalPrice(),
             'zone' => config('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
+            'quotations'=> QuotationResource::collection($this->quotation)
+
         ];
     }
 }

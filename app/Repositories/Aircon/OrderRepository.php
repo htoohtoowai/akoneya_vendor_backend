@@ -48,11 +48,6 @@ class OrderRepository extends BaseRepository
         return OrderVendor::where('order_id', $order->id)->where('vendor_id', $userInfo->vendor_id)->first();
     }
 
-    public function getPendingOrderById($id)
-    {
-        return $this->model->where('order_status', $this->pendingStatus)->where('id', $id)->first();
-    }
-
     public function orderDetailAccept($id, $vendorId)
     {
         $vendorOrder = $this->getByIdWhenOrderStatusInProgess($id);
@@ -79,24 +74,13 @@ class OrderRepository extends BaseRepository
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->airconServiceId);
-
-        if ($areas->isEmpty()) {
-            return ['result' => [], 'nextId' => null];
-        }
-
-        foreach ($areas as $area) {
-            $zones[] = $area->zone_id;
-            $township[] = $area->township_id;
-        }
-
         $getOrderVendorInfo = $this->orderVendorModel->where('vendor_id', $userInfo->vendor_id)
                                                     ->where('service_category_id', $this->airconServiceId)
                                                     ->pluck('order_id');
 
         $nextId = $request->nextId;
 
-        $getAll = Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $getOrderVendorInfo) {
+        $getAll = Order::filter($filter)->where(function ($query) use ($nextId, $getOrderVendorInfo) {
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
@@ -108,10 +92,9 @@ class OrderRepository extends BaseRepository
                     $q->orWhere('order_status', $this->pendingStatus);
                 });
             }
+            $query->where('survey_status', '<>', config('enums.survey.survey'));
             $query->where('vendor_id', 0);
             $query->where('order_status', $this->pendingStatus);
-            $query->whereIn('zone_id', $zones);
-            $query->whereIn('township_id', $township);
         })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
 
         $totalCount = $getAll->count();
@@ -162,7 +145,6 @@ class OrderRepository extends BaseRepository
             $vendorOrderAvaliable = $this->orderVendorModel->where('order_id', $request->orderId)->where('vendor_id', $vendorUser->vendor_id)->first();
 
             $vendorOrderExist = $this->orderVendorModel->where('order_id', $request->orderId)->first();
-
             if (!$vendorOrderValidate && !$vendorOrderValidate && !$vendorOrderExist || ($vendorOrderValidate && !$vendorOrderAvaliable && $vendorOrderExist)) {
                 throw new NotFoundException(trans('message.orderIdNotFound'));
             }
@@ -408,10 +390,5 @@ class OrderRepository extends BaseRepository
         $vendorUser = $this->vendorUsrModel->where('id', $request->auth_user_id)->first();
 
         return $this->model->where('id', $id)->where('vendor_id', $vendorUser->vendor_id)->first();
-    }
-
-    public function getAreaByOrderId($order, $vendorId)
-    {
-        return ServiceArea::where('zone_id', $order->zone_id)->where('township_id', $order->township_id)->where('vendor_id', $vendorId)->first();
     }
 }

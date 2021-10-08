@@ -28,9 +28,11 @@ class AddMmServiceNameAndZhServiceNameToServiceTypesTable extends Migration
     public function down()
     {
         Schema::table('service_types', function (Blueprint $table) {
-            // $table->dropColumn('mm_service_name');
-            // $table->dropColumn('zh_service_name');
+            $table->dropColumn('mm_service_name');
+        });
 
+        Schema::table('service_types', function (Blueprint $table) {
+            $table->dropColumn('zh_service_name');
         });
     }
 }

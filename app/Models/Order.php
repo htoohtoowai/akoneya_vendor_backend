@@ -2,18 +2,24 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Aircon\AirconOrderDetail;
-use App\Models\Township;
-use App\Models\Customer;
-use App\Models\Transaction;
+use App\Models\Aircon\SurveyInformation;
+use App\Models\Foods\FoodOrderDetail;
 use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
-use App\Models\Service\SubServiceCategory;
+use App\Models\ElectricalService\ElectricalServiceOrderDetails;
+use App\Models\HousekeepingService\SurveyInformation as HousekeepingServiceSurveyInformation;
+use App\Models\PlumbingService\PlumbingServiceOrderDetails;
 use App\Models\Service\ServicePrice;
+use App\Models\Service\SubServiceCategory;
+use App\Models\Vouchers\VoucherMaster;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Rating;
+use App\Models\Quotation;
+use App\PersonalInformation;
 
 class Order extends Model
 {
-    protected $table = "orders";
+    protected $table = 'orders';
 
     protected $guarded = [];
 
@@ -31,6 +37,7 @@ class Order extends Model
     {
         return $this->belongsTo(VendorInformation::class, 'vendor_id', 'id');
     }
+
     public function scopeFilter($query, $filters)
     {
         $filters->apply($query);
@@ -39,6 +46,11 @@ class Order extends Model
     public function customer()
     {
         return $this->belongsTo(Customer::class, 'customer_id', 'id');
+    }
+    
+    public function personalInfo()
+    {
+        return $this->belongsTo(PersonalInformation::class, 'customer_id', 'client_user_id');
     }
 
     public function orderConfirmationInfo()
@@ -70,4 +82,60 @@ class Order extends Model
     {
         return ServicePrice::where('service_category_id', $serviceCategoryId)->where('service_type_id', $serviceTypeId)->where('vendor_id', $vendorId)->pluck('price')->first();
     }
+
+    public function voucherMasters()
+    {
+        return $this->hasMany(VoucherMaster::class, 'order_id');
+    }
+
+    public function lastVoucher()
+    {
+        return $this->voucherMasters()->orderBy('id', 'desc')->first();
+    }
+
+    public function getTotalPrice()
+    {
+        return $this->lastVoucher() ? $this->lastVoucher()->net_amount : $this->total_price;
+    }
+
+    public function customerAddress()
+    {
+        return $this->belongsTo(Address::class, 'address_id', 'id');
+    }
+
+    public function foodOrderDetails()
+    {
+        return $this->hasMany(FoodOrderDetail::class, 'order_id');
+    }
+
+    public function electricalServiceOrderDetails()
+    {
+        return $this->hasMany(ElectricalServiceOrderDetails::class, 'order_id');
+    }
+    
+    public function plumbingServiceOrderDetails()
+    {
+        return $this->hasMany(PlumbingServiceOrderDetails::class, 'order_id');
+    }
+
+    public function orderReview()
+    {
+        return $this->hasOne(Rating::class);
+    }
+
+    public function quotation()
+    {
+        return $this->hasMany(Quotation::class, 'order_id')->where('status', '<>', config('enums.quotation.rejectCustomer'))->where('status', '<>', config('enums.quotation.acceptCustomer'));
+    }
+
+    public function surveys()
+    {
+        return $this->hasMany(SurveyInformation::class , 'order_id');
+    }
+
+    public function hkSurveys()
+    {
+        return $this->hasMany(HousekeepingServiceSurveyInformation::class , 'order_id');
+    }
+
 }

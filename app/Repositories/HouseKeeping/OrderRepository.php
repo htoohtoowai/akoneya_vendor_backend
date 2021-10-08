@@ -106,25 +106,31 @@ class OrderRepository extends BaseRepository
     public function getHouseKeepingOrderListByServiceIdAndAuthId($filter, $request)
     {
         $userInfo = $this->getUserInfo($request->auth_user_id);
+        $surveyStatus = (boolean)$request->surveyStatus;
+        $zones=[] ;
+        $township=[];
+        if (!$surveyStatus) {
+            $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->houseKeepingId);
 
-        $areas = $this->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->houseKeepingId);
-
-        if ($areas->isEmpty()) {
-            return ['result' => [], 'nextId' => null];
+            if ($areas->isEmpty()) {
+                return ['result' => [], 'nextId' => null];
+            }
+    
+            foreach ($areas as $area) {
+                $zones[] = $area->zone_id;
+                $township[] = $area->township_id;
+            }
         }
-
-        foreach ($areas as $area) {
-            $zones[] = $area->zone_id;
-            $township[] = $area->township_id;
-        }
-
+        
         $vendorInformation = $this->vendorInformationModel->where('id', $userInfo->vendor_id)->first();
         $nextId = $request->nextId;
         if ($vendorInformation->is_individual != $this->isIndividual) {
-            $getAll = Order::filter($filter)
+            if (!$surveyStatus) {
+                $getAll = Order::filter($filter)
                         ->whereIn('zone_id', $zones)
                         ->whereIn('township_id', $township)
                         ->where('order_status', $this->pendingStatus)
+                        ->where('survey_status', config('enums.survey.notSurvey'))
                         ->where('service_category_id', $this->houseKeepingId)
                         ->where('vendor_id', $userInfo->vendor_id)
                         ->filter($filter)->where(function ($query) use ($nextId) {
@@ -132,12 +138,26 @@ class OrderRepository extends BaseRepository
                                 $query->where('id', '<=', $nextId);
                             }
                         })->orderBy('id', 'DESC')->limit(10 + 1)->get();
+            } else {
+                $getAll = Order::filter($filter)
+                        ->where('order_status', $this->pendingStatus)
+                        ->where('survey_status', config('enums.survey.survey'))
+                        ->where('service_category_id', $this->houseKeepingId)
+                        ->where('vendor_id', $userInfo->vendor_id)
+                        ->filter($filter)->where(function ($query) use ($nextId) {
+                            if ($nextId != 0) {
+                                $query->where('id', '<=', $nextId);
+                            }
+                        })->orderBy('id', 'DESC')->limit(10 + 1)->get();
+            }
         } else {
-            $getAll = Order::filter($filter)
+            if (!$surveyStatus) {
+                $getAll = Order::filter($filter)
                             ->select('orders.id', 'orders.customer_id', 'orders.zone_id', 'orders.township_id', 'orders.desire_date', 'orders.desire_time', 'orders.total_price', 'orders.point')
                             ->join('order_vendors', 'orders.id', '=', 'order_vendors.order_id')
                             ->whereIn('zone_id', $zones)
                             ->whereIn('township_id', $township)
+                            ->where('survey_status', config('enums.survey.notSurvey'))
                             ->where('order_status', $this->pendingStatus)
                             ->where('orders.service_category_id', $this->houseKeepingId)
                             ->where('order_vendors.vendor_id', $userInfo->vendor_id)
@@ -146,7 +166,20 @@ class OrderRepository extends BaseRepository
                                     $query->where('orders.id', '<=', $nextId);
                                 }
                             })->orderBy('orders.id', 'DESC')->limit(10 + 1)->get();
-
+            } else {
+                $getAll = Order::filter($filter)
+                            ->select('orders.id', 'orders.customer_id', 'orders.zone_id', 'orders.township_id', 'orders.desire_date', 'orders.desire_time', 'orders.total_price', 'orders.point')
+                            ->join('order_vendors', 'orders.id', '=', 'order_vendors.order_id')
+                            ->where('survey_status', config('enums.survey.survey'))
+                            ->where('order_status', $this->pendingStatus)
+                            ->where('orders.service_category_id', $this->houseKeepingId)
+                            ->where('order_vendors.vendor_id', $userInfo->vendor_id)
+                            ->filter($filter)->where(function ($query) use ($nextId) {
+                                if ($nextId != 0) {
+                                    $query->where('orders.id', '<=', $nextId);
+                                }
+                            })->orderBy('orders.id', 'DESC')->limit(10 + 1)->get();
+            }
             $this->estimatePrice($getAll, $userInfo->vendor_id);
         }
 
