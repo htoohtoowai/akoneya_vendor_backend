@@ -44,8 +44,8 @@ return [
         'finishCook' => 6,
         'arrivedAtShop' => 7,
         'riderPickup' => 8,
-        'completeDelivered' => 10 ,
-        'close' => 11
+        'completeDelivered' => 10,
+        'close' => 11,
     ],
     'serviceCategory' => [
         'aircon' => 1,
@@ -77,9 +77,9 @@ return [
         ],
 
         'timeSetup' => [
-            'openingDaily'    => 0,
+            'openingDaily' => 0,
             'weeklyCloseDate' => 1,
-            'daily' => "Mon,Tue,Wed,Thu,Fri,Sat,Sun"
+            'daily' => 'Mon,Tue,Wed,Thu,Fri,Sat,Sun',
         ],
         'openCloseStatus' => [
             'open' => 0,
@@ -92,17 +92,17 @@ return [
             'weekly' => 2,
             'monthly' => 3,
             'yearly' => 4,
-            'dateRange' => 5
+            'dateRange' => 5,
         ],
         'sortingForReport' => [
             'amount' => 1,
-            'quantity' => 2
+            'quantity' => 2,
         ],
         'orderListType' => [
             'all' => 0,
             'success' => 1,
-            'cancel' => 2
-        ]
+            'cancel' => 2,
+        ],
     ],
     'riderType' => [
         'akoneyaDeliver' => 1,
@@ -114,33 +114,33 @@ return [
     ],
     'survey' => [
         'notSurvey' => 0,
-        'survey'    => 1,
-        'pending'   => 2,
-        'done'      => 3
+        'survey' => 1,
+        'pending' => 2,
+        'done' => 3,
     ],
     'quotation' => [
-        'createdByVendor'   => 0,
-        'sendToCustomer'    => 1,
-        'rejectCustomer'    => 2,
-        'acceptCustomer'    => 3,
-        'rejectOperator'    => 4,
-        'acceptOperator'    => 5,
-        'acceptVendor'      => 6
+        'createdByVendor' => 0,
+        'sendToCustomer' => 1,
+        'rejectCustomer' => 2,
+        'acceptCustomer' => 3,
+        'rejectOperator' => 4,
+        'acceptOperator' => 5,
+        'acceptVendor' => 6,
     ],
     'voucher' => [
-        'createdByVendor'   => 0,
-        'sendToCustomer'    => 1,
-        'PaidVoucherByCustomer'       => 2
+        'createdByVendor' => 0,
+        'sendToCustomer' => 1,
+        'PaidVoucherByCustomer' => 2,
     ],
     'order' => [
         'pending' => 0,
         'confirmed' => 1,
-        'done' => 2
+        'done' => 2,
     ],
     'riderOrderStatus' => [
         'acceptedOrder' => 1,
-        'arrivedAtShop' => 2 ,
-        'completeDeliver'=> 3,
+        'arrivedAtShop' => 2,
+        'completeDeliver' => 3,
         'deniedOrder' => 4,
     ],
     'reportStatus' => [

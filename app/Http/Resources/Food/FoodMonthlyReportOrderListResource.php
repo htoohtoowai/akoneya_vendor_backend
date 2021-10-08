@@ -9,7 +9,8 @@ class FoodMonthlyReportOrderListResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
+     *
      * @return array
      */
     public function toArray($request)
@@ -22,7 +23,7 @@ class FoodMonthlyReportOrderListResource extends JsonResource
             'desireTime' => $this->desire_time,
             'createdDate' => strTo24hrFormat($this->created_at),
             'orderType' => $this->order_type,
-            'totalPrice'  => $this->total_price,
+            'totalPrice' => $this->total_price,
         ];
     }
 }

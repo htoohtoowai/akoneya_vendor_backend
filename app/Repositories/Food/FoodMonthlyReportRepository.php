@@ -37,6 +37,12 @@ class FoodMonthlyReportRepository extends BaseRepository
             $query->whereYear('created_at', $getMonth->year);
         }
 
+        if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
+            $query->where(function ($q) {
+                $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+            });
+        }
+
         return $query->orderBy('order_count', 'desc')->get();
     }
 
@@ -59,6 +65,11 @@ class FoodMonthlyReportRepository extends BaseRepository
             $getMonth = Carbon::createFromFormat('Y-m', $request->date);
             $query->whereMonth('created_at', $getMonth->month);
             $query->whereYear('created_at', $getMonth->year);
+        }
+        if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
+            $query->where(function ($q) {
+                $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+            });
         }
         $getAll = $query->orderBy('created_at')->get();
 
@@ -91,7 +102,11 @@ class FoodMonthlyReportRepository extends BaseRepository
         ->where('food_menus.id', '=', $menuId)
         ->whereDate('orders.created_at', $orderDay)
         ->select('orders.*', 'orders.created_at')
-        ->filter($filter)->orderBy('orders.id', 'desc')->get();
+        ->filter($filter)
+        ->where(function ($q) {
+            $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+        })
+        ->orderBy('orders.id', 'desc')->get();
     }
 
     public function getMonthlyReport($request, $filter)
@@ -109,7 +124,11 @@ class FoodMonthlyReportRepository extends BaseRepository
                                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                                 ->select('order_status', 'created_at', 'food_order_details.*', DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as formatted_date'), DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
-                                ->filter($filter)->groupBy('formatted_date')->orderBy('formatted_date')->get();
+                                ->filter($filter)
+                                ->where(function ($q) {
+                                    $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+                                })
+                                ->groupBy('formatted_date')->orderBy('formatted_date')->get();
 
         $rawQuery = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                             ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
@@ -125,7 +144,7 @@ class FoodMonthlyReportRepository extends BaseRepository
 
         $previousOrderCount = $previousMonthQuery->count();
 
-        if (empty($order->toArray())) {
+        if (empty($order->toArray()) && $previousOrderCount == 0) {
             $allOrder = [
                 'prveiousMonthQty' => 0,
                 'nowMonthQty' => 0,
@@ -143,13 +162,15 @@ class FoodMonthlyReportRepository extends BaseRepository
                         ];
         } else {
             if ($previousOrderCount == 0) {
+                $allQuery = $rawQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close'))->orWhere('order_status', config('enums.orderStatus.cancelled')); })->get();
+
                 $allOrder = [
                 'prveiousMonthQty' => 0,
-                'nowMonthQty' => $rawQuery->get()->sum('order_count'),
+                'nowMonthQty' => $allQuery->sum('order_count'),
                 'percent' => 100,
                 ];
 
-                $successQuery = $rawQuery->where(function ($q) {$q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11); })->get();
+                $successQuery = $rawQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close')); })->get();
                 $successOrder = [
                 'prveiousMonthQty' => 0,
                 'nowMonthQty' => $successQuery->sum('order_count'),
@@ -159,7 +180,7 @@ class FoodMonthlyReportRepository extends BaseRepository
                 $cancelOrder = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
-                                ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', 4)->get()->sum('order_count');
+                                ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
 
                 $cancelOrder = [
                 'prveiousMonthQty' => 0,
@@ -167,7 +188,7 @@ class FoodMonthlyReportRepository extends BaseRepository
                 'percent' => 100,
                 ];
             } else {
-                $previousAllOrder = $previousMonthQuery->select('order_status', DB::raw('SUM(qty) as order_count'))->get();
+                $previousAllOrder = $previousMonthQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close'))->orWhere('order_status', config('enums.orderStatus.cancelled')); })->select('order_status', DB::raw('SUM(qty) as order_count'))->get();
 
                 $nowMonthAllCount = $rawQuery->get()->sum('order_count');
                 $previousAllCount = $previousAllOrder->sum('order_count');
@@ -185,9 +206,9 @@ class FoodMonthlyReportRepository extends BaseRepository
                 'percent' => round($allPercent, 1),
                 ];
 
-                $previousSuccessOrder = $previousMonthQuery->where(function ($q) {$q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11); })->select('order_status', DB::raw('SUM(qty) as order_count'))->get();
+                $previousSuccessOrder = $previousMonthQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close')); })->select('order_status', DB::raw('SUM(qty) as order_count'))->get();
 
-                $nowMonthSuccessOrder = $rawQuery->where(function ($q) {$q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11); })->get();
+                $nowMonthSuccessOrder = $rawQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close')); })->get();
 
                 $nowMonthSuccessCount = $nowMonthSuccessOrder->sum('order_count');
                 $previousSuccessCount = $previousSuccessOrder->sum('order_count');
@@ -202,18 +223,18 @@ class FoodMonthlyReportRepository extends BaseRepository
                 $successOrder = [
                 'prveiousMonthQty' => $previousSuccessCount,
                 'nowMonthQty' => $nowMonthSuccessCount,
-                'percent' => $successPercent,
+                'percent' => round($successPercent, 1),
                 ];
 
                 $previousCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                         ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                         ->whereBetween('created_at', [$startOfPreviousMonth, $endOfPreviousMonth])
-                        ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', 4)->get()->sum('order_count');
+                        ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
 
                 $nowMonthCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                         ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                         ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
-                        ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', 4)->get()->sum('order_count');
+                        ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
 
                 $cancelPercent = 0;
                 if ($nowMonthCancelOrderCount > $previousCancelOrderCount) {
@@ -225,7 +246,7 @@ class FoodMonthlyReportRepository extends BaseRepository
                 $cancelOrder = [
                 'prveiousMonthQty' => $previousCancelOrderCount,
                 'nowMonthQty' => $nowMonthCancelOrderCount,
-                'percent' => $cancelPercent,
+                'percent' => round($cancelPercent, 1),
                 ];
             }
         }

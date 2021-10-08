@@ -167,10 +167,19 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::get('/{id}', 'FoodDailyReportController@getDailyReportByMenuId');
                 Route::get('/{menuId}/orders', 'FoodDailyReportController@getDailyOrderListByMenuId');
             });
-            Route::get('/daily-report','FoodDailyReportController@getDailyReport');
+            
             Route::get('/daily-report/export-excel','FoodDailyReportController@getDailyExportExcel');
             
+
+            Route::group(['prefix' => 'date-range-report/menus'], function () {
+                Route::get('/', 'FoodReportController@getReportMenu');
+                Route::get('/{id}', 'FoodReportController@getReportByMenuId');
+                Route::get('/{menuId}/orders', 'FoodReportController@getOrderListByMenuId');
+            });
+
+            Route::get('/daily-report', 'FoodDailyReportController@getDailyReport');
             Route::get('/monthly-report', 'FoodMonthlyReportController@getMonthlyReport');
+            Route::get('/date-range-report', 'FoodReportController@getReportByDateRange');
         });
 
         Route::group(['prefix' => 'electrical-services', 'namespace' => 'API\ElectricalService'], function () {
