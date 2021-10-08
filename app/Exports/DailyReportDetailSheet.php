@@ -38,9 +38,9 @@ class DailyReportDetailSheet implements WithTitle,FromView, WithHeadings, Should
     {
         
         $styleArray = [
-        'font' => [
-        'bold' => true,
-        ]
+            'font' => [
+            'bold' => true,
+            ]
         ];
             
         $styleBorder = [
@@ -50,8 +50,7 @@ class DailyReportDetailSheet implements WithTitle,FromView, WithHeadings, Should
                     'color' => ['rgb' => '000000'],
                 ],
             ],
-        ];
-        
+        ];        
         
         return [
             AfterSheet::class    => function(AfterSheet $event) use ($styleArray,$styleBorder)
@@ -91,7 +90,7 @@ class DailyReportDetailSheet implements WithTitle,FromView, WithHeadings, Should
 
     public function view(): View
     {
-        return view('exports.fooddailyreport', [
+        return view('exports.fooddailyreportdetail', [
             'orderReports' => $this->getAll
         ]);
     }

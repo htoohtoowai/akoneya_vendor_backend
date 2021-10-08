@@ -102,7 +102,7 @@ Route::group(['middleware' => 'localization'], function () {
             Route::get('orders/{id}/quotations', 'API\HouseKeeping\QuotationController@index');
             Route::get('quotations/{id}', 'API\HouseKeeping\QuotationController@show');
         });
-        
+
         Route::post('order/{id}/comment', 'API\Comment\CommentController@orderComment');
         Route::get('order/{id}/comments', 'API\Comment\CommentController@getCommentsByOrderId');
         Route::put('order/{id}/comments/{commentId}', 'API\Comment\CommentController@updateCommentsByOrderId');
@@ -112,10 +112,10 @@ Route::group(['middleware' => 'localization'], function () {
         Route::post('voucher', 'API\Voucher\VoucherController@vocherRecreate');
 
         Route::group(['prefix' => 'food-shops', 'namespace' => 'API\Food'], function () {
-            Route::post('/time-setup','FoodShopController@updateTimeSetup');
-            Route::post('/time-setup/change-status','FoodShopController@changeTimeSetupStatus');
-            Route::get('/top-selling-dish','FoodOrderController@getTopSellingDish');
-                        
+            Route::post('/time-setup', 'FoodShopController@updateTimeSetup');
+            Route::post('/time-setup/change-status', 'FoodShopController@changeTimeSetupStatus');
+            Route::get('/top-selling-dish', 'FoodOrderController@getTopSellingDish');
+
             Route::get('check-setup', 'FoodShopServiceController@checkSetup');
             Route::group(['prefix' => 'food-menu'], function () {
                 Route::get('/', 'FoodMenuController@getAllFoodMenu');
@@ -158,18 +158,19 @@ Route::group(['middleware' => 'localization'], function () {
 
             Route::group(['prefix' => 'monthly-report/menus'], function () {
                 Route::get('/', 'FoodMonthlyReportController@getMonthlyReportMenu');
-                Route::get('/{id}','FoodMonthlyReportController@getMonthlyReportByMenuId');
+                Route::get('/{id}', 'FoodMonthlyReportController@getMonthlyReportByMenuId');
                 Route::get('/{menuId}/orders', 'FoodMonthlyReportController@getMonthlyOrderListByMenuId');
             });
-            
-            Route::group(['prefix' => 'daily-report/menus'],function () {
-                Route::get('/','FoodDailyReportController@getDailyReportMenu');
-                Route::get('/{id}','FoodDailyReportController@getDailyReportByMenuId');
+
+            Route::group(['prefix' => 'daily-report/menus'], function () {
+                Route::get('/', 'FoodDailyReportController@getDailyReportMenu');
+                Route::get('/{id}', 'FoodDailyReportController@getDailyReportByMenuId');
                 Route::get('/{menuId}/orders', 'FoodDailyReportController@getDailyOrderListByMenuId');
             });
             Route::get('/daily-report','FoodDailyReportController@getDailyReport');
             Route::get('/daily-report/export-excel','FoodDailyReportController@getDailyExportExcel');
             
+            Route::get('/monthly-report', 'FoodMonthlyReportController@getMonthlyReport');
         });
 
         Route::group(['prefix' => 'electrical-services', 'namespace' => 'API\ElectricalService'], function () {
@@ -222,7 +223,7 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::get('/{id}/cancelOrder', 'PlumbingServiceOrderController@cancelOrder');
             });
         });
-        
+
         Route::group(['prefix' => 'v1.1'], function () {
             Route::post('airconServices/orders/done', 'API\AirCon\OrderController@airConServiceOrderDone');
             Route::post('housekeeping/orders/done', 'API\HouseKeeping\OrderController@houseKeepingOrderDone');

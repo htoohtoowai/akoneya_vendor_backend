@@ -2,18 +2,18 @@
 
 namespace App\Repositories\Food;
 
-use App\Models\Order;
 use App\Models\Foods\FoodShopCategory;
+use App\Models\Order;
 use App\Repositories\BaseRepository;
-use App\User;
 use Carbon\Carbon;
 use DB;
 use App\Exports\FoodShopExport;
 use App\Exports\FoodOrderExport;
 use Maatwebsite\Excel\Facades\Excel;
+
 class FoodMonthlyReportRepository extends BaseRepository
 {
-    public function __construct(FoodShopCategory $foodCategoryModel,Order $orderModel)
+    public function __construct(FoodShopCategory $foodCategoryModel, Order $orderModel)
     {
         $this->foodCategoryModel = $foodCategoryModel;
         $this->orderModel = $orderModel;
@@ -21,22 +21,23 @@ class FoodMonthlyReportRepository extends BaseRepository
         $this->perPage = config('enums.perPage');
     }
 
-    public function getMonthlyReportMenu($request,$filter)
+    public function getMonthlyReportMenu($request, $filter)
     {
-        $query = $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
-                ->join('food_order_details','food_order_details.order_id','=','orders.id')
-                ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
-                ->select('food_menus.*',DB::raw('SUM(qty) as order_count'))
+        $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->select('food_menus.*', DB::raw('SUM(qty) as order_count'))
                 ->groupBy('food_menu_id')
                 ->filter($filter);
-        if(!$request->date){
-            $query->whereMonth('created_at',Carbon::now()->month);
-        }else{
-            $getMonth = Carbon::createFromFormat('Y-m',$request->date);
-            $query->whereMonth('created_at',$getMonth->month);
-            $query->whereYear('created_at',$getMonth->year);
+        if (!$request->date) {
+            $query->whereMonth('created_at', Carbon::now()->month);
+        } else {
+            $getMonth = Carbon::createFromFormat('Y-m', $request->date);
+            $query->whereMonth('created_at', $getMonth->month);
+            $query->whereYear('created_at', $getMonth->year);
         }
-        return $query->orderBy('order_count','desc')->get();
+
+        return $query->orderBy('order_count', 'desc')->get();
     }
 
     public function getFoodCategoryById($id)
@@ -44,57 +45,192 @@ class FoodMonthlyReportRepository extends BaseRepository
         return $this->foodCategoryModel->find($id);
     }
 
-    public function getMonthlyReportByMenuId($menuId,$request,$filter)
+    public function getMonthlyReportByMenuId($menuId, $request, $filter)
     {
-        $query = $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
-                ->join('food_order_details','food_order_details.order_id','=','orders.id')
-                ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
-                ->where('food_menus.id','=',$menuId)
-                ->select('food_order_details.*','orders.created_at')
+        $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->where('food_menus.id', '=', $menuId)
+                ->select('food_order_details.*', 'orders.created_at')
                 ->filter($filter);
-                if(!$request->date){
-                    $query->whereMonth('created_at',Carbon::now()->month);
-                }else{
-                    $getMonth = Carbon::createFromFormat('Y-m',$request->date);
-                    $query->whereMonth('created_at',$getMonth->month);
-                    $query->whereYear('created_at',$getMonth->year);
-                }
+        if (!$request->date) {
+            $query->whereMonth('created_at', Carbon::now()->month);
+        } else {
+            $getMonth = Carbon::createFromFormat('Y-m', $request->date);
+            $query->whereMonth('created_at', $getMonth->month);
+            $query->whereYear('created_at', $getMonth->year);
+        }
         $getAll = $query->orderBy('created_at')->get();
-              
+
         foreach ($getAll as $key => $data) {
             $getAll[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
         }
 
         $groupByData = $getAll->groupBy('createdAt');
-        $resultData=[];
+        $resultData = [];
         $indexOne = 0;
-        foreach ($groupByData as  $data) {
-         
-           foreach ($data as $indexTwo => $res) {
-
-                $resultData[$indexOne] =  $res;
-           }
-           $resultData[$indexOne]['totalQty'] = $data->sum('qty');
-           $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
-           $indexOne++;
+        foreach ($groupByData as $data) {
+            foreach ($data as $indexTwo => $res) {
+                $resultData[$indexOne] = $res;
+            }
+            $resultData[$indexOne]['totalQty'] = $data->sum('qty');
+            $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
+            ++$indexOne;
         }
-    
-        return ['resultData' => $resultData,'getAll' => $getAll];
+
+        return ['resultData' => $resultData, 'getAll' => $getAll];
     }
 
-    public function getMonthlyOrderListByMenuId($menuId,$request,$date,$filter)
+    public function getMonthlyOrderListByMenuId($menuId, $request, $date, $filter)
     {
-        
-        $orderDay =  Carbon::parse($date.'-'.$request->orderDay)->format('Y-m-d');
-        // $this->export();
-        return $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
-        ->join('food_order_details','food_order_details.order_id','=','orders.id')
-        ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
-        ->where('food_menus.id','=',$menuId)
-        ->whereDate('orders.created_at',$orderDay)
-        ->select('orders.*','orders.created_at')
-        ->filter($filter)->orderBy('orders.id','desc')->get();
+        $orderDay = Carbon::parse($date.'-'.$request->orderDay)->format('Y-m-d');
 
+        return $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+        ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+        ->where('food_menus.id', '=', $menuId)
+        ->whereDate('orders.created_at', $orderDay)
+        ->select('orders.*', 'orders.created_at')
+        ->filter($filter)->orderBy('orders.id', 'desc')->get();
+    }
+
+    public function getMonthlyReport($request, $filter)
+    {
+        if (!$request->date) {
+            $date = Carbon::now();
+        } else {
+            $date = Carbon::createFromFormat('Y-m', $request->date);
+        }
+
+        $startOfMonth = $date->startOfMonth()->format('Y-m-d');
+        $endOfMonth = $date->endOfMonth()->format('Y-m-d');
+
+        $order = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                                ->select('order_status', 'created_at', 'food_order_details.*', DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as formatted_date'), DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
+                                ->filter($filter)->groupBy('formatted_date')->orderBy('formatted_date')->get();
+
+        $rawQuery = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                            ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                            ->select('order_status', DB::raw('SUM(qty) as order_count'));
+
+        $startOfPreviousMonth = Carbon::createFromFormat('Y-m-d', $startOfMonth)->subMonths(1)->format('Y-m-d');
+        $endOfPreviousMonth = Carbon::createFromFormat('Y-m-d', $endOfMonth)->subMonths(1)->format('Y-m-d');
+
+        $previousMonthQuery = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                        ->whereBetween('created_at', [$startOfPreviousMonth, $endOfPreviousMonth]);
+
+        $previousOrderCount = $previousMonthQuery->count();
+
+        if (empty($order->toArray())) {
+            $allOrder = [
+                'prveiousMonthQty' => 0,
+                'nowMonthQty' => 0,
+                'percent' => 0,
+                ];
+            $successOrder = [
+                    'prveiousMonthQty' => 0,
+                    'nowMonthQty' => 0,
+                    'percent' => 0,
+                    ];
+            $cancelOrder = [
+                        'prveiousMonthQty' => 0,
+                        'nowMonthQty' => 0,
+                        'percent' => 0,
+                        ];
+        } else {
+            if ($previousOrderCount == 0) {
+                $allOrder = [
+                'prveiousMonthQty' => 0,
+                'nowMonthQty' => $rawQuery->get()->sum('order_count'),
+                'percent' => 100,
+                ];
+
+                $successQuery = $rawQuery->where(function ($q) {$q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11); })->get();
+                $successOrder = [
+                'prveiousMonthQty' => 0,
+                'nowMonthQty' => $successQuery->sum('order_count'),
+                'percent' => 100,
+                ];
+
+                $cancelOrder = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                                ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', 4)->get()->sum('order_count');
+
+                $cancelOrder = [
+                'prveiousMonthQty' => 0,
+                'nowMonthQty' => $cancelOrder,
+                'percent' => 100,
+                ];
+            } else {
+                $previousAllOrder = $previousMonthQuery->select('order_status', DB::raw('SUM(qty) as order_count'))->get();
+
+                $nowMonthAllCount = $rawQuery->get()->sum('order_count');
+                $previousAllCount = $previousAllOrder->sum('order_count');
+                $allPercent = 0;
+                if ($nowMonthAllCount > $previousAllCount) {
+                    $allPercent = ($nowMonthAllCount - $previousAllCount) / $previousAllCount * 100;
+                } else {
+                    $allPercent = ($previousAllCount - $nowMonthAllCount) / $previousAllCount * 100;
+                }
+
+                $allOrder = [
+                'prveiousMonthQty' => $previousAllCount,
+                'nowMonthQty' => $nowMonthAllCount,
+
+                'percent' => round($allPercent, 1),
+                ];
+
+                $previousSuccessOrder = $previousMonthQuery->where(function ($q) {$q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11); })->select('order_status', DB::raw('SUM(qty) as order_count'))->get();
+
+                $nowMonthSuccessOrder = $rawQuery->where(function ($q) {$q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11); })->get();
+
+                $nowMonthSuccessCount = $nowMonthSuccessOrder->sum('order_count');
+                $previousSuccessCount = $previousSuccessOrder->sum('order_count');
+
+                $successPercent = 0;
+                if ($nowMonthSuccessCount > $previousSuccessCount) {
+                    $successPercent = ($nowMonthSuccessCount - $previousSuccessCount) / $previousSuccessCount * 100;
+                } else {
+                    $successPercent = ($previousSuccessCount - $nowMonthSuccessCount) / $previousSuccessCount * 100;
+                }
+
+                $successOrder = [
+                'prveiousMonthQty' => $previousSuccessCount,
+                'nowMonthQty' => $nowMonthSuccessCount,
+                'percent' => $successPercent,
+                ];
+
+                $previousCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                        ->whereBetween('created_at', [$startOfPreviousMonth, $endOfPreviousMonth])
+                        ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', 4)->get()->sum('order_count');
+
+                $nowMonthCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                        ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                        ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', 4)->get()->sum('order_count');
+
+                $cancelPercent = 0;
+                if ($nowMonthCancelOrderCount > $previousCancelOrderCount) {
+                    $cancelPercent = ($nowMonthCancelOrderCount - $previousCancelOrderCount) / $previousCancelOrderCount * 100;
+                } else {
+                    $cancelPercent = ($previousCancelOrderCount - $nowMonthCancelOrderCount) / $previousCancelOrderCount * 100;
+                }
+
+                $cancelOrder = [
+                'prveiousMonthQty' => $previousCancelOrderCount,
+                'nowMonthQty' => $nowMonthCancelOrderCount,
+                'percent' => $cancelPercent,
+                ];
+            }
+        }
+
+        return ['allOrder' => $allOrder, 'successOrder' => $successOrder, 'cancelOrder' => $cancelOrder, 'order' => $order];
     }
 
     public function export() 
