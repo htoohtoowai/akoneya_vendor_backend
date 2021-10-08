@@ -20,13 +20,13 @@ class AddColumnToVoucherMastersTable extends Migration
                 $table->integer('voucher_type')->nullabel()->default('');
                 $table->tinyInteger('payment_type')->default(1);
                 $table->integer('cus_agree_status')->nullabel()->default('');
-                $table->string('op_aprove_status')->nullabel()->default('');
+                $table->string('op_approve_status')->nullabel()->default('');
             } else {
                 $table->unsignedBigInteger('service_category_id')->default(0)->after('id');
                 $table->tinyInteger('voucher_type')->nullable();
                 $table->tinyInteger('payment_type')->default(1);
                 $table->tinyInteger('cus_agree_status')->nullable();
-                $table->tinyInteger('op_aprove_status')->nullable();
+                $table->tinyInteger('op_approve_status')->nullable();
             }
         });
     }
