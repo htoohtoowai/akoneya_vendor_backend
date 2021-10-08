@@ -45,7 +45,7 @@ class VoucherRepository extends BaseRepository
             'discount_percent' => $request->discountPercent,
             'discount_amount' => $request->discountAmount,
             'net_amount' => 0,
-            'status' => (isset($order->survey_status) && $order->survey_status == $this->surveyDoneStatus) ? 2 : 0,
+            'status' => $order->survey_status == 0 ? config('enums.voucherStatus.success') : config('enums.voucher.PaidVoucherByCustomer'),
             'date' => date('Y-m-d H:i:s'),
             'remark' => $request->remark,
             'sign' => $request->sign != null ? base64ImageUploadToAkoneyaMedia($request->sign, $this->voucherSignDirectory) : null,
