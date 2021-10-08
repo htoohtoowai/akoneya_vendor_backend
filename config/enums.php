@@ -144,4 +144,11 @@ return [
         'completeDeliver' => 3,
         'deniedOrder' => 4,
     ],
+    'notiCategoryId' => [
+        'aircon' => 3,
+        'housekeeping' => 4,
+        'foodshop' => 5,
+        'electrical' => 7,
+        'plumbing' => 8
+    ],
 ];
