@@ -39,11 +39,11 @@ class OrderService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
-
-        $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
-
-        if (!$area) {
-            throw new NotFoundException(trans('message.areaNotFoundMsg'));
+        if ($order->survey_status =  config('enums.survey.notSurvey')) {
+            $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
+            if (!$area) {
+                throw new NotFoundException(trans('message.areaNotFoundMsg'));
+            }
         }
 
         if ($order->vendor_id != 0) {
@@ -66,8 +66,7 @@ class OrderService
     public function checkValidation($request)
     {
         //Api for Aircon and HouseKeeping Service
-        if($request->serviceCategoryId != 1 && $request->serviceCategoryId != 2)
-        {
+        if ($request->serviceCategoryId != 1 && $request->serviceCategoryId != 2) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
@@ -134,7 +133,6 @@ class OrderService
         $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
         
         $this->voucherRepo->storeVoucher($request, $order);
-
     }
 
     public function doneOrder($serviceCategoryId, $orderId, $request)

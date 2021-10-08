@@ -42,16 +42,22 @@ class OrderService
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
 
-        $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->electricalServiceCatId);
+        $zones=[];
+        $township = [];
+        $surveyStatus =(boolean)$request->surveyStatus;
+        if (!(boolean)$request->surveyStatus) {
+            $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->electricalServiceCatId);
 
-        if ($areas->isEmpty()) {
-            return ['result' => [], 'nextId' => null];
+            if ($areas->isEmpty()) {
+                return ['result' => [], 'nextId' => null];
+            }
+    
+            foreach ($areas as $area) {
+                $zones[] = $area->zone_id;
+                $township[] = $area->township_id;
+            }
         }
-
-        foreach ($areas as $area) {
-            $zones[] = $area->zone_id;
-            $township[] = $area->township_id;
-        }
+        
        
         $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
 
@@ -59,7 +65,7 @@ class OrderService
 
         $nextId = $request->nextId;
        
-        $orders = $this->orderRepo->getOrderList($filter, (int) $nextId, $zones, $township, $orderVendorInfo, $vendor->is_individual);
+        $orders = $this->orderRepo->getOrderList($filter, (int) $nextId, $zones, $township, $orderVendorInfo, $vendor->is_individual, $surveyStatus);
 
         $totalCount = $orders->count();
         if ($totalCount > 10) {
