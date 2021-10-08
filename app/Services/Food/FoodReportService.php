@@ -3,14 +3,18 @@
 namespace App\Services\Food;
 
 use App\Exceptions\BadRequestException;
+use App\Repositories\Food\FoodMenuRepository;
+use App\Repositories\Food\FoodOrderDetailRepository;
 use App\Repositories\Food\FoodReportRepository;
 use Carbon\Carbon;
 
 class FoodReportService
 {
-    public function __construct(FoodReportRepository $foodReportRepo)
+    public function __construct(FoodReportRepository $foodReportRepo, FoodMenuRepository $foodMenuRepo, FoodOrderDetailRepository $foodOrderDetailRepo)
     {
         $this->foodReportRepo = $foodReportRepo;
+        $this->foodMenuRepo = $foodMenuRepo;
+        $this->foodOrderDetailRepo = $foodOrderDetailRepo;
     }
 
     public function getReportByDateRange($request, $filter)
@@ -32,5 +36,43 @@ class FoodReportService
         if ($diff_in_months > config('enums.foodShop.reportMonthLimit')) {
             throw new BadRequestException(trans('message.overMonth'));
         }
+    }
+
+    public function getReportMenu($request, $filter)
+    {
+        $foodMenu = $this->foodReportRepo->getReportMenu($request, $filter);
+        $menus = $foodMenu->groupBy('food_shop_category_id');
+        foreach ($menus as $indexOne => $menu) {
+            foreach ($menu as $indexTwo => $res) {
+                $resultData[$indexOne]['category']['name'] = optional($this->foodReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
+                $resultData[$indexOne]['menu'] = $menu;
+            }
+            $resultData[$indexOne]['category']['menuCount'] = $menu->count();
+        }
+
+        return $resultData;
+    }
+
+    public function getReportByMenuId($menuId, $request, $filter)
+    {
+        $menu = $this->foodMenuRepo->getById($menuId);
+        if (!$menu) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        $orderDetails = $this->foodReportRepo->getReportByMenuId($menuId, $request, $filter);
+        $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
+
+        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData']];
+    }
+
+    public function getOrderListByMenuId($menuId, $request, $filter)
+    {
+        $menu = $this->foodMenuRepo->getById($menuId);
+        if (!$menu) {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
+        return $this->foodReportRepo->getOrderListByMenuId($menuId, $request, $filter);
     }
 }

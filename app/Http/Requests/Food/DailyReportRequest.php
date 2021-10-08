@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Food;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\BaseRequest;
 
-class DailyReportRequest extends FormRequest
+class DailyReportRequest extends BaseRequest
 {
     /**
      * Determine if the user is authorized to make this request.
