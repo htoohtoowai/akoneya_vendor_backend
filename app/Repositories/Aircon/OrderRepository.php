@@ -154,7 +154,7 @@ class OrderRepository extends BaseRepository
 
         $this->updatePointHistory($request->orderId, $vendorUser->vendor_id, $this->pendingStatus, $this->inProgessStatus);
 
-        if ($serviceCategoryID == config('enums.serviceCategory.aircon')) {
+        if ($serviceCategoryID == $this->airconServiceId) {
             $vendorOrderValidate = $this->model
                             ->where('id', $request->orderId)
                             ->where('order_status', $this->pendingStatus)
@@ -182,6 +182,10 @@ class OrderRepository extends BaseRepository
                 'desire_time' => $request->estDuration,
                 'price' => $confirmPrice,
             ]);
+            
+            $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
+            $notiOrder = $this->model->where('id', $request->orderId)->first();
+            $this->customerNotificationService->sendConfirmOrderNoti($notiOrder, config('enums.notiCategoryId.aircon'));
         }
 
         if ($serviceCategoryID == $this->houseKeepingId) {
@@ -239,11 +243,10 @@ class OrderRepository extends BaseRepository
                     'price' => $final_price,
                 ]);
             }
+            $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
+            $notiOrder = $this->model->where('id', $request->orderId)->first();
+            $this->customerNotificationService->sendConfirmOrderNoti($notiOrder, config('enums.notiCategoryId.housekeeping'));
         }
-        $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
-        $notiOrder = $this->model->where('id', $request->orderId)->first();
-        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder);
-
         return $transaction;
     }
 
