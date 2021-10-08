@@ -103,6 +103,7 @@ return [
             'success' => 1,
             'cancel' => 2,
         ],
+        'reportMonthLimit' => 3,
     ],
     'riderType' => [
         'akoneyaDeliver' => 1,

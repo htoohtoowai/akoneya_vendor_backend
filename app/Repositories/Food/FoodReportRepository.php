@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Repositories\Food;
+
+use App\Models\Order;
+use App\Repositories\BaseRepository;
+use Carbon\Carbon;
+use DB;
+
+class FoodReportRepository extends BaseRepository
+{
+    public function __construct(Order $orderModel)
+    {
+        $this->orderModel = $orderModel;
+    }
+
+    public function getReportByDateRange($request, $startDate, $endDate, $filter)
+    {
+        $order = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+        ->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
+        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+        ->whereBetween('created_at', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
+        ->select('order_status', 'created_at', 'food_order_details.*', DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as formatted_date'), DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
+        ->filter($filter)
+        ->where(function ($q) {
+            $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+        })
+        ->groupBy('formatted_date')
+        ->orderBy('formatted_date')
+        ->get();
+
+        $rawQuery = $this->orderModel->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
+                                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                                ->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                                ->whereBetween('created_at', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
+                                ->select('food_menu_id', 'order_status', 'orders.created_at', DB::raw('SUM(qty) as order_count'))
+                                ->groupBy('food_menu_id');
+
+        $diffInDays = $startDate->diffInDays($endDate);
+
+        $previousDate = $startDate->subDays($diffInDays);
+
+        $requestStartDate = Carbon::createFromFormat('Y-m-d', $request->startDate)->format('Y-m-d');
+
+        $previousDateQuery = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                        ->whereBetween('created_at', [$previousDate->format('Y-m-d'), $requestStartDate]);
+        $previousOrderCount = $previousDateQuery->count();
+
+        if (empty($order->toArray()) && $previousOrderCount == 0) {
+            $allOrder = [
+                'prveiousQty' => 0,
+                'nowQty' => 0,
+                'percent' => 0,
+                ];
+            $successOrder = [
+                'prveiousQty' => 0,
+                'nowQty' => 0,
+                'percent' => 0,
+                ];
+            $cancelOrder = [
+                'prveiousQty' => 0,
+                'nowQty' => 0,
+                'percent' => 0,
+            ];
+        } else {
+            if ($previousOrderCount == 0) {
+                $allOrderCount = $rawQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close'))->orWhere('order_status', config('enums.orderStatus.cancelled')); })->get()->sum('order_count');
+
+                $allOrder = [
+                    'prveiousQty' => 0,
+                    'nowQty' => $allOrderCount,
+                    'percent' => 100,
+                ];
+
+                $successOrderCount = $rawQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close')); })->get()->sum('order_count');
+
+                $successOrder = [
+                    'prveiousQty' => 0,
+                    'nowQty' => $successOrderCount,
+                    'percent' => 100,
+                ];
+
+                $cancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->whereBetween('created_at', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
+                ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
+
+                $cancelOrder = [
+                    'prveiousQty' => 0,
+                    'nowQty' => $cancelOrderCount,
+                    'percent' => 100,
+                ];
+            } else {
+                $previousAllOrderCount = $previousDateQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close'))->orWhere('order_status', config('enums.orderStatus.cancelled')); })->select('order_status', DB::raw('SUM(qty) as order_count'))->get()->sum('order_count');
+
+                $nowAllOrderCount = $rawQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close'))->orWhere('order_status', config('enums.orderStatus.cancelled')); })->select('order_status', DB::raw('SUM(qty) as order_count'))->get()->sum('order_count');
+
+                $allPercent = 0;
+                if ($nowAllOrderCount > $previousAllOrderCount) {
+                    $allPercent = ($nowAllOrderCount - $previousAllOrderCount) / $previousAllOrderCount * 100;
+                } else {
+                    $allPercent = ($previousAllOrderCount - $nowAllOrderCount) / $previousAllOrderCount * 100;
+                }
+
+                $allOrder = [
+                    'prveiousQty' => $previousAllOrderCount,
+                    'nowQty' => $nowAllOrderCount,
+
+                    'percent' => round($allPercent, 1),
+                    ];
+
+                $previousSuccessOrderCount = $previousDateQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close')); })->select('order_status', DB::raw('SUM(qty) as order_count'))->get()->sum('order_count');
+
+                $nowSuccessOrderCount = $rawQuery->where(function ($q) {$q->where('order_status', config('enums.orderStatus.done'))->orWhere('order_status', config('enums.orderStatus.completeDelivered'))->orWhere('order_status', config('enums.orderStatus.close')); })->get()->sum('order_count');
+
+                $successPercent = 0;
+                if ($nowSuccessOrderCount > $previousSuccessOrderCount) {
+                    $successPercent = ($nowSuccessOrderCount - $previousSuccessOrderCount) / $previousSuccessOrderCount * 100;
+                } else {
+                    $successPercent = ($previousSuccessOrderCount - $nowSuccessOrderCount) / $previousSuccessOrderCount * 100;
+                }
+
+                $successOrder = [
+                    'prveiousQty' => $previousSuccessOrderCount,
+                    'nowQty' => $nowSuccessOrderCount,
+                    'percent' => round($successPercent, 1),
+                ];
+
+                $previousCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                            ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                            ->whereBetween('created_at', [$previousDate->format('Y-m-d'), $requestStartDate])
+                            ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
+
+                $nowCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                            ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                            ->whereBetween('created_at', [$requestStartDate, $endDate->format('Y-m-d')])
+                            ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
+
+                $cancelPercent = 0;
+                if ($nowCancelOrderCount > $previousCancelOrderCount) {
+                    $cancelPercent = ($nowCancelOrderCount - $previousCancelOrderCount) / $previousCancelOrderCount * 100;
+                } else {
+                    $cancelPercent = ($previousCancelOrderCount - $nowCancelOrderCount) / $previousCancelOrderCount * 100;
+                }
+
+                $cancelOrder = [
+                'prveiousQty' => $previousCancelOrderCount,
+                'nowQty' => $nowCancelOrderCount,
+                'percent' => round($cancelPercent, 1),
+                ];
+            }
+        }
+
+        return ['allOrder' => $allOrder, 'successOrder' => $successOrder, 'cancelOrder' => $cancelOrder, 'order' => $order];
+    }
+}

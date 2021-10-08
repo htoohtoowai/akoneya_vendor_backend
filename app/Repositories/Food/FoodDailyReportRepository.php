@@ -111,16 +111,19 @@ class FoodDailyReportRepository extends BaseRepository
 
         $shop = $this->foodShopModel->where('vendor_id', $userInfo->vendor_id)->select('available_from', 'available_to')->first();
 
-        $order = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
-                                ->where('service_category_id', config('enums.serviceCategory.foodshop'))
-                                ->whereBetween('created_at', [$date.' '.$shop->available_from, $date.' '.$shop->available_to])
-                                ->select('order_status', 'created_at', DB::raw('DATE_FORMAT(created_at, "%H") as formatted_date'), 'food_order_details.*', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
-                                ->filter($filter)
-                                ->groupBy('formatted_date')->orderBy('formatted_date')->get();
+        $order = $this->orderModel->filter($filter)
+                                    ->where(function ($q) {
+                                        $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+                                    })
+                                    ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                                    ->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                                    ->whereBetween('created_at', [$date.' '.$shop->available_from, $date.' '.$shop->available_to])
+                                    ->select('order_status', 'created_at', DB::raw('DATE_FORMAT(created_at, "%H") as formatted_date'), 'food_order_details.*', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
 
+                                    ->groupBy('formatted_date')->orderBy('formatted_date')->get();
         $rawQuery = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                                 ->where('service_category_id', config('enums.serviceCategory.foodshop'))
-                                ->whereDate('created_at', $date)
+                                ->whereBetween('created_at', [$date.' '.$shop->available_from, $date.' '.$shop->available_to])
                                 ->select('food_menu_id', 'order_status', 'orders.created_at', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
                                 ->groupBy('food_menu_id');
 
@@ -145,7 +148,7 @@ class FoodDailyReportRepository extends BaseRepository
 
         $cancelQuery = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
         ->where('service_category_id', config('enums.serviceCategory.foodshop'))
-        ->whereDate('created_at', $date)
+        ->whereBetween('created_at', [$date.' '.$shop->available_from, $date.' '.$shop->available_to])
         ->select('food_menu_id', 'order_status', 'orders.created_at', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
         ->groupBy('food_menu_id')
         ->where('order_status', 4);
