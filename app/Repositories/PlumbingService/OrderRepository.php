@@ -34,9 +34,9 @@ class OrderRepository extends BaseRepository
         $this->customerNotificationService = $customerNotificationService;
     }
 
-    public function getOrderList($filter, $nextId, $zones, $township, $orderVendorInfo)
+    public function getOrderList($filter, $nextId, $zones, $township, $orderVendorInfo, $surveyStatus)
     {
-        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo) {
+        return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $surveyStatus) {
             if ($nextId != 0) {
                 $query->where('id', '<=', $nextId);
             }
@@ -50,11 +50,13 @@ class OrderRepository extends BaseRepository
                     $q->orWhere('order_status', $this->pendingStatus);
                 });
             }
-
+            $query->where('survey_status', ($surveyStatus)?config('enums.survey.survey'):config('enums.survey.notSurvey'));
             $query->where('vendor_id', 0);
             $query->where('order_status', $this->pendingStatus);
-            $query->whereIn('zone_id', $zones);
-            $query->whereIn('township_id', $township);
+            if (!$surveyStatus) {
+                $query->whereIn('zone_id', $zones);
+                $query->whereIn('township_id', $township);
+            }
         })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
     }
 
