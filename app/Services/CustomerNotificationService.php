@@ -41,7 +41,6 @@ class CustomerNotificationService
         
         $notiCategory = $this->notiCategoryRepo->getModuleCodeByServiceId($serviceCategory->client_noti_category_id);
         $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;
-       
         $extraNotiData = [
             'order' => [
                 'id' => $order->id
@@ -83,7 +82,7 @@ class CustomerNotificationService
 
         $notiCategory = $this->notiCategoryRepo->getModuleCodeByServiceId($notiCategoryId);
         $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;      
-        
+       
         $extraNotiData = [
             'order' => [
                 'id' => $order->id
