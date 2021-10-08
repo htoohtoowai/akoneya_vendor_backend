@@ -52,46 +52,24 @@ class VoucherRepository extends BaseRepository
         ]);
 
         foreach ($request->details as $item) {
-            if ($order->service_category_id == 1) {
-                $lineTotal = 0;
-                if ($item['discountAmount'] == 0 || $item['discountAmount'] == null || $item['discountAmount'] == '') {
-                    $lineTotal = ($item['price'] * $item['qty']) - ($item['price'] * $item['qty'] * $item['discountPercent'] / 100);
-                } else {
-                    $lineTotal = ($item['price'] * $item['qty']) - $item['discountAmount'];
-                }
-    
-                $data = [];
-                $data['voucher_master_id'] = $resultMaster->id;
-                $data['service_type_id'] = $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'];
-                $data['price'] = $item['price'];
-                $data['discount_percent'] = $item['discountPercent'] ?? "";
-                $data['discount_amount'] = $item['discountAmount'];
-                $data['description'] = $item['description'];
-                $data['free_text'] = $item['isFreeText'];
-                $data['line_total'] = $lineTotal;
-                $data['qty'] = $item['qty'];
-
-                if (isset($order->survey_status) && $order->survey_status == $this->surveyDoneStatus) {
-                    if ($order->service_category_id == $this->airconServiceCategoryId) {
-                        $this->voucherAirconDetail->create($data);
-                    } elseif ($order->service_category_id == $this->housekeepingServiceCategoryId) {
-                        $data['duration'] = $item['duration'] ?? 0;
-                        $data['square_feet'] = $item['squareFeet'] ?? 0;
-                        $this->voucherAirconDetail->create($data);
-                    } elseif ($order->service_category_id == $this->electricalServiceCategoryId) {
-                        unset($data['description'], $data['free_text'], $data['line_total'], $data['qty']);
-                        $data['sub_service_category_id'] = $item['subServiceCategoryId'] ?? 0;
-                        $data['building_type_id'] = $item['buildingTypeId'] ?? 0;
-                        $data['electrical_service_category_id'] = $item['electricalServiceCategoryId'] ?? 0;
-                        $data['quantity'] = $item['qty'];
-                        $data['total_price'] = $lineTotal;
-                        $this->electricalVoucherDetail->create($data);
-                    }
-                } else {
-                    $data['foc'] = $item['isFoc'];
-                    $this->vourcharDetailModel->create($data);
-                }
+            $lineTotal = 0;
+            if ($item['discountAmount'] == 0 || $item['discountAmount'] == null || $item['discountAmount'] == '') {
+                $lineTotal = ($item['price'] * $item['qty']) - ($item['price'] * $item['qty'] * $item['discountPercent'] / 100);
+            } else {
+                $lineTotal = ($item['price'] * $item['qty']) - $item['discountAmount'];
             }
+
+            $data = [];
+            $data['voucher_master_id'] = $resultMaster->id;
+            $data['service_type_id'] = $item['serviceTypeId'] == null ? 0 : $item['serviceTypeId'];
+            $data['price'] = $item['price'];
+            $data['discount_percent'] = $item['discountPercent'] ?? "";
+            $data['discount_amount'] = $item['discountAmount'];
+            $data['line_total'] = $lineTotal;
+            $data['description'] = $item['description'];
+            $data['free_text'] = $item['isFreeText'];
+            $data['qty'] = $item['qty'];
+            $this->voucherAirconDetail->create($data);
         }
 
         if (isset($order->survey_status) && $order->survey_status == config('enums.survey.done')) {
