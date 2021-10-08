@@ -173,6 +173,7 @@ Route::group(['middleware' => 'localization'], function () {
             });
             Route::get('/daily-report', 'FoodDailyReportController@getDailyReport');
             Route::get('/monthly-report', 'FoodMonthlyReportController@getMonthlyReport');
+            Route::get('/date-range-report', 'FoodReportController@getReportByDateRange');
         });
 
         Route::group(['prefix' => 'electrical-services', 'namespace' => 'API\ElectricalService'], function () {
@@ -245,9 +246,6 @@ Route::group(['middleware' => 'localization'], function () {
             });
 
             Route::get('survey-list', 'QuotationController@surveyList');
-
-            
-
         });
 
         Route::group(['prefix' => 'v1.1'], function () {

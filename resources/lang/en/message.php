@@ -88,7 +88,9 @@ return [
     'quotationNotFound' => 'Quotation Not Found',
     'quotationAlreadyConfirmed' => 'Quotation already confirmed',
     'vendorOrderNoPermission' => 'This vendor does not have access to this order',
-    'vendorQuotationPermission'=> 'This vendor does not have permission to access this quotation.',
+    'vendorQuotationPermission' => 'This vendor does not have permission to access this quotation.',
     'customerEditMsg' => 'Customer is updating order items',
-    'transactionNotFound' => 'Transaction Not Found'
+    'transactionNotFound' => 'Transaction Not Found',
+    'dateInvalid' => 'End date must greater than start date.',
+    'overMonth' => 'Date range must not over 3 months.',
 ];
