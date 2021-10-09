@@ -33,7 +33,7 @@ class CustomerNotificationService
         $serviceCategory = $this->serviceCategoryRepo->getById($order->service_category_id);
         $this->notiRepo->create([
     		'client_noti_category_id' => $serviceCategory->client_noti_category_id,
-			'title' => "commented on your order.",
+			'title' => 'commented on your order.',
 			'body' => $comment->comment,
 			'client_user_id' => $order->customer_id,
 			'data' => $data
