@@ -82,15 +82,9 @@ class FoodReportRepository extends BaseRepository
                     'nowQty' => $successOrderCount,
                     'percent' => 100,
                 ];
-
-                $cancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
-                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
-                ->whereBetween('created_at', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
-                ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
-
                 $cancelOrder = [
                     'prveiousQty' => 0,
-                    'nowQty' => $cancelOrderCount,
+                    'nowQty' => $allOrder['nowQty'] - $successOrder['nowQty'],
                     'percent' => 100,
                 ];
             } else {
@@ -100,7 +94,7 @@ class FoodReportRepository extends BaseRepository
 
                 $allPercent = 0;
                 if ($nowAllOrderCount > $previousAllOrderCount) {
-                    $allPercent = ($nowAllOrderCount - $previousAllOrderCount) / $previousAllOrderCount * 100;
+                    $allPercent = ($nowAllOrderCount - $previousAllOrderCount) / $nowAllOrderCount * 100;
                 } else {
                     $allPercent = ($previousAllOrderCount - $nowAllOrderCount) / $previousAllOrderCount * 100;
                 }
@@ -118,7 +112,7 @@ class FoodReportRepository extends BaseRepository
 
                 $successPercent = 0;
                 if ($nowSuccessOrderCount > $previousSuccessOrderCount) {
-                    $successPercent = ($nowSuccessOrderCount - $previousSuccessOrderCount) / $previousSuccessOrderCount * 100;
+                    $successPercent = ($nowSuccessOrderCount - $previousSuccessOrderCount) / $nowSuccessOrderCount * 100;
                 } else {
                     $successPercent = ($previousSuccessOrderCount - $nowSuccessOrderCount) / $previousSuccessOrderCount * 100;
                 }
@@ -129,19 +123,11 @@ class FoodReportRepository extends BaseRepository
                     'percent' => round($successPercent, 1),
                 ];
 
-                $previousCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
-                            ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
-                            ->whereBetween('created_at', [$previousDate->format('Y-m-d'), $requestStartDate])
-                            ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
-
-                $nowCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
-                            ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
-                            ->whereBetween('created_at', [$requestStartDate, $endDate->format('Y-m-d')])
-                            ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
-
                 $cancelPercent = 0;
+                $previousCancelOrderCount = $allOrder['prveiousQty'] - $successOrder['prveiousQty'];
+                $nowCancelOrderCount = $allOrder['nowQty'] - $successOrder['nowQty'];
                 if ($nowCancelOrderCount > $previousCancelOrderCount) {
-                    $cancelPercent = ($nowCancelOrderCount - $previousCancelOrderCount) / $previousCancelOrderCount * 100;
+                    $cancelPercent = ($nowCancelOrderCount - $previousCancelOrderCount) / $nowCancelOrderCount * 100;
                 } else {
                     $cancelPercent = ($previousCancelOrderCount - $nowCancelOrderCount) / $previousCancelOrderCount * 100;
                 }

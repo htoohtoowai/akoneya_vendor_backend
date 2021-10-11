@@ -10,7 +10,7 @@ class FoodMonthlyReportFilter extends BaseFilter
 
     public function name($value)
     {
-        return $this->builder->where('food_menus.name', 'LIKE', "$value%");
+        return $this->builder->where('food_menus.name', 'LIKE', "%$value%");
     }
 
     public function orderListType($value)
