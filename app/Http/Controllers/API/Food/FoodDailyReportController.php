@@ -2,20 +2,23 @@
 
 namespace App\Http\Controllers\API\Food;
 
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Services\Food\FoodDailyReportService;
+use App\Http\Requests\Food\FoodDailyReportRequest;
+use App\Http\Requests\Food\FoodDailyOrderRequest;
+use App\Http\Requests\Food\DailyReportRequest;
+use App\Http\Requests\Food\DailyExcelRequest;
 use App\Filters\Food\FoodDailyReportFilter;
 use App\Filters\Food\FoodDailyReportMenuFilter;
 use App\Filters\Food\FoodDailyReportOrderFilter;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Food\DailyReportRequest;
-use App\Http\Requests\Food\FoodDailyOrderRequest;
-use App\Http\Requests\Food\FoodDailyReportRequest;
 use App\Http\Resources\Food\DailyReportResourceCollection;
 use App\Http\Resources\Food\FoodDailyMenuReportListResourceCollection;
 use App\Http\Resources\Food\FoodDailyReportListResourceCollection;
 use App\Http\Resources\Food\FoodDailyReportOrderListResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
-use App\Services\Food\FoodDailyReportService;
 use Carbon\Carbon;
+
 
 class FoodDailyReportController extends Controller
 {
@@ -32,13 +35,8 @@ class FoodDailyReportController extends Controller
         if ($request->date) {
             $date = $request->date;
         }
-        if (empty($data)) {
-            $report = new FoodDailyMenuReportListResourceCollection($data, 0, 0, $date);
-        } else {
-            $report = new FoodDailyMenuReportListResourceCollection($data, 0, 0, $date);
-        }
 
-        return $this->httpResponseUtility->successResponse($report);
+        return $this->httpResponseUtility->successResponse(new FoodDailyMenuReportListResourceCollection($data, 0, 0, $date));
     }
 
     public function getDailyReportByMenuId($menuId, FoodDailyReportRequest $request, FoodDailyReportMenuFilter $filter)
@@ -71,5 +69,11 @@ class FoodDailyReportController extends Controller
         }
 
         return $this->httpResponseUtility->successResponse(new DailyReportResourceCollection($this->foodDailyReportService->getDailyReport($request, $date, $filter)['order'], $this->foodDailyReportService->getDailyReport($request, $date, $filter)['allOrder'], $this->foodDailyReportService->getDailyReport($request, $date, $filter)['successOrder'], $this->foodDailyReportService->getDailyReport($request, $date, $filter)['cancelOrder']));
+    }
+
+    public function getDailyExportExcel(DailyExcelRequest $request)
+    {
+        $this->foodDailyReportService->getDailyExportExcel($request);
+        return $this->httpResponseUtility->successResponse();
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Food;
 
+use App\Models\Foods\FoodShopCategory;
 use App\Models\Order;
 use App\Repositories\BaseRepository;
 use Carbon\Carbon;
@@ -9,9 +10,10 @@ use DB;
 
 class FoodReportRepository extends BaseRepository
 {
-    public function __construct(Order $orderModel)
+    public function __construct(Order $orderModel, FoodShopCategory $foodCategoryModel)
     {
         $this->orderModel = $orderModel;
+        $this->foodCategoryModel = $foodCategoryModel;
     }
 
     public function getReportByDateRange($request, $startDate, $endDate, $filter)
@@ -153,5 +155,80 @@ class FoodReportRepository extends BaseRepository
         }
 
         return ['allOrder' => $allOrder, 'successOrder' => $successOrder, 'cancelOrder' => $cancelOrder, 'order' => $order];
+    }
+
+    public function getReportMenu($request, $filter)
+    {
+        $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
+                ->whereBetween('created_at', [$request->startDate, $request->endDate])
+                ->select('food_menus.*', DB::raw('SUM(qty) as order_count'))
+                ->groupBy('food_menu_id')
+                ->filter($filter);
+        if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
+            $query->where(function ($q) {
+                $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+            });
+        }
+
+        return $query->orderBy('order_count', 'desc')->get();
+    }
+
+    public function getFoodCategoryById($id)
+    {
+        return $this->foodCategoryModel->find($id);
+    }
+
+    public function getReportByMenuId($menuId, $request, $filter)
+    {
+        $resultData = [];
+        $totalQty = 0;
+        $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->where('food_menus.id', '=', $menuId)
+                ->whereBetween('created_at', [$request->startDate, $request->endDate])
+                ->select('food_order_details.*', 'orders.created_at')
+                ->filter($filter);
+        if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
+            $query->where(function ($q) {
+                $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+            });
+        }
+        $getAll = $query->orderBy('created_at')->get();
+
+        foreach ($getAll as $key => $data) {
+            $getAll[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
+        }
+        $groupByData = $getAll->groupBy('createdAt');
+        $resultData = [];
+        $indexOne = 0;
+        foreach ($groupByData as $data) {
+            foreach ($data as $indexTwo => $res) {
+                $resultData[$indexOne] = $res;
+            }
+            $resultData[$indexOne]['totalQty'] = $data->sum('qty');
+            $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
+            ++$indexOne;
+        }
+
+        return ['resultData' => $resultData, 'getAll' => $getAll];
+    }
+
+    public function getOrderListByMenuId($menuId, $request, $filter)
+    {
+        return $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+        ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+        ->where('food_menus.id', '=', $menuId)
+        ->whereDate('orders.created_at', $request->orderDate)
+        ->select('orders.*', 'orders.created_at')
+        ->filter($filter)
+        ->where(function ($q) {
+            $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+        })
+        ->orderBy('orders.id', 'desc')->get();
     }
 }

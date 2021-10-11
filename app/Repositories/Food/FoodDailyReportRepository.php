@@ -8,6 +8,9 @@ use App\Models\Order;
 use App\Repositories\BaseRepository;
 use Carbon\Carbon;
 use DB;
+use App\Exports\FoodDailyExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Arr;
 
 class FoodDailyReportRepository extends BaseRepository
 {
@@ -136,6 +139,7 @@ class FoodDailyReportRepository extends BaseRepository
             'totalQty' => $allOrderCount,
             'totalAmount' => $allOrderAmount,
         ];
+        
 
         $successQuery = $rawQuery->where(function ($q) {$q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11); });
 
@@ -160,5 +164,114 @@ class FoodDailyReportRepository extends BaseRepository
         ];
 
         return ['allOrder' => $allOrder, 'successOrder' => $successOrder, 'cancelOrder' => $cancelOrder, 'order' => $order];
+    }
+
+    public function getDailyExportExcel($request)
+    {
+        $userInfo = $this->getUserInfo($request->auth_user_id);
+        $query = $this->orderModel->where('service_category_id',config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details','food_order_details.order_id','=','orders.id')
+                ->join('food_menus','food_menus.id','=','food_order_details.food_menu_id')
+                ->where('orders.vendor_id', $userInfo->vendor_id)
+                ->select('food_order_details.*','orders.created_at','orders.order_status','orders.order_code','food_menus.name');
+                if(!$request->date){
+                    $query->whereDate('created_at',Carbon::today());
+                }else{
+                    $query->whereDate('created_at',$request->date);
+                }
+        $getAll = $query->orderBy('created_at')->get();
+
+        $rawQuery = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                                ->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                                ->where('orders.vendor_id', $userInfo->vendor_id)
+                                ->where(function ($q) {
+                                    $q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11)->orWhere('order_status',4);
+                                })
+                                ->select('food_menu_id', 'orders.order_status', 'orders.created_at', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'));
+                                if(!$request->date){
+                                    $rawQuery->whereDate('created_at',Carbon::today());
+                                }else{
+                                    $rawQuery->whereDate('created_at',$request->date);
+                                }
+                                
+        $rawQuery->groupBy('food_menu_id')->get();
+ 
+        $allOrderCount = $rawQuery->get()->sum('order_count');
+        $allOrderAmount = $rawQuery->get()->sum('total_amount');
+
+        
+        $allOrder = [
+            'totalQty' => $allOrderCount,
+            'totalAmount' => $allOrderAmount,
+        ];
+
+        $successQuery = $rawQuery->where(function ($q) {$q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11); });
+
+        $successOrderCount = $successQuery->get()->sum('order_count');
+        $successOrderAmount = $successQuery->get()->sum('total_amount');
+        $successOrder = [
+            'totalQty' => $successOrderCount,
+            'totalAmount' => $successOrderAmount,
+        ];
+
+        $cancelQuery = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+        ->where('service_category_id', config('enums.serviceCategory.foodshop'))
+        ->select('food_menu_id', 'orders.order_status', 'orders.created_at', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
+        ->groupBy('food_menu_id')
+        ->where('order_status', 4)
+        ->where('orders.vendor_id', $userInfo->vendor_id);
+        if(!$request->date){
+            $cancelQuery->whereDate('created_at',Carbon::today());
+        }else{
+            $cancelQuery->whereDate('created_at',$request->date);
+        }
+        $cancelOrderCount = $cancelQuery->get()->sum('order_count');
+        $cancelOrderAmount = $cancelQuery->get()->sum('total_amount');
+        $cancelOrder = [
+            'totalQty' => $cancelOrderCount,
+            'totalAmount' => $cancelOrderCount,
+        ];
+        //====================================
+
+        $totalMenus = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->select('food_menus.*', DB::raw('SUM(qty) as order_count '), DB::raw('SUM(food_order_details.total_price) as total_amount '));
+            if (!$request->date) {
+                $totalMenus->whereDate('created_at', Carbon::today());
+            } else {
+                $totalMenus->whereDate('created_at', $request->date);
+            }
+            $totalMenus->where(function ($q) {
+                $q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11)->orWhere('order_status',4);
+            });
+           
+            $totalMenus->groupBy('food_menu_id');
+        $totalOrderMenus =$totalMenus->orderBy('order_count', 'desc')->get()->toArray();
+       
+        $cancelMenus = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->select('food_menus.*', DB::raw('SUM(qty) as cancel_order_count '))
+                ->where('order_status',4)
+                ->groupBy('food_menu_id');
+            if (!$request->date) {
+                $cancelMenus->whereDate('created_at', Carbon::today());
+            } else {
+                $cancelMenus->whereDate('created_at', $request->date);
+            }
+
+        $cancelOrderMenus =$cancelMenus->orderBy('cancel_order_count', 'desc')->get()->toArray();
+
+        $totalOrderMenusCollection = collect($totalOrderMenus);
+        $cancelOrderMenusCollection = collect($cancelOrderMenus);
+        $totalMenuReport = $totalOrderMenusCollection->merge($cancelOrderMenusCollection)
+                            ->groupBy('id')
+                            ->map(function ($items) {
+                                return Arr::collapse($items);
+                            });
+
+        return Excel::download(new FoodDailyExport($getAll,$allOrder,$successOrder,$cancelOrder,$totalMenuReport), 'foodShop.xlsx');
+        
     }
 }

@@ -7,6 +7,9 @@ use App\Models\Order;
 use App\Repositories\BaseRepository;
 use Carbon\Carbon;
 use DB;
+use App\Exports\FoodShopExport;
+use App\Exports\FoodOrderExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class FoodMonthlyReportRepository extends BaseRepository
 {
@@ -249,5 +252,12 @@ class FoodMonthlyReportRepository extends BaseRepository
         }
 
         return ['allOrder' => $allOrder, 'successOrder' => $successOrder, 'cancelOrder' => $cancelOrder, 'order' => $order];
+    }
+
+    public function export() 
+    {
+        return Excel::download(new FoodOrderExport, 'foodShop.xlsx');
+        // return Excel::store(new FoodShopExport, 'foodShops.xlsx', 's3');
+        // return (new FoodOrderExport(2018))->download('invoices.xlsx');
     }
 }

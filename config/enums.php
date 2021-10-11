@@ -144,4 +144,12 @@ return [
         'completeDeliver' => 3,
         'deniedOrder' => 4,
     ],
+    'reportStatus' => [
+        2 => 'Success',
+        10 => 'Success',
+        11 => 'Success',
+        4 => 'Cancel',
+        0 => 'Success',
+        1 => 'Success'
+    ],
 ];

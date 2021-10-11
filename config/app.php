@@ -179,6 +179,7 @@ return [
          *Custom Service Providers...
          */
         App\Providers\FCMPushNotificationServiceProvider::class,
+        Maatwebsite\Excel\ExcelServiceProvider::class,
 
     ],
 
@@ -235,6 +236,7 @@ return [
          *Custom...
          */
         'FCM' => App\Services\FCMPushNotificationService::class,
+        'Excel' => Maatwebsite\Excel\Facades\Excel::class,
 
     ],
 
