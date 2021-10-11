@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class HKVoucherDetail extends Model
 {
-    protected $table = "aircon_voucher_details";
+    protected $table = "housekeeping_service_voucher_details";
 
     protected $guarded = [];
 

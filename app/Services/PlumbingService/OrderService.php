@@ -34,21 +34,25 @@ class OrderService
         if (!$availableService) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
+        $zones = [];
+        $township=[];
+        $surveyStatus = $request->surveyStatus;
+        if (!$surveyStatus) {
+            $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->plumbingServiceCatId);
 
-        $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->plumbingServiceCatId);
-
-        if ($areas->isEmpty()) {
-            return ['result' => [], 'nextId' => null];
+            if ($areas->isEmpty()) {
+                return ['result' => [], 'nextId' => null];
+            }
+    
+            foreach ($areas as $area) {
+                $zones[] = $area->zone_id;
+                $township[] = $area->township_id;
+            }
         }
-
-        foreach ($areas as $area) {
-            $zones[] = $area->zone_id;
-            $township[] = $area->township_id;
-        }
-
+        
         $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
 
-        $orders = $this->orderRepo->getOrderList($filter, $request->nextId, $zones, $township, $orderVendorInfo);
+        $orders = $this->orderRepo->getOrderList($filter, $request->nextId, $zones, $township, $orderVendorInfo, $surveyStatus);
 
         $totalCount = $orders->count();
         if ($totalCount > 10) {
@@ -70,12 +74,14 @@ class OrderService
 
         $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
 
-        $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
+        if ($order->survey_status == ('enums.survey.notSurvey')) {
+            $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
 
-        if (!$area) {
-            throw new NotFoundException(trans('message.areaNotFoundMsg'));
+            if (!$area) {
+                throw new NotFoundException(trans('message.areaNotFoundMsg'));
+            }
         }
-
+       
         if ($order->vendor_id != 0) {
             if ($order->vendor_id != $vendorId) {
                 throw new BadRequestException(trans('message.notFoundMsg'));

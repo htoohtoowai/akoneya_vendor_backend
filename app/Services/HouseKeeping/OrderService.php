@@ -23,7 +23,7 @@ class OrderService
         AirconOrderRepository $airConOrderRepo,
         CustomerRepository $customerRepo,
         VoucherRepository $voucherRepo,
-        QuotationRepository $quotationRepository,
+        QuotationRepository $quotationRepository
     ) {
         $this->orderRepo = $orderRepo;
         $this->vendorUserRepo = $vendorUserRepo;
@@ -115,7 +115,7 @@ class OrderService
         }
         $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
 
-        $this->airConOrderRepo->updatePointHistory($order->id, $order->vendor_id, config('enums.orderStatus.inProgress'), config('enums.orderStatus.done'));
+        $this->orderRepo->updatePointHistory($order->id, $order->vendor_id, config('enums.orderStatus.inProgress'), config('enums.orderStatus.done'));
     }
 
     public function getHouseKeepingOrderList($filter, $request)

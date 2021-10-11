@@ -9,6 +9,7 @@ use App\Models\HousekeepingService\HousekeepingServiceOrderDetail;
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
 use App\Models\PlumbingService\PlumbingServiceOrderDetails;
 use App\Models\PlumbingService\SurveyInformation as PlumbingServiceSurveyInformation;
+use App\Models\HousekeepingService\SurveyInformation as HousekeepingServiceSurveyInformation;
 use App\Models\Service\ServicePrice;
 use App\Models\Service\SubServiceCategory;
 use App\Models\Vouchers\VoucherMaster;
@@ -141,5 +142,10 @@ class Order extends Model
     public function electricalServiceSurveys()
     {
         return $this->hasMany(ElectricalServiceSurveyInformation::class, 'order_id');
+    }
+  
+    public function hkSurveys()
+    {
+        return $this->hasMany(HousekeepingServiceSurveyInformation::class, 'order_id');
     }
 }

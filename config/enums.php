@@ -46,6 +46,9 @@ return [
         'riderPickup' => 8,
         'completeDelivered' => 10,
         'close' => 11,
+        'finishCook' => 6,
+        'arrivedAtShop' => 7,
+        'riderPickup' => 8,
     ],
     'serviceCategory' => [
         'aircon' => 1,
@@ -150,6 +153,13 @@ return [
         11 => 'Success',
         4 => 'Cancel',
         0 => 'Success',
-        1 => 'Success'
+        1 => 'Success',
+    ],
+    'notiCategoryId' => [
+        'aircon' => 3,
+        'housekeeping' => 4,
+        'foodshop' => 5,
+        'electrical' => 7,
+        'plumbing' => 8,
     ],
 ];
