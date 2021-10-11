@@ -142,7 +142,7 @@ class QuotationRepository extends BaseRepository
 
         $order->update(['vendor_id' => $this->getUserInfo($request->auth_user_id)->vendor_id,'order_status' => config('enums.orderStatus.inProgress') , 'survey_status' => $order->survey_status == 0 ? 0 : config('enums.survey.done')]);
         $notiOrder = $this->orderModel->where('id', $request->orderId)->first();
-        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder);
+        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder, config('enums.notiCategoryId.aircon'));
     }
 
     public function getSurveyInformations($request)
