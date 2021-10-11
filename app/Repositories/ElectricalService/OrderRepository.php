@@ -63,7 +63,7 @@ class OrderRepository extends BaseRepository
         return $this->orderVendorModel->where('vendor_id', $vendorId)->where('service_category_id', $this->electricalServiceId)->pluck('order_id');
     }
 
-    public function getOrderList($filter, $nextId = 0, $zones, $township, $orderVendorInfo, $isIndividual, $surveyStatus)
+    public function getOrderList($filter, $nextId, $zones, $township, $orderVendorInfo, $isIndividual, $surveyStatus)
     {
         return Order::filter($filter)->where(function ($query) use ($nextId, $zones, $township, $orderVendorInfo, $isIndividual, $surveyStatus) {
             if ($nextId != 0) {
