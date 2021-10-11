@@ -162,5 +162,5 @@ return [
         'electrical' => 7,
         'plumbing' => 8,
     ],
- 
+
 ];

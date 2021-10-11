@@ -50,12 +50,14 @@ class OrderRepository extends BaseRepository
                     $q->orWhere('order_status', $this->pendingStatus);
                 });
             }
-            $query->where('survey_status', ($surveyStatus)?config('enums.survey.survey'):config('enums.survey.notSurvey'));
             $query->where('vendor_id', 0);
             $query->where('order_status', $this->pendingStatus);
             if (!$surveyStatus) {
+                $query->where('survey_status', config('enums.survey.notSurvey'));
                 $query->whereIn('zone_id', $zones);
                 $query->whereIn('township_id', $township);
+            } else {
+                $query->where('survey_status', '>', config('enums.survey.survey'));
             }
         })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
     }

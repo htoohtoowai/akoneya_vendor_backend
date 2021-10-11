@@ -82,7 +82,7 @@ class CustomerNotificationService
 
         $notiCategory = $this->notiCategoryRepo->getModuleCodeByServiceId($notiCategoryId);
         $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;
-       
+        
         $extraNotiData = [
             'order' => [
                 'id' => $order->id
@@ -93,7 +93,6 @@ class CustomerNotificationService
             'title' => $vendorName." accepted your order.",
             'body' => "Order has been accepted."
         ];
-
         $deviceTokens = [];
         $tokens = $this->clientDeviceTokenRepo->getTokenByCustomerId($order->customer_id);
         

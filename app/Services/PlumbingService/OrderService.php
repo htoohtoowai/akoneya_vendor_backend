@@ -36,7 +36,7 @@ class OrderService
         }
         $zones = [];
         $township=[];
-        $surveyStatus = $request->surveyStatus;
+        $surveyStatus = (boolean)$request->surveyStatus;
         if (!$surveyStatus) {
             $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->plumbingServiceCatId);
 

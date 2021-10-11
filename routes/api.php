@@ -242,7 +242,7 @@ Route::group(['middleware' => 'localization'], function () {
             Route::group(['prefix' => 'orders'], function () {
                 Route::get('/', 'PlumbingServiceOrderController@getOrderList');
                 Route::get('/{id}', 'PlumbingServiceOrderController@getOrderDetails');
-                Route::post('/confirm', 'PlumbingServiceOrderController@orderConfirm');
+                Route::post('/confirm', 'QuotationController@confirm');
                 Route::post('/done', 'PlumbingServiceOrderController@orderDone');
                 Route::get('/{id}/cancelOrder', 'PlumbingServiceOrderController@cancelOrder');
                 Route::get('/{id}/survey-informations', 'QuotationController@surveyInformations');
@@ -252,7 +252,6 @@ Route::group(['middleware' => 'localization'], function () {
             Route::group(['prefix' => 'quotations'], function () {
                 Route::post('orders/{id}/create', 'QuotationController@create');
                 Route::put('orders/{id}/{quotationId}/accept', 'QuotationController@accept');
-                Route::post('confirm', 'QuotationController@confirm');
                 Route::get('/list', 'QuotationController@quotationList');
                 Route::get('/{id}', 'QuotationController@getQuotation');
             });

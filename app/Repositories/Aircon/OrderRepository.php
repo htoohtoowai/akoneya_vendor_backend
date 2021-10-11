@@ -155,7 +155,7 @@ class OrderRepository extends BaseRepository
         }
 
         $this->updatePointHistory($request->orderId, $vendorUser->vendor_id, $this->pendingStatus, $this->inProgessStatus);
-
+        
         if ($serviceCategoryID == $this->airconServiceId) {
             $vendorOrderValidate = $this->model
                             ->where('id', $request->orderId)
@@ -184,7 +184,6 @@ class OrderRepository extends BaseRepository
                 'desire_time' => $request->estDuration,
                 'price' => $confirmPrice,
             ]);
-            
             $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
             $notiOrder = $this->model->where('id', $request->orderId)->first();
             $this->customerNotificationService->sendConfirmOrderNoti($notiOrder, config('enums.notiCategoryId.aircon'));
