@@ -141,7 +141,7 @@ class OrderRepository extends BaseRepository
             } else {
                 $getAll = Order::filter($filter)
                         ->where('order_status', $this->pendingStatus)
-                        ->where('survey_status', config('enums.survey.survey'))
+                        ->where('survey_status', '>', config('enums.survey.survey'))
                         ->where('service_category_id', $this->houseKeepingId)
                         ->where('vendor_id', $userInfo->vendor_id)
                         ->filter($filter)->where(function ($query) use ($nextId) {
@@ -170,7 +170,7 @@ class OrderRepository extends BaseRepository
                 $getAll = Order::filter($filter)
                             ->select('orders.id', 'orders.customer_id', 'orders.zone_id', 'orders.township_id', 'orders.desire_date', 'orders.desire_time', 'orders.total_price', 'orders.point')
                             ->join('order_vendors', 'orders.id', '=', 'order_vendors.order_id')
-                            ->where('survey_status', config('enums.survey.survey'))
+                            ->where('survey_status', '>', config('enums.survey.survey'))
                             ->where('order_status', $this->pendingStatus)
                             ->where('orders.service_category_id', $this->houseKeepingId)
                             ->where('order_vendors.vendor_id', $userInfo->vendor_id)
