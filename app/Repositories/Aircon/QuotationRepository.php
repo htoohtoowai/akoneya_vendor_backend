@@ -177,10 +177,15 @@ class QuotationRepository extends BaseRepository
         return $this->model->where('order_id', $request->orderId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteAcceptOperator)->first() !== null;
     }
 
-    public function checkOrderCanConfirm($request)
+    public function checkOrderCanConfirm($request, $isSurvey)
     {
-        return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->surveyPending)->where('vendor_id', 0)->first() !== null;
+        if ($isSurvey) {
+            return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->surveyPending)->first() !== null;
+        } else {
+            return $this->orderModel->where('id', $request->orderId)->where('order_status', $this->orderPending)->where('survey_status', $this->notSurvey)->first() !== null;
+        }
     }
+
 
     public function transactionExists($request)
     {
