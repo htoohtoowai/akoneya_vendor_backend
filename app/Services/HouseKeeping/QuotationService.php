@@ -141,10 +141,6 @@ class QuotationService
         
         $order = $this->orderRepo->getById($request->orderId);
 
-        if (!$this->checkOrderHasVendor($request)) {
-            throw new BadRequestException(trans('message.vendorOrderNoPermission'));
-        }
-
         if ($order->survey_status == 0) {
             if (!$this->checkOrderCanConfirm($request, false)) {
                 throw new NotFoundException(trans('message.orderNotFound'));
