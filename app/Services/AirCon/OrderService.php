@@ -39,11 +39,11 @@ class OrderService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
-
-        $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
-
-        if (!$area) {
-            throw new NotFoundException(trans('message.areaNotFoundMsg'));
+        if ($order->survey_status =  config('enums.survey.notSurvey')) {
+            $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
+            if (!$area) {
+                throw new NotFoundException(trans('message.areaNotFoundMsg'));
+            }
         }
 
         if ($order->vendor_id != 0) {
@@ -128,7 +128,6 @@ class OrderService
         $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
         
         $this->voucherRepo->storeVoucher($request, $order);
-
     }
 
     public function doneOrder($serviceCategoryId, $orderId, $request)
@@ -171,7 +170,7 @@ class OrderService
 
     public function updateTransaction($request)
     {
-        $this->checkValidation($request);
+        $this->checkValidation($request,config("enums.serviceCategory.aircon"));
 
         return $this->orderRepo->updateTransaction($request);
     }

@@ -36,7 +36,7 @@ class CommentController extends Controller
         $comment = $this->commentService->createComment($request,$orderId);
         $order = $this->commentService->getOrderById($orderId);
         
-        $this->customerNotificationService->sendOrderNoti($order,$comment->comment);
+        $this->customerNotificationService->sendOrderNoti($order, $comment);
 
         return $this->httpResponseUtility->createResponse(null, trans('message.commentCreateSuccessMsg'));
     }
