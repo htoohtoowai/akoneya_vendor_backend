@@ -55,23 +55,17 @@ class OrderService
         return $order;
     }
 
-    public function orderConfirm($request)
+    public function orderConfirm($request,$serviceCategoryId)
     {
-        $this->checkValidation($request);
-        $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
+        $this->checkValidation($request,$serviceCategoryId);
+        $serviceCategory = $this->vendorRepo->getServiceCategoryID($serviceCategoryId);
 
         return $this->orderRepo->orderConfirm($request, $serviceCategory->id);
     }
 
-    public function checkValidation($request)
+    public function checkValidation($request,$serviceCategoryId)
     {
-        //Api for Aircon and HouseKeeping Service
-        if($request->serviceCategoryId != 1 && $request->serviceCategoryId != 2)
-        {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
-
-        $serviceCategory = $this->vendorRepo->getServiceCategoryID($request->serviceCategoryId);
+        $serviceCategory = $this->vendorRepo->getServiceCategoryID(config("enums.serviceCategory.aircon"));
         $order = $this->orderRepo->getById($request->orderId);
 
         if (!$serviceCategory) {
@@ -81,7 +75,7 @@ class OrderService
             throw new NotFoundException(trans('message.orderIdNotFound'));
         }
 
-        if ($request->serviceCategoryId == $this->houseKeepingId && !$order->is_individual) {
+        if ($serviceCategoryId == $this->houseKeepingId && !$order->is_individual) {
             $validator = validator(request()->all(), [
                 'arrivalTime' => 'required',
             ]);

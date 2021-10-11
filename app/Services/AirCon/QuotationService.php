@@ -10,11 +10,12 @@ use App\Exceptions\BadRequestException;
 
 class QuotationService
 {
-    public function __construct(QuotationRepository $quotationRepository, OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo)
+    public function __construct(QuotationRepository $quotationRepository, OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, OrderService $orderServ)
     {
         $this->quotationRepository = $quotationRepository;
         $this->vendorUserRepo = $vendorUserRepo;
         $this->orderRepo = $orderRepo;
+        $this->orderServ = $orderServ;
         $this->serviceCategoryId = config('enums.serviceCategory.aircon');
     }
 
@@ -71,16 +72,18 @@ class QuotationService
     public function orderConfirm($request)
     {
         $order = $this->orderRepo->getById($request->orderId);
+        if($order->service_category_id !== config("enums.serviceCategory.aircon"))
+        {
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
 
         if ($order->survey_status == 0) {
-            if (!$this->checkOrderCanConfirm($request, false)) {
-                throw new NotFoundException(trans('message.orderNotFound'));
-            }
+            return $this->orderServ->orderConfirm($request,$order->service_category_id);
         } else {
             if (!$this->checkAcceptedQuotationExist($request)) {
                 throw new NotFoundException(trans('message.quotationNotFound'));
             }
-            if (!$this->checkOrderCanConfirm($request, true)) {
+            if (!$this->checkOrderCanConfirm($request)) {
                 throw new NotFoundException(trans('message.orderNotFound'));
             }
         }
@@ -160,9 +163,9 @@ class QuotationService
         return $this->quotationRepository->checkAcceptedQuotationExist($request);
     }
 
-    private function checkOrderCanConfirm($request, $isSurvey)
+    private function checkOrderCanConfirm($request)
     {
-        return $this->quotationRepository->checkOrderCanConfirm($request, $isSurvey);
+        return $this->quotationRepository->checkOrderCanConfirm($request);
     }
 
     private function transactionExists($request)

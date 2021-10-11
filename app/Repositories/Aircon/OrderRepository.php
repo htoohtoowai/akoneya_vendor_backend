@@ -153,7 +153,7 @@ class OrderRepository extends BaseRepository
 
             $transaction = $this->transactionModel->create([
                 'reference_id' => $request->orderId,
-                'service_id' => $request->serviceCategoryId,
+                'service_id' => $serviceCategoryID,
                 'customer_id' => $vendorOrder->customer_id,
                 'vendor_id' => $vendorUser->vendor_id,
                 'vendor_user_id' => $request->auth_user_id,
