@@ -91,6 +91,10 @@ class OrderService
 
         $order = $this->orderRepo->getPendingOrderById($id);
 
+        if($vendor->is_individual != $order->is_individual){
+            throw new NotFoundException(trans('message.notFoundMsg'));
+        }
+
         if (!$order) {
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
