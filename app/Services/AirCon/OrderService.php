@@ -39,7 +39,7 @@ class OrderService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $vendorId = $this->orderRepo->getUserInfo($authUserId)->vendor_id;
-        if ($order->survey_status =  config('enums.survey.notSurvey')) {
+        if ($order->survey_status == config('enums.survey.notSurvey')) {
             $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
             if (!$area) {
                 throw new NotFoundException(trans('message.areaNotFoundMsg'));
