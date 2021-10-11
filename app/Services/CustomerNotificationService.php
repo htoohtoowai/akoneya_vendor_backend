@@ -24,20 +24,20 @@ class CustomerNotificationService
     {
         $data = json_encode([
             'userId' => $order->vendor_id,
-			'orderId' => $order->id,
-			'postId' => null,
-			'commentId' => $comment->id,
+            'orderId' => $order->id,
+            'postId' => null,
+            'commentId' => $comment->id,
             'repliedCommentId' => null
         ]);
 
         $serviceCategory = $this->serviceCategoryRepo->getById($order->service_category_id);
         $this->notiRepo->create([
-    		'client_noti_category_id' => $serviceCategory->client_noti_category_id,
-			'title' => 'commented on your order.',
-			'body' => $comment->comment,
-			'client_user_id' => $order->customer_id,
-			'data' => $data
-        ]);  
+            'client_noti_category_id' => $serviceCategory->client_noti_category_id,
+            'title' => 'commented on your order.',
+            'body' => $comment->comment,
+            'client_user_id' => $order->customer_id,
+            'data' => $data
+        ]);
         
         $notiCategory = $this->notiCategoryRepo->getModuleCodeByServiceId($serviceCategory->client_noti_category_id);
         $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;
@@ -66,22 +66,22 @@ class CustomerNotificationService
     {
         $data = json_encode([
             'userId' => $order->vendor_id,
-			'orderId' => $order->id,
-			'postId' => null,
-			'commentId' => null,
+            'orderId' => $order->id,
+            'postId' => null,
+            'commentId' => null,
             'repliedCommentId' => null
         ]);
         
         $this->notiRepo->create([
-    		'client_noti_category_id' => $notiCategoryId,
-			'title' => "accepted your order.",
-			'body' => "Order has been accepted.",
-			'client_user_id' => $order->customer_id,
-			'data' => $data
-    	]);
+            'client_noti_category_id' => $notiCategoryId,
+            'title' => "accepted your order.",
+            'body' => "Order has been accepted.",
+            'client_user_id' => $order->customer_id,
+            'data' => $data
+        ]);
 
         $notiCategory = $this->notiCategoryRepo->getModuleCodeByServiceId($notiCategoryId);
-        $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;      
+        $vendorName = $this->vendorInformationRepository->getById($order->vendor_id)->name;
        
         $extraNotiData = [
             'order' => [
@@ -104,6 +104,5 @@ class CustomerNotificationService
         if (count($deviceTokens) > 0) {
             FCMPushNotificationFacade::send($deviceTokens, $extraNotiData);
         }
-
     }
 }

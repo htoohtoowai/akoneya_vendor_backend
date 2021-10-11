@@ -136,7 +136,7 @@ class OrderRepository extends BaseRepository
 
         $this->orderDetailAccept($request->orderId, $vendorUser->vendor_id);
         $notiOrder = $this->model->where('id', $request->orderId)->first();
-        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder, config('enums.notiCategoryId.electrical')); 
+        $this->customerNotificationService->sendConfirmOrderNoti($notiOrder, config('enums.notiCategoryId.electrical'));
         return $transaction;
     }
 
