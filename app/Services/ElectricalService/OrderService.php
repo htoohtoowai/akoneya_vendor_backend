@@ -45,9 +45,8 @@ class OrderService
         $zones=[];
         $township = [];
         $surveyStatus =(boolean)$request->surveyStatus;
-        if (!(boolean)$request->surveyStatus) {
+        if (!$surveyStatus) {
             $areas = $this->orderRepo->getSerivceArealistByVendorIdAndServiceId($userInfo->vendor_id, $this->electricalServiceCatId);
-
             if ($areas->isEmpty()) {
                 return ['result' => [], 'nextId' => null];
             }
@@ -58,7 +57,7 @@ class OrderService
             }
         }
         
-       
+
         $orderVendorInfo = $this->orderRepo->getOrderVendorInfo($userInfo->vendor_id);
 
         $vendor = $this->vendorRepo->getVendorInfo($userInfo->vendor_id);
