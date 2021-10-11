@@ -160,9 +160,9 @@ class QuotationService
         return $this->quotationRepository->checkAcceptedQuotationExist($request);
     }
 
-    private function checkOrderCanConfirm($request, $isSurvey)
+    private function checkOrderCanConfirm($request , $isSurvey)
     {
-        return $this->quotationRepository->checkOrderCanConfirm($request, $isSurvey);
+        return $this->quotationRepository->checkOrderCanConfirm($request , $isSurvey);
     }
 
     private function transactionExists($request)
