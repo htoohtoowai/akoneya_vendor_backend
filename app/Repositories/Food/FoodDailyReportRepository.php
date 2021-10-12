@@ -266,4 +266,38 @@ class FoodDailyReportRepository extends BaseRepository
 
         return Excel::download(new FoodDailyExport($getAll, $allOrder, $successOrder, $cancelOrder, $totalMenuReport), 'foodShop.xlsx');
     }
+
+    public function getAllMenuByCategoryId($categoryId, $request, $filter)
+    {
+        $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+        ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+        ->where('food_menus.food_shop_category_id', $categoryId)
+        ->select('food_menus.*', DB::raw('SUM(qty) as order_count'))
+        ->groupBy('food_menu_id')
+        ->filter($filter)
+        ->where(function ($paginateQuery) use ($request) {
+            if ($request->nextId != 0) {
+                $paginateQuery->where('food_menus.id', '<=', $request->nextId);
+            }
+        });
+
+        if (!$request->date) {
+            $query->whereDate('created_at', Carbon::today());
+        } else {
+            $query->whereDate('created_at', $request->date);
+        }
+        if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
+            $query->where(function ($q) {
+                $q->where('order_status', config('enums.orderStatus.done'))
+                ->orwhere('order_status', config('enums.orderStatus.completeDelivered'))
+                ->orwhere('order_status', config('enums.orderStatus.close'))
+                ->orwhere('order_status', config('enums.orderStatus.cancelled'));
+            });
+        }
+
+        $getAll = $query->orderBy('order_count', 'desc')->paginate($this->perPage);
+
+        return $getAll;
+    }
 }

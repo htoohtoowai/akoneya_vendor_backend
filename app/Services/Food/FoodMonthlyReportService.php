@@ -23,6 +23,7 @@ class FoodMonthlyReportService
         $menus = $foodMenu->groupBy('food_shop_category_id');
         foreach ($menus as $indexOne => $menu) {
             foreach ($menu as $indexTwo => $res) {
+                $resultData[$indexOne]['category']['id'] = $res->food_shop_category_id;
                 $resultData[$indexOne]['category']['name'] = optional($this->foodMonthlyReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
                 $resultData[$indexOne]['menu'] = $menu;
             }
@@ -57,5 +58,10 @@ class FoodMonthlyReportService
     public function getMonthlyReport($request, $filter)
     {
         return $this->foodMonthlyReportRepo->getMonthlyReport($request, $filter);
+    }
+
+    public function getAllMenuByCategoryId($categoryId, $request, $filter)
+    {
+        return $this->foodMonthlyReportRepo->getAllMenuByCategoryId($categoryId, $request, $filter);
     }
 }
