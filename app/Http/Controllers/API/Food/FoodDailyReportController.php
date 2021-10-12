@@ -15,6 +15,7 @@ use App\Http\Resources\Food\FoodDailyMenuReportListResourceCollection;
 use App\Http\Resources\Food\FoodDailyReportListResourceCollection;
 use App\Http\Resources\Food\FoodDailyReportOrderListResourceCollection;
 use App\Http\Resources\Food\FoodReportAllMenuResourceCollection;
+use App\Http\Resources\Food\FoodReportExcelResource;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodDailyReportService;
 use Carbon\Carbon;
@@ -72,9 +73,9 @@ class FoodDailyReportController extends Controller
 
     public function getDailyExportExcel(DailyExcelRequest $request)
     {
-        $this->foodDailyReportService->getDailyExportExcel($request);
+        $data = $this->foodDailyReportService->getDailyExportExcel($request);
 
-        return $this->httpResponseUtility->successResponse();
+        return $this->httpResponseUtility->successResponse(new FoodReportExcelResource(['excelUrl' => $data]));
     }
 
     public function getAllMenuByCategoryId($categoryId, FoodDailyReportRequest $request, FoodDailyReportFilter $filter)
