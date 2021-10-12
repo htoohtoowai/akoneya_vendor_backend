@@ -32,7 +32,6 @@ class FoodReportService
             throw new BadRequestException(trans('message.dateInvalid'));
         }
         $diff_in_months = $endDate->diffInMonths($startDate);
-
         if ($diff_in_months > config('enums.foodShop.reportMonthLimit')) {
             throw new BadRequestException(trans('message.overMonth'));
         }

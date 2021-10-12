@@ -2,13 +2,13 @@
 
 namespace App\Repositories\Food;
 
+use App\Exports\FoodOrderExport;
+use App\Exports\FoodShopExport;
 use App\Models\Foods\FoodShopCategory;
 use App\Models\Order;
 use App\Repositories\BaseRepository;
 use Carbon\Carbon;
 use DB;
-use App\Exports\FoodShopExport;
-use App\Exports\FoodOrderExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class FoodMonthlyReportRepository extends BaseRepository
@@ -176,15 +176,9 @@ class FoodMonthlyReportRepository extends BaseRepository
                 'nowMonthQty' => $successQuery->sum('order_count'),
                 'percent' => 100,
                 ];
-
-                $cancelOrder = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
-                                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
-                                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
-                                ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
-
                 $cancelOrder = [
                 'prveiousMonthQty' => 0,
-                'nowMonthQty' => $cancelOrder,
+                'nowMonthQty' => $allOrder['nowMonthQty'] - $successOrder['nowMonthQty'],
                 'percent' => 100,
                 ];
             } else {
@@ -194,7 +188,7 @@ class FoodMonthlyReportRepository extends BaseRepository
                 $previousAllCount = $previousAllOrder->sum('order_count');
                 $allPercent = 0;
                 if ($nowMonthAllCount > $previousAllCount) {
-                    $allPercent = ($nowMonthAllCount - $previousAllCount) / $previousAllCount * 100;
+                    $allPercent = ($nowMonthAllCount - $previousAllCount) / $nowMonthAllCount * 100;
                 } else {
                     $allPercent = ($previousAllCount - $nowMonthAllCount) / $previousAllCount * 100;
                 }
@@ -215,7 +209,7 @@ class FoodMonthlyReportRepository extends BaseRepository
 
                 $successPercent = 0;
                 if ($nowMonthSuccessCount > $previousSuccessCount) {
-                    $successPercent = ($nowMonthSuccessCount - $previousSuccessCount) / $previousSuccessCount * 100;
+                    $successPercent = ($nowMonthSuccessCount - $previousSuccessCount) / $nowMonthSuccessCount * 100;
                 } else {
                     $successPercent = ($previousSuccessCount - $nowMonthSuccessCount) / $previousSuccessCount * 100;
                 }
@@ -226,19 +220,11 @@ class FoodMonthlyReportRepository extends BaseRepository
                 'percent' => round($successPercent, 1),
                 ];
 
-                $previousCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
-                        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
-                        ->whereBetween('created_at', [$startOfPreviousMonth, $endOfPreviousMonth])
-                        ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
-
-                $nowMonthCancelOrderCount = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
-                        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
-                        ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
-                        ->select('order_status', DB::raw('SUM(qty) as order_count'))->where('order_status', config('enums.orderStatus.cancelled'))->get()->sum('order_count');
-
                 $cancelPercent = 0;
+                $previousCancelOrderCount = $allOrder['prveiousMonthQty'] - $successOrder['prveiousMonthQty'];
+                $nowMonthCancelOrderCount = $allOrder['nowMonthQty'] - $successOrder['nowMonthQty'];
                 if ($nowMonthCancelOrderCount > $previousCancelOrderCount) {
-                    $cancelPercent = ($nowMonthCancelOrderCount - $previousCancelOrderCount) / $previousCancelOrderCount * 100;
+                    $cancelPercent = ($nowMonthCancelOrderCount - $previousCancelOrderCount) / $nowMonthCancelOrderCount * 100;
                 } else {
                     $cancelPercent = ($previousCancelOrderCount - $nowMonthCancelOrderCount) / $previousCancelOrderCount * 100;
                 }
@@ -254,9 +240,9 @@ class FoodMonthlyReportRepository extends BaseRepository
         return ['allOrder' => $allOrder, 'successOrder' => $successOrder, 'cancelOrder' => $cancelOrder, 'order' => $order];
     }
 
-    public function export() 
+    public function export()
     {
-        return Excel::download(new FoodOrderExport, 'foodShop.xlsx');
+        return Excel::download(new FoodOrderExport(), 'foodShop.xlsx');
         // return Excel::store(new FoodShopExport, 'foodShops.xlsx', 's3');
         // return (new FoodOrderExport(2018))->download('invoices.xlsx');
     }
