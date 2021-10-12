@@ -71,4 +71,6 @@ return [
     'riderNotArriveMsg' => '骑手没有到达商店。',
     'riderNotFound' => '未找到骑手。',
     'customerEditMsg' => '客户正在更新订单项目。',
+    'dateInvalid' => '结束日期必须大于开始日期。',
+    'overMonth' => '日期范围不得超过 3 个月。',
 ];

@@ -32,7 +32,6 @@ class FoodReportService
             throw new BadRequestException(trans('message.dateInvalid'));
         }
         $diff_in_months = $endDate->diffInMonths($startDate);
-
         if ($diff_in_months > config('enums.foodShop.reportMonthLimit')) {
             throw new BadRequestException(trans('message.overMonth'));
         }
@@ -42,6 +41,7 @@ class FoodReportService
     {
         $foodMenu = $this->foodReportRepo->getReportMenu($request, $filter);
         $menus = $foodMenu->groupBy('food_shop_category_id');
+        $resultData = [];
         foreach ($menus as $indexOne => $menu) {
             foreach ($menu as $indexTwo => $res) {
                 $resultData[$indexOne]['category']['name'] = optional($this->foodReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
