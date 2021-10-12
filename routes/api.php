@@ -169,6 +169,7 @@ Route::group(['middleware' => 'localization'], function () {
             });
             
             Route::get('/daily-report/export-excel','FoodDailyReportController@getDailyExportExcel');
+            Route::post('/report/delete-excel','FoodDailyReportController@deleteExportExcel');
             
 
             Route::group(['prefix' => 'date-range-report/menus'], function () {

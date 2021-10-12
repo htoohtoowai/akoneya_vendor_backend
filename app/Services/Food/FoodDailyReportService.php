@@ -64,4 +64,9 @@ class FoodDailyReportService
     {
         return $this->foodDailyReportRepo->getDailyExportExcel($request);      
     }
+
+    public function deleteExportExcel($request)
+    {
+        return $this->foodDailyReportRepo->deleteExportExcel($request);
+    }
 }
