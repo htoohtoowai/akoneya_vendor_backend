@@ -78,6 +78,10 @@ return [
             'url' => env('ALIBABA_OSS_URL'),
             'visibility' => 'public',
         ],
+        'customer_uploads' => [
+            'driver' => 'local',
+            'root' => '/media/akoneya',            
+        ],
     ],
 
     /*
