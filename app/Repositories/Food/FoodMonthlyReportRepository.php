@@ -4,6 +4,7 @@ namespace App\Repositories\Food;
 
 use App\Exports\FoodOrderExport;
 use App\Exports\FoodShopExport;
+use App\Models\Foods\FoodMenu;
 use App\Models\Foods\FoodShopCategory;
 use App\Models\Order;
 use App\Repositories\BaseRepository;
@@ -13,30 +14,33 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class FoodMonthlyReportRepository extends BaseRepository
 {
-    public function __construct(FoodShopCategory $foodCategoryModel, Order $orderModel)
+    public function __construct(FoodShopCategory $foodCategoryModel, Order $orderModel, FoodMenu $foodMenu)
     {
         $this->foodCategoryModel = $foodCategoryModel;
         $this->orderModel = $orderModel;
+        $this->foodMenuModel = $foodMenu;
         $this->nextId = 0;
         $this->perPage = config('enums.perPage');
     }
 
     public function getMonthlyReportMenu($request, $filter)
     {
+        if (!$request->date) {
+            $date = Carbon::now();
+        } else {
+            $date = Carbon::createFromFormat('Y-m', $request->date);
+        }
+
+        $startOfMonth = $date->startOfMonth()->format('Y-m-d');
+        $endOfMonth = $date->endOfMonth()->format('Y-m-d');
+
         $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                 ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->select('food_menus.*', DB::raw('SUM(qty) as order_count'))
                 ->groupBy('food_menu_id')
                 ->filter($filter);
-        if (!$request->date) {
-            $query->whereMonth('created_at', Carbon::now()->month);
-        } else {
-            $getMonth = Carbon::createFromFormat('Y-m', $request->date);
-            $query->whereMonth('created_at', $getMonth->month);
-            $query->whereYear('created_at', $getMonth->year);
-        }
-
         if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
             $query->where(function ($q) {
                 $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
@@ -245,5 +249,39 @@ class FoodMonthlyReportRepository extends BaseRepository
         return Excel::download(new FoodOrderExport(), 'foodShop.xlsx');
         // return Excel::store(new FoodShopExport, 'foodShops.xlsx', 's3');
         // return (new FoodOrderExport(2018))->download('invoices.xlsx');
+    }
+
+    public function getAllMenuByCategoryId($categoryId, $request, $filter)
+    {
+        if (!$request->date) {
+            $date = Carbon::now();
+        } else {
+            $date = Carbon::createFromFormat('Y-m', $request->date);
+        }
+
+        $startOfMonth = $date->startOfMonth()->format('Y-m-d');
+        $endOfMonth = $date->endOfMonth()->format('Y-m-d');
+
+        $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->where('food_menus.food_shop_category_id', $categoryId)
+                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                ->select('food_menus.*', DB::raw('SUM(qty) as order_count'))
+                ->groupBy('food_menu_id')
+                ->filter($filter);
+
+        if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
+            $query->where(function ($q) {
+                $q->where('order_status', config('enums.orderStatus.done'))
+                ->orwhere('order_status', config('enums.orderStatus.completeDelivered'))
+                ->orwhere('order_status', config('enums.orderStatus.close'))
+                ->orwhere('order_status', config('enums.orderStatus.cancelled'));
+            });
+        }
+
+        $getAll = $query->orderBy('order_count', 'desc')->paginate($this->perPage);
+
+        return $getAll;
     }
 }
