@@ -44,6 +44,7 @@ class FoodReportService
         $resultData = [];
         foreach ($menus as $indexOne => $menu) {
             foreach ($menu as $indexTwo => $res) {
+                $resultData[$indexOne]['category']['id'] = $res->food_shop_category_id;
                 $resultData[$indexOne]['category']['name'] = optional($this->foodReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
                 $resultData[$indexOne]['menu'] = $menu;
             }
@@ -74,5 +75,10 @@ class FoodReportService
         }
 
         return $this->foodReportRepo->getOrderListByMenuId($menuId, $request, $filter);
+    }
+
+    public function getAllMenuByCategoryId($categoryId, $request, $filter)
+    {
+        return $this->foodReportRepo->getAllMenuByCategoryId($categoryId, $request, $filter);
     }
 }
