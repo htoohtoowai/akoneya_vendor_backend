@@ -15,8 +15,7 @@ class QuotationDetailListResource extends JsonResource
      */
     public function toArray($request)
     {
-        if($this->discount_amount != 0)
-        {
+        if ($this->discount_amount != 0) {
             $discountedTotal = $this->price - $this->discount_amount;
             $this->discount_percent = 0;
         } else {
@@ -25,10 +24,14 @@ class QuotationDetailListResource extends JsonResource
         }
         return [
             'id' => $this->id,
-            'serviceTypeId' => $this->service_type_id,
-            'serviceName' => $this->service_type_id == 0 ? $this->description : optional($this->serviceType)->service_name,
-            'subServiceCategoryId' => $this->sub_service_category_id,
-            'subServiceCategoryName' => optional($this->serviceCategory)->name,
+            'serviceType' =>[
+                'id' => $this->service_type_id,
+                'name' => $this->service_type_id == 0 ? $this->description : optional($this->serviceType)->service_name
+            ],
+            'subServiceCategory' =>[
+                'id' => $this->sub_service_category_id,
+                'name'=>optional($this->serviceCategory)->name,
+            ],
             'price' => $this->price,
             'lineTotal' => $this->line_total,
             'discountPercent' => $this->discount_percent,

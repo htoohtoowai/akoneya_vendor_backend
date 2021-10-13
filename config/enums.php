@@ -160,7 +160,7 @@ return [
         'housekeeping' => 4,
         'foodshop' => 5,
         'electrical' => 7,
-        'plumbing' => 8,
+        'plumbing' => 8
     ],
     'voucherType' => [
         'orderInvoice' => 1,

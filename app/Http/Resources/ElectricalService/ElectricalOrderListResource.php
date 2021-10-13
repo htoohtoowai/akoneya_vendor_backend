@@ -16,7 +16,7 @@ class ElectricalOrderListResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'customer' =>  ($this->survey_status!==config('enums.survey.survey')&& $this->survey_status !==config('enums.survey.pending'))?optional($this->customer->personalInfo)->name:null,
+            'customer' =>($this->survey_status !== config('enums.survey.survey') && $this->survey_status !== config('enums.survey.pending')) ? optional($this->customer->personalInfo)->name:null,
             'zone' => [
                 'id'=>$this->zone_id,
                 'name'=>trans('zones.zoneSelections.'.$this->zone_id.'.name')

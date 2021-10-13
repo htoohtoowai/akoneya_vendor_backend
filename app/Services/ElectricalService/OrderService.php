@@ -95,16 +95,14 @@ class OrderService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
 
-        if (!$order) {
-            throw new NotFoundException(trans('message.notFoundMsg'));
-        }
         if ($order->survey_status ==  config('enums.survey.notSurvey')) {
             $area = $this->orderRepo->getAreaByOrderId($order, $vendorId);
             if (!$area) {
                 throw new NotFoundException(trans('message.areaNotFoundMsg'));
             }
         }
-        
+
+
         if ($order->vendor_id != 0) {
             if ($order->vendor_id != $vendorId) {
                 throw new BadRequestException(trans('message.notFoundMsg'));

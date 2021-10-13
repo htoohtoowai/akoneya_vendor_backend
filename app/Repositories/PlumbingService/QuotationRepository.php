@@ -170,7 +170,7 @@ class QuotationRepository extends BaseRepository
     {
         $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
         $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
-        return $this->orderModel->whereIn('id',$orderIds)->get();
+        return $this->orderModel->whereIn('id',$orderIds)->orderBy('desire_date', 'desc')->orderBy('created_at', 'desc')->get();
     }
 
     public function getSurveyInformations($request)
