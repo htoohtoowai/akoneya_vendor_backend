@@ -14,8 +14,10 @@ class SurveyInformationResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->id,
-            'orderNumber' => $this->order_code,
+            'order' => [
+                'id'=> $this->id,
+                'code' => $this->order_code
+             ],
             'location' => $this->address,
             'desireTimeFrom' => $this->desire_time,
             'desireTimeTo' => $this->desire_time_to,
