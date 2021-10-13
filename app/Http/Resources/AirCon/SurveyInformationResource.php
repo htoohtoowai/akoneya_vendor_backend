@@ -16,7 +16,7 @@ class SurveyInformationResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'orderNumber' => $this->order_code,
+            'orderCode' => $this->order_code,
             'location' => $this->personalInfo->address,
             'desireTimeFrom' => $this->desire_time,
             'desireTimeTo' => $this->desire_time_to,
