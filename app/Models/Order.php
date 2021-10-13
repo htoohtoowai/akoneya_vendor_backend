@@ -92,7 +92,7 @@ class Order extends Model
 
     public function lastVoucher()
     {
-        return $this->voucherMasters()->orderBy('id', 'desc')->first();
+        return $this->hasMany(VoucherMaster::class, 'order_id')->where('voucher_type', config('enums.voucherType.orderInvoice'));
     }
 
     public function getTotalPrice()
