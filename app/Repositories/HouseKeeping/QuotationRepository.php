@@ -23,7 +23,7 @@ use App\Services\CustomerNotificationService;
 
 class QuotationRepository extends BaseRepository
 {
-    public function __construct(Quotation $model, HousekeepingServiceQuotationDetail $quotationDetailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, HousekeepingServiceOrderDetail $orderDetailModel, ServiceType $serviceType, VendorAvaliableService $vendorAvaliableServiceModel,OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel, CustomerNotificationService $customerNotificationService,ServicePrice $srvPriceModel, HousekeepingServiceOrderDetail $hkOrdDetailModel)
+    public function __construct(Quotation $model, HousekeepingServiceQuotationDetail $quotationDetailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, HousekeepingServiceOrderDetail $orderDetailModel, ServiceType $serviceType, VendorAvaliableService $vendorAvaliableServiceModel, OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel, CustomerNotificationService $customerNotificationService, ServicePrice $srvPriceModel, HousekeepingServiceOrderDetail $hkOrdDetailModel)
     {
         $this->model = $model;
         $this->quotationDetailModel = $quotationDetailModel;
@@ -160,7 +160,7 @@ class QuotationRepository extends BaseRepository
     {
         $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
         $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
-        return $this->orderModel->whereIn('id',$orderIds)->get();
+        return $this->orderModel->where('service_category_id', $this->serviceCatId)->whereIn('id', $orderIds)->get();
     }
 
     public function getSurveyInformations($request)
@@ -172,7 +172,7 @@ class QuotationRepository extends BaseRepository
     // Validations
     public function checkVendorAvaiableService($request)
     {
-        return $this->vendorAvaliableServiceModel->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('service_category_id',  $this->serviceCatId)->first() !== null;
+        return $this->vendorAvaliableServiceModel->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('service_category_id', $this->serviceCatId)->first() !== null;
     }
 
     public function checkOrderIsAvailable($request)
@@ -213,13 +213,11 @@ class QuotationRepository extends BaseRepository
 
     public function checkServiceTypeAvailable($serviceTypeId)
     {
-        if($serviceTypeId !== 0)
-        {
+        if ($serviceTypeId !== 0) {
             return $this->serviceType->where('service_category_id', $this->serviceCatId)->where('id', $serviceTypeId)->first() !== null;
         } else {
             return true;
         }
-
     }
 
     public function isQuotationExist($request)

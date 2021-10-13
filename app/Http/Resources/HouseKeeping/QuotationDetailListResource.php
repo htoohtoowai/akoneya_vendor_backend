@@ -17,9 +17,12 @@ class QuotationDetailListResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'serviceTypeName' => $this->service_type_id == 0 ? $this->description : optional($this->serviceType)->service_name,
-            'duration' => (bool) $this->quotation->order->is_individual?$this->duration : null,
-            'squareFeet' => (bool)$this->quotation->order->is_individual? null : $this->square_feet,
+            'serviceType'=> [
+                'id' => $this->service_type_id ,
+                'name' => $this->service_type_id == 0 ? $this->description : optional($this->serviceType)->service_name,
+            ],
+            'duration' => $this->duration,
+            'squareFeet' => $this->square_feet,
             'description' => $this->description,
             'totalPrice' => $this->total_price,
         ];

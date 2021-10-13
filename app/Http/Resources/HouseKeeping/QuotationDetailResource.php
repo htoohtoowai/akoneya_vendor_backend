@@ -23,6 +23,7 @@ class QuotationDetailResource extends JsonResource
             'createdAt' => strTo24hrFormat($this->created_at),
             'location'=>$this->order->customer->personalInfo->address,
             'desireTime'=>$this->order->desire_time,
+            'isFreelancer' => (bool)$this->quotation->order->is_individual,
             'order'=>[
                 'id'=>$this->order->id,
                 'code'=>$this->order->order_code
