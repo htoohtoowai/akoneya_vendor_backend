@@ -43,7 +43,7 @@ class FoodDailyReportService
         $orderDetails = $this->foodDailyReportRepo->getDailyReportByMenuId($menuId, $request, $filter);
         $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
 
-        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData']];
+        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData'], 'dataWithPaginate' => $orderDetails['dataWithPaginate']];
     }
 
     public function getDailyOrderListByMenuId($menuId, $request, $date, $filter)

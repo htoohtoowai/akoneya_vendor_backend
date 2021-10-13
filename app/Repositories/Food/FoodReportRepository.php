@@ -97,9 +97,9 @@ class FoodReportRepository extends BaseRepository
                 if ($nowAllOrderCount > $previousAllOrderCount) {
                     $allPercent = ($nowAllOrderCount - $previousAllOrderCount) / $nowAllOrderCount * 100;
                 } else {
-                    if($previousAllOrderCount==0){
+                    if ($previousAllOrderCount == 0) {
                         $allPercent = 0;
-                    }else{
+                    } else {
                         $allPercent = ($previousAllOrderCount - $nowAllOrderCount) / $previousAllOrderCount * 100;
                     }
                 }
@@ -119,12 +119,11 @@ class FoodReportRepository extends BaseRepository
                 if ($nowSuccessOrderCount > $previousSuccessOrderCount) {
                     $successPercent = ($nowSuccessOrderCount - $previousSuccessOrderCount) / $nowSuccessOrderCount * 100;
                 } else {
-                    if($previousSuccessOrderCount==0){
+                    if ($previousSuccessOrderCount == 0) {
                         $successPercent = 0;
-                    }else{
+                    } else {
                         $successPercent = ($previousSuccessOrderCount - $nowSuccessOrderCount) / $previousSuccessOrderCount * 100;
                     }
-                    
                 }
 
                 $successOrder = [
@@ -139,9 +138,9 @@ class FoodReportRepository extends BaseRepository
                 if ($nowCancelOrderCount > $previousCancelOrderCount) {
                     $cancelPercent = ($nowCancelOrderCount - $previousCancelOrderCount) / $nowCancelOrderCount * 100;
                 } else {
-                    if($previousCancelOrderCount==0){
+                    if ($previousCancelOrderCount == 0) {
                         $cancelPercent = 0;
-                    }else{
+                    } else {
                         $cancelPercent = ($previousCancelOrderCount - $nowCancelOrderCount) / $previousCancelOrderCount * 100;
                     }
                 }
@@ -183,8 +182,6 @@ class FoodReportRepository extends BaseRepository
 
     public function getReportByMenuId($menuId, $request, $filter)
     {
-        $resultData = [];
-        $totalQty = 0;
         $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                 ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
@@ -192,17 +189,22 @@ class FoodReportRepository extends BaseRepository
                 ->whereBetween('created_at', [$request->startDate, $request->endDate])
                 ->select('food_order_details.*', 'orders.created_at')
                 ->filter($filter);
+
         if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
             $query->where(function ($q) {
                 $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
             });
         }
+
         $getAll = $query->orderBy('created_at')->get();
 
-        foreach ($getAll as $key => $data) {
-            $getAll[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
+        $dataWithPaginate = $query->orderBy('created_at')->paginate($this->perPage);
+
+        foreach ($dataWithPaginate as $key => $data) {
+            $dataWithPaginate[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
         }
-        $groupByData = $getAll->groupBy('createdAt');
+
+        $groupByData = $dataWithPaginate->groupBy('createdAt');
         $resultData = [];
         $indexOne = 0;
         foreach ($groupByData as $data) {
@@ -214,7 +216,7 @@ class FoodReportRepository extends BaseRepository
             ++$indexOne;
         }
 
-        return ['resultData' => $resultData, 'getAll' => $getAll];
+        return ['resultData' => $dataWithPaginate, 'getAll' => $getAll];
     }
 
     public function getOrderListByMenuId($menuId, $request, $filter)

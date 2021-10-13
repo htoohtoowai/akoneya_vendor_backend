@@ -61,7 +61,7 @@ class FoodMonthlyReportRepository extends BaseRepository
                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                 ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
                 ->where('food_menus.id', '=', $menuId)
-                ->select('food_order_details.*', 'orders.created_at')
+                ->select('food_order_details.*', 'orders.created_at', DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as formatted_date'))
                 ->filter($filter);
         if (!$request->date) {
             $query->whereMonth('created_at', Carbon::now()->month);
@@ -75,25 +75,20 @@ class FoodMonthlyReportRepository extends BaseRepository
                 $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
             });
         }
-        $getAll = $query->orderBy('created_at')->get();
+        $getAll = $query->get();
+        $groupByData = $query->orderBy('formatted_date')->groupBy('formatted_date')->paginate($this->perPage);
 
-        foreach ($getAll as $key => $data) {
-            $getAll[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
-        }
-
-        $groupByData = $getAll->groupBy('createdAt');
         $resultData = [];
         $indexOne = 0;
         foreach ($groupByData as $data) {
-            foreach ($data as $indexTwo => $res) {
-                $resultData[$indexOne] = $res;
-            }
-            $resultData[$indexOne]['totalQty'] = $data->sum('qty');
-            $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
+            $resultData[$indexOne] = $data;
+            $groupQty = collect($getAll)->groupBy('formatted_date');
+            $resultData[$indexOne]['totalQty'] = $groupQty[$data->formatted_date]->sum('qty');
+            $resultData[$indexOne]['totalAmount'] = $groupQty[$data->formatted_date]->sum('total_price');
             ++$indexOne;
         }
 
-        return ['resultData' => $resultData, 'getAll' => $getAll];
+        return ['resultData' => $resultData, 'getAll' => $getAll, 'dataWithPaginate' => $groupByData];
     }
 
     public function getMonthlyOrderListByMenuId($menuId, $request, $date, $filter)
@@ -110,7 +105,7 @@ class FoodMonthlyReportRepository extends BaseRepository
         ->where(function ($q) {
             $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
         })
-        ->orderBy('orders.id', 'desc')->get();
+        ->orderBy('orders.id', 'desc')->paginate($this->perPage);
     }
 
     public function getMonthlyReport($request, $filter)
