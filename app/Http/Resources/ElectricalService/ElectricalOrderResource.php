@@ -20,7 +20,7 @@ class ElectricalOrderResource extends JsonResource
         return [
             'id' => $this->id,
             'orderCode' => $this->order_code,
-            'customerName' =>  optional($this->customer->personalInfo)->name,
+            'customerName' =>  ($this->survey_status!==config('enums.survey.survey')&& $this->survey_status !==config('enums.survey.pending'))?optional($this->customer->personalInfo)->name:null,
             'desireDate' => $this->desire_date,
             'desireTime' => $this->desire_time,
             'priceDiscount' => $this->point * config('point.airconservice.price_per_point'),

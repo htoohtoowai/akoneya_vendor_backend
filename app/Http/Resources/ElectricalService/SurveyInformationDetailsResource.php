@@ -19,10 +19,22 @@ class SurveyInformationDetailsResource extends JsonResource
             'note' => $this->note,
             'quantity' => $this->quantity,
             'price' => $this->price,
-            'serviceType' => changeLanguage($request, $this->subServiceCategory->name, $this->subServiceCategory->mm_name, $this->subServiceCategory->zh_name),
-            'itemType'=> changeLanguage($request, $this->serviceType->service_name, $this->serviceType->mm_service_name, $this->serviceType->zh_service_name),
-            'categoryType' => changeLanguage($request, $this->electricServiceCategory->name ?? null, $this->electricServiceCategory->mm_name ?? null, $this->electricServiceCategory->zh_name ?? null),
-            'buildingType' => changeLanguage($request, $this->buildingType->name, $this->buildingType->mm_name, $this->buildingType->zh_name),
+            'serviceType' => [
+                'id' =>$this->sub_service_category_id,
+                'name' => changeLanguage($request, $this->subServiceCategory->name, $this->subServiceCategory->mm_name, $this->subServiceCategory->zh_name),
+            ],
+            'itemType'=> [
+                'id' =>$this->service_type_id,
+                'name' => changeLanguage($request, $this->serviceType->service_name, $this->serviceType->mm_service_name, $this->serviceType->zh_service_name)
+            ],
+            'categoryType' => [
+                'id' =>$this->electrical_service_category_id,
+                'name'=>changeLanguage($request, $this->electricServiceCategory->name ?? null, $this->electricServiceCategory->mm_name ?? null, $this->electricServiceCategory->zh_name ?? null)
+            ],
+            'buildingType' =>[
+                'id' =>$this->building_type_id,
+                'name'=>changeLanguage($request, $this->buildingType->name, $this->buildingType->mm_name, $this->buildingType->zh_name),
+            ]
         ];
     }
 }
