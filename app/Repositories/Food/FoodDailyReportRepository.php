@@ -11,7 +11,6 @@ use Carbon\Carbon;
 use DB;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 class FoodDailyReportRepository extends BaseRepository
@@ -266,11 +265,11 @@ class FoodDailyReportRepository extends BaseRepository
                                 return Arr::collapse($items);
                             });
 
-        $reportFileName =time().Str::random(6).'foodShop.xlsx';
-        Excel::store(new FoodDailyExport($getAll,$allOrder,$successOrder,$cancelOrder,$totalMenuReport), $reportFileName,'akoneya');
+        $reportFileName = time().Str::random(6).'foodShop.xlsx';
+        Excel::store(new FoodDailyExport($getAll, $allOrder, $successOrder, $cancelOrder, $totalMenuReport), $reportFileName, 'akoneya');
         $fileUrl = getFileUrlFromAkoneyaMedia($reportFileName);
+
         return $fileUrl;
-        
     }
 
     public function deleteExportExcel($request)
@@ -279,7 +278,7 @@ class FoodDailyReportRepository extends BaseRepository
             return deleteFileFromAkoneyaMedia('/'.$request->name);
         }
     }
-    
+
     public function getAllMenuByCategoryId($categoryId, $request, $filter)
     {
         $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
@@ -288,13 +287,7 @@ class FoodDailyReportRepository extends BaseRepository
         ->where('food_menus.food_shop_category_id', $categoryId)
         ->select('food_menus.*', DB::raw('SUM(qty) as order_count'))
         ->groupBy('food_menu_id')
-        ->filter($filter)
-        ->where(function ($paginateQuery) use ($request) {
-            if ($request->nextId != 0) {
-                $paginateQuery->where('food_menus.id', '<=', $request->nextId);
-            }
-        });
-
+        ->filter($filter);
         if (!$request->date) {
             $query->whereDate('created_at', Carbon::today());
         } else {

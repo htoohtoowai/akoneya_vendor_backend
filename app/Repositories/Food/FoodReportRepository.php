@@ -14,6 +14,7 @@ class FoodReportRepository extends BaseRepository
     {
         $this->orderModel = $orderModel;
         $this->foodCategoryModel = $foodCategoryModel;
+        $this->perPage = config('enums.perPage');
     }
 
     public function getReportByDateRange($request, $startDate, $endDate, $filter)
@@ -229,5 +230,26 @@ class FoodReportRepository extends BaseRepository
             $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
         })
         ->orderBy('orders.id', 'desc')->get();
+    }
+
+    public function getAllMenuByCategoryId($categoryId, $request, $filter)
+    {
+        $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+        ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+        ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+        ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
+        ->whereBetween('created_at', [$request->startDate, $request->endDate])
+        ->select('food_menus.*', DB::raw('SUM(qty) as order_count'))
+        ->groupBy('food_menu_id')
+        ->filter($filter);
+        if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
+            $query->where(function ($q) {
+                $q->where('order_status', config('enums.orderStatus.done'))
+                ->orwhere('order_status', config('enums.orderStatus.completeDelivered'))
+                ->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+            });
+        }
+
+        return $query->orderBy('order_count', 'desc')->paginate($this->perPage);
     }
 }
