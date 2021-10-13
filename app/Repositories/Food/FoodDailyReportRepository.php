@@ -267,7 +267,7 @@ class FoodDailyReportRepository extends BaseRepository
                             });
 
         $reportFileName =time().Str::random(6).'foodShop.xlsx';
-        Excel::store(new FoodDailyExport($getAll,$allOrder,$successOrder,$cancelOrder,$totalMenuReport), $reportFileName,'akoneya');
+        Excel::store(new FoodDailyExport($getAll,$allOrder,$successOrder,$cancelOrder,$totalMenuReport), $reportFileName,'akoneya-excel');
         $fileUrl = getFileUrlFromAkoneyaMedia($reportFileName);
         return $fileUrl;
         
