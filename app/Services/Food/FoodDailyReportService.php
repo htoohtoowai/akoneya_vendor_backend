@@ -70,4 +70,9 @@ class FoodDailyReportService
     {
         return $this->foodDailyReportRepo->getAllMenuByCategoryId($categoryId, $request, $filter);
     }
+
+    public function deleteExportExcel($request)
+    {
+        return $this->foodDailyReportRepo->deleteExportExcel($request);
+    }
 }

@@ -97,7 +97,11 @@ class FoodReportRepository extends BaseRepository
                 if ($nowAllOrderCount > $previousAllOrderCount) {
                     $allPercent = ($nowAllOrderCount - $previousAllOrderCount) / $nowAllOrderCount * 100;
                 } else {
-                    $allPercent = ($previousAllOrderCount - $nowAllOrderCount) / $previousAllOrderCount * 100;
+                    if($previousAllOrderCount==0){
+                        $allPercent = 0;
+                    }else{
+                        $allPercent = ($previousAllOrderCount - $nowAllOrderCount) / $previousAllOrderCount * 100;
+                    }
                 }
 
                 $allOrder = [
@@ -115,7 +119,12 @@ class FoodReportRepository extends BaseRepository
                 if ($nowSuccessOrderCount > $previousSuccessOrderCount) {
                     $successPercent = ($nowSuccessOrderCount - $previousSuccessOrderCount) / $nowSuccessOrderCount * 100;
                 } else {
-                    $successPercent = ($previousSuccessOrderCount - $nowSuccessOrderCount) / $previousSuccessOrderCount * 100;
+                    if($previousSuccessOrderCount==0){
+                        $successPercent = 0;
+                    }else{
+                        $successPercent = ($previousSuccessOrderCount - $nowSuccessOrderCount) / $previousSuccessOrderCount * 100;
+                    }
+                    
                 }
 
                 $successOrder = [
@@ -130,7 +139,11 @@ class FoodReportRepository extends BaseRepository
                 if ($nowCancelOrderCount > $previousCancelOrderCount) {
                     $cancelPercent = ($nowCancelOrderCount - $previousCancelOrderCount) / $nowCancelOrderCount * 100;
                 } else {
-                    $cancelPercent = ($previousCancelOrderCount - $nowCancelOrderCount) / $previousCancelOrderCount * 100;
+                    if($previousCancelOrderCount==0){
+                        $cancelPercent = 0;
+                    }else{
+                        $cancelPercent = ($previousCancelOrderCount - $nowCancelOrderCount) / $previousCancelOrderCount * 100;
+                    }
                 }
 
                 $cancelOrder = [

@@ -169,9 +169,12 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::get('/{id}', 'FoodDailyReportController@getDailyReportByMenuId');
                 Route::get('/{menuId}/orders', 'FoodDailyReportController@getDailyOrderListByMenuId');
             });
+            
+            Route::get('/daily-report/export-excel','FoodDailyReportController@getDailyExportExcel');
+            Route::post('/report/delete-excel','FoodDailyReportController@deleteExportExcel');
+            
             Route::get('/daily-report', 'FoodDailyReportController@getDailyReport');
             Route::get('/daily-report/category/{catId}', 'FoodDailyReportController@getAllMenuByCategoryId');
-            Route::get('/daily-report/export-excel', 'FoodDailyReportController@getDailyExportExcel');
 
             Route::group(['prefix' => 'date-range-report/menus'], function () {
                 Route::get('/', 'FoodReportController@getReportMenu');
