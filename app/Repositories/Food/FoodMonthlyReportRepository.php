@@ -37,6 +37,7 @@ class FoodMonthlyReportRepository extends BaseRepository
         $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                 ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->select('food_menus.*', DB::raw('SUM(qty) as order_count'))
                 ->groupBy('food_menu_id')
@@ -57,31 +58,41 @@ class FoodMonthlyReportRepository extends BaseRepository
 
     public function getMonthlyReportByMenuId($menuId, $request, $filter)
     {
+        if (!$request->date) {
+            $date = Carbon::now();
+        } else {
+            $date = Carbon::createFromFormat('Y-m', $request->date);
+        }
+
+        $startOfMonth = $date->startOfMonth()->format('Y-m-d');
+        $endOfMonth = $date->endOfMonth()->format('Y-m-d');
+
         $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                 ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
                 ->where('food_menus.id', '=', $menuId)
+                ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
+                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+
                 ->select('food_order_details.*', 'orders.created_at')
                 ->filter($filter);
-        if (!$request->date) {
-            $query->whereMonth('created_at', Carbon::now()->month);
-        } else {
-            $getMonth = Carbon::createFromFormat('Y-m', $request->date);
-            $query->whereMonth('created_at', $getMonth->month);
-            $query->whereYear('created_at', $getMonth->year);
-        }
         if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
             $query->where(function ($q) {
-                $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+                $q->where('order_status', config('enums.orderStatus.done'))
+                ->orwhere('order_status', config('enums.orderStatus.completeDelivered'))
+                ->orwhere('order_status', config('enums.orderStatus.close'))
+                ->orwhere('order_status', config('enums.orderStatus.cancelled'));
             });
         }
         $getAll = $query->orderBy('created_at')->get();
 
-        foreach ($getAll as $key => $data) {
-            $getAll[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
+        $dataWithPaginate = $query->orderBy('created_at')->paginate($this->perPage);
+
+        foreach ($dataWithPaginate as $key => $data) {
+            $dataWithPaginate[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
         }
 
-        $groupByData = $getAll->groupBy('createdAt');
+        $groupByData = $dataWithPaginate->groupBy('createdAt');
         $resultData = [];
         $indexOne = 0;
         foreach ($groupByData as $data) {
@@ -90,10 +101,11 @@ class FoodMonthlyReportRepository extends BaseRepository
             }
             $resultData[$indexOne]['totalQty'] = $data->sum('qty');
             $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
+
             ++$indexOne;
         }
 
-        return ['resultData' => $resultData, 'getAll' => $getAll];
+        return ['resultData' => $dataWithPaginate, 'getAll' => $getAll];
     }
 
     public function getMonthlyOrderListByMenuId($menuId, $request, $date, $filter)

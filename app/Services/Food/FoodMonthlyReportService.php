@@ -40,9 +40,10 @@ class FoodMonthlyReportService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $orderDetails = $this->foodMonthlyReportRepo->getMonthlyReportByMenuId($menuId, $request, $filter);
+
         $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
 
-        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData']];
+        return ['menu' => $menu, 'orderDetails' => $orderDetails];
     }
 
     public function getMonthlyOrderListByMenuId($menuId, $request, $date, $filter)

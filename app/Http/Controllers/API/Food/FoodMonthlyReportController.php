@@ -53,7 +53,7 @@ class FoodMonthlyReportController extends Controller
         }
         $data = $this->foodReportService->getMonthlyReportByMenuId($menuId, $request, $filter);
 
-        return $this->httpResponseUtility->successResponse(new FoodMonthlyReportListResourceCollection($data['orderDetails'], 0, 0, $date, $data['menu']));
+        return $this->httpResponseUtility->successResponse(new FoodMonthlyReportListResourceCollection($data['orderDetails']['resultData'], $date, $data['menu']));
     }
 
     public function getMonthlyOrderListByMenuId($menuId, FoodMonthlyOrderRequest $request, FoodMonthlyReportOrderFilter $filter)

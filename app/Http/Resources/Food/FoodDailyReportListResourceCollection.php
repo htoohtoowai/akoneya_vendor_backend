@@ -2,12 +2,23 @@
 
 namespace App\Http\Resources\Food;
 
-use App\Http\Resources\BaseResourceCollection;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class FoodDailyReportListResourceCollection extends ResourceCollection
 {
-    use BaseResourceCollection;
+    private $pagination;
+    private $date;
+    private $menu;
+
+    public function __construct($resource, $date = null, $menu = null)
+    {
+        $this->date = $date;
+        $this->menu = $menu;
+
+        $this->pagination = [];
+
+        parent::__construct($resource);
+    }
 
     public function toArray($request)
     {
@@ -19,6 +30,12 @@ class FoodDailyReportListResourceCollection extends ResourceCollection
                 'orderedQtyCount' => $this->menu->orderedQtyCount,
             ],
             'data' => $this->collection->toArray(),
+            'pagination' => [
+                'total' => $this->resource->total(),
+                'page' => $this->resource->currentPage(),
+                'lastPage' => $this->resource->lastPage(),
+                'perPage' => $this->resource->perPage(),
+            ],
         ];
     }
 }
