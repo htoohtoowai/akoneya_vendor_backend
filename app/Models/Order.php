@@ -85,7 +85,7 @@ class Order extends Model
 
     public function voucherMasters()
     {
-        return $this->hasMany(VoucherMaster::class, 'order_id');
+        return $this->hasMany(VoucherMaster::class, 'order_id')->where('voucher_type', config('enums.voucherType.orderInvoice'));
     }
 
     public function lastVoucher()
@@ -130,11 +130,11 @@ class Order extends Model
 
     public function surveys()
     {
-        return $this->hasMany(SurveyInformation::class , 'order_id');
+        return $this->hasMany(SurveyInformation::class, 'order_id');
     }
 
     public function plumbingSurveys()
     {
-        return $this->hasMany(PlumbingServiceSurveyInformation::class , 'order_id');
+        return $this->hasMany(PlumbingServiceSurveyInformation::class, 'order_id');
     }
 }
