@@ -40,7 +40,7 @@ class FoodReportController extends Controller
     {
         $data = $this->foodReportService->getReportByMenuId($menuId, $request, $filter);
 
-        return $this->httpResponseUtility->successResponse(new DateRangeMenuReportCollection($data['orderDetails'], $data['menu']));
+        return $this->httpResponseUtility->successResponse(new DateRangeMenuReportCollection($data['orderDetails'], $data['menu'], $data['dataWithPaginate']));
     }
 
     public function getOrderListByMenuId($menuId, DateRangeOrderRequest $request, FoodReportFilter $filter)

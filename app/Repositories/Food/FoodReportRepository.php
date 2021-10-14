@@ -187,7 +187,7 @@ class FoodReportRepository extends BaseRepository
                 ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
                 ->where('food_menus.id', '=', $menuId)
                 ->whereBetween('created_at', [$request->startDate, $request->endDate])
-                ->select('food_order_details.*', 'orders.created_at')
+                ->select('food_order_details.*', 'orders.created_at', DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as formatted_date'))
                 ->filter($filter);
 
         if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
@@ -196,27 +196,20 @@ class FoodReportRepository extends BaseRepository
             });
         }
 
-        $getAll = $query->orderBy('created_at')->get();
+        $getAll = $query->get();
+        $groupByData = $query->orderBy('formatted_date')->groupBy('formatted_date')->paginate($this->perPage);
 
-        $dataWithPaginate = $query->orderBy('created_at')->paginate($this->perPage);
-
-        foreach ($dataWithPaginate as $key => $data) {
-            $dataWithPaginate[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
-        }
-
-        $groupByData = $dataWithPaginate->groupBy('createdAt');
         $resultData = [];
         $indexOne = 0;
         foreach ($groupByData as $data) {
-            foreach ($data as $indexTwo => $res) {
-                $resultData[$indexOne] = $res;
-            }
-            $resultData[$indexOne]['totalQty'] = $data->sum('qty');
-            $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
+            $resultData[$indexOne] = $data;
+            $groupQty = collect($getAll)->groupBy('formatted_date');
+            $resultData[$indexOne]['totalQty'] = $groupQty[$data->formatted_date]->sum('qty');
+            $resultData[$indexOne]['totalAmount'] = $groupQty[$data->formatted_date]->sum('total_price');
             ++$indexOne;
         }
 
-        return ['resultData' => $dataWithPaginate, 'getAll' => $getAll];
+        return ['resultData' => $resultData, 'getAll' => $getAll, 'dataWithPaginate' => $groupByData];
     }
 
     public function getOrderListByMenuId($menuId, $request, $filter)
@@ -231,7 +224,7 @@ class FoodReportRepository extends BaseRepository
         ->where(function ($q) {
             $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
         })
-        ->orderBy('orders.id', 'desc')->get();
+        ->orderBy('orders.id', 'desc')->paginate($this->perPage);
     }
 
     public function getAllMenuByCategoryId($categoryId, $request, $filter)

@@ -10,10 +10,10 @@ class DateRangeMenuReportCollection extends ResourceCollection
     private $date;
     private $menu;
 
-    public function __construct($resource, $menu = null)
+    public function __construct($resource, $menu = null, $dataWithPaginate = null)
     {
         $this->menu = $menu;
-
+        $this->dataWithPaginate = $dataWithPaginate;
         $this->pagination = [];
 
         parent::__construct($resource);
@@ -31,10 +31,10 @@ class DateRangeMenuReportCollection extends ResourceCollection
             ],
             'data' => $this->collection->toArray(),
             'pagination' => [
-                'total' => $this->resource->total(),
-                'page' => $this->resource->currentPage(),
-                'lastPage' => $this->resource->lastPage(),
-                'perPage' => $this->resource->perPage(),
+                'total' => $this->dataWithPaginate->total(),
+                'page' => $this->dataWithPaginate->currentPage(),
+                'lastPage' => $this->dataWithPaginate->lastPage(),
+                'perPage' => $this->dataWithPaginate->perPage(),
             ],
         ];
     }
