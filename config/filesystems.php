@@ -78,10 +78,13 @@ return [
             'url' => env('ALIBABA_OSS_URL'),
             'visibility' => 'public',
         ],
-        'customer_uploads' => [
+        'akoneya-excel' => [
             'driver' => 'local',
-            'root' => '/media/akoneya',            
+            'root' => env('AKONEYA_MEDIA_STORAGE_PATH', '/media/akoneya'),
+            'url' => env('AKONEYA_MEDIA_STORAGE_URL'),
         ],
+
+
     ],
 
     /*
