@@ -43,7 +43,7 @@ class FoodMonthlyReportService
 
         $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
 
-        return ['menu' => $menu, 'orderDetails' => $orderDetails];
+        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData'], 'dataWithPaginate' => $orderDetails['dataWithPaginate']];
     }
 
     public function getMonthlyOrderListByMenuId($menuId, $request, $date, $filter)
