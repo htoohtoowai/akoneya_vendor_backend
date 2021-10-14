@@ -46,6 +46,7 @@ class FoodReportRepository extends BaseRepository
         $requestStartDate = Carbon::createFromFormat('Y-m-d', $request->startDate)->format('Y-m-d');
 
         $previousDateQuery = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                        ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
                         ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                         ->whereBetween('created_at', [$previousDate->format('Y-m-d'), $requestStartDate]);
         $previousOrderCount = $previousDateQuery->count();
@@ -185,6 +186,7 @@ class FoodReportRepository extends BaseRepository
         $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                 ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
                 ->where('food_menus.id', '=', $menuId)
                 ->whereBetween('created_at', [$request->startDate, $request->endDate])
                 ->select('food_order_details.*', 'orders.created_at', DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as formatted_date'))
@@ -217,6 +219,7 @@ class FoodReportRepository extends BaseRepository
         return $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
         ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
         ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+        ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
         ->where('food_menus.id', '=', $menuId)
         ->whereDate('orders.created_at', $request->orderDate)
         ->select('orders.*', 'orders.created_at')
