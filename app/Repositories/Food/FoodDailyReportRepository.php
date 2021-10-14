@@ -12,6 +12,7 @@ use DB;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Storage;
 
 class FoodDailyReportRepository extends BaseRepository
 {
@@ -266,10 +267,11 @@ class FoodDailyReportRepository extends BaseRepository
                             });
 
         $reportFileName ='foods/excel/'.time().Str::random(6).'foodShop.xlsx';
-        Excel::store(new FoodDailyExport($getAll,$allOrder,$successOrder,$cancelOrder,$totalMenuReport), $reportFileName,'akoneya-excel');
+        Excel::store(new FoodDailyExport($getAll, $allOrder, $successOrder, $cancelOrder, $totalMenuReport), $reportFileName, 'akoneya');
         $fileUrl = getFileUrlFromAkoneyaMedia($reportFileName);
-
+        Storage::download($reportFileName);
         return $fileUrl;
+
     }
 
     public function deleteExportExcel($request)

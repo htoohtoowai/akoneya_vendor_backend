@@ -19,6 +19,8 @@ use App\Http\Resources\Food\FoodReportExcelResource;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodDailyReportService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class FoodDailyReportController extends Controller
 {
@@ -72,7 +74,7 @@ class FoodDailyReportController extends Controller
     }
 
     public function getDailyExportExcel(DailyExcelRequest $request)
-    {
+    {       
         $data = $this->foodDailyReportService->getDailyExportExcel($request);
 
         return $this->httpResponseUtility->successResponse(new FoodReportExcelResource(['excelUrl' => $data]));
