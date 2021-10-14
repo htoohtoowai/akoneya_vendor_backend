@@ -50,6 +50,7 @@ class FoodReportRepository extends BaseRepository
         $requestStartDate = Carbon::createFromFormat('Y-m-d', $request->startDate)->format('Y-m-d');
 
         $previousDateQuery = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                        ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
                         ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                         ->whereBetween('created_at', [$previousDate->format('Y-m-d'), $requestStartDate]);
         $previousOrderCount = $previousDateQuery->count();
@@ -101,9 +102,9 @@ class FoodReportRepository extends BaseRepository
                 if ($nowAllOrderCount > $previousAllOrderCount) {
                     $allPercent = ($nowAllOrderCount - $previousAllOrderCount) / $nowAllOrderCount * 100;
                 } else {
-                    if($previousAllOrderCount==0){
+                    if ($previousAllOrderCount == 0) {
                         $allPercent = 0;
-                    }else{
+                    } else {
                         $allPercent = ($previousAllOrderCount - $nowAllOrderCount) / $previousAllOrderCount * 100;
                     }
                 }
@@ -123,12 +124,11 @@ class FoodReportRepository extends BaseRepository
                 if ($nowSuccessOrderCount > $previousSuccessOrderCount) {
                     $successPercent = ($nowSuccessOrderCount - $previousSuccessOrderCount) / $nowSuccessOrderCount * 100;
                 } else {
-                    if($previousSuccessOrderCount==0){
+                    if ($previousSuccessOrderCount == 0) {
                         $successPercent = 0;
-                    }else{
+                    } else {
                         $successPercent = ($previousSuccessOrderCount - $nowSuccessOrderCount) / $previousSuccessOrderCount * 100;
                     }
-                    
                 }
 
                 $successOrder = [
@@ -143,9 +143,9 @@ class FoodReportRepository extends BaseRepository
                 if ($nowCancelOrderCount > $previousCancelOrderCount) {
                     $cancelPercent = ($nowCancelOrderCount - $previousCancelOrderCount) / $nowCancelOrderCount * 100;
                 } else {
-                    if($previousCancelOrderCount==0){
+                    if ($previousCancelOrderCount == 0) {
                         $cancelPercent = 0;
-                    }else{
+                    } else {
                         $cancelPercent = ($previousCancelOrderCount - $nowCancelOrderCount) / $previousCancelOrderCount * 100;
                     }
                 }
@@ -187,38 +187,35 @@ class FoodReportRepository extends BaseRepository
 
     public function getReportByMenuId($menuId, $request, $filter)
     {
-        $resultData = [];
-        $totalQty = 0;
         $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                 ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
                 ->where('food_menus.id', '=', $menuId)
                 ->whereBetween('created_at', [$request->startDate, $request->endDate])
-                ->select('food_order_details.*', 'orders.created_at')
+                ->select('food_order_details.*', 'orders.created_at', DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as formatted_date'))
                 ->filter($filter);
+
         if ($request->orderListType == config('enums.foodShop.orderListType.all')) {
             $query->where(function ($q) {
                 $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
             });
         }
-        $getAll = $query->orderBy('created_at')->get();
 
-        foreach ($getAll as $key => $data) {
-            $getAll[$key]->createdAt = Carbon::parse($data->created_at)->format('Y-m-d');
-        }
-        $groupByData = $getAll->groupBy('createdAt');
+        $getAll = $query->get();
+        $groupByData = $query->orderBy('formatted_date')->groupBy('formatted_date')->paginate($this->perPage);
+
         $resultData = [];
         $indexOne = 0;
         foreach ($groupByData as $data) {
-            foreach ($data as $indexTwo => $res) {
-                $resultData[$indexOne] = $res;
-            }
-            $resultData[$indexOne]['totalQty'] = $data->sum('qty');
-            $resultData[$indexOne]['totalAmount'] = $data->sum('total_price');
+            $resultData[$indexOne] = $data;
+            $groupQty = collect($getAll)->groupBy('formatted_date');
+            $resultData[$indexOne]['totalQty'] = $groupQty[$data->formatted_date]->sum('qty');
+            $resultData[$indexOne]['totalAmount'] = $groupQty[$data->formatted_date]->sum('total_price');
             ++$indexOne;
         }
 
-        return ['resultData' => $resultData, 'getAll' => $getAll];
+        return ['resultData' => $resultData, 'getAll' => $getAll, 'dataWithPaginate' => $groupByData];
     }
 
     public function getOrderListByMenuId($menuId, $request, $filter)
@@ -226,6 +223,7 @@ class FoodReportRepository extends BaseRepository
         return $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
         ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
         ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+        ->where('orders.vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)
         ->where('food_menus.id', '=', $menuId)
         ->whereDate('orders.created_at', $request->orderDate)
         ->select('orders.*', 'orders.created_at')
@@ -233,7 +231,7 @@ class FoodReportRepository extends BaseRepository
         ->where(function ($q) {
             $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
         })
-        ->orderBy('orders.id', 'desc')->get();
+        ->orderBy('orders.id', 'desc')->paginate($this->perPage);
     }
 
     public function getAllMenuByCategoryId($categoryId, $request, $filter)
