@@ -14,12 +14,13 @@ use Maatwebsite\Excel\Events\AfterSheet;
 
 class DailyReportSheet implements WithTitle,FromView,WithHeadings, ShouldAutoSize, WithEvents
 {
-    public function __construct($allOrder,$successOrder,$cancelOrder,$totalMenuReport)
+    public function __construct($allOrder,$successOrder,$cancelOrder,$totalMenuReport,$exportDate)
     {
         $this->allOrder = $allOrder;
         $this->successOrder = $successOrder;
         $this->cancelOrder = $cancelOrder;
         $this->totalMenuReport = $totalMenuReport;
+        $this->exportDate = $exportDate;
     }
 
     public function headings(): array
@@ -74,7 +75,9 @@ class DailyReportSheet implements WithTitle,FromView,WithHeadings, ShouldAutoSiz
                 // $event->sheet->getStyle('A43:G43')->ApplyFromArray($styleArray);
 
                 // $event->sheet->getStyle($cellRange)->ApplyFromArray($styleBorder);
-                // $event->sheet->getStyle('A1:H1')->ApplyFromArray($styleBorder);
+                $event->sheet->getStyle('A3:D3')->ApplyFromArray($styleBorder);
+                $event->sheet->getStyle('A4:D4')->ApplyFromArray($styleBorder);
+                $event->sheet->getStyle('A5:D5')->ApplyFromArray($styleBorder);
                 // $event->sheet->getStyle('A12:G12')->ApplyFromArray($styleBorder);
                 // $event->sheet->getStyle('A19:G19')->ApplyFromArray($styleBorder);
                 // $event->sheet->getStyle('A27:G27')->ApplyFromArray($styleBorder);
@@ -99,7 +102,8 @@ class DailyReportSheet implements WithTitle,FromView,WithHeadings, ShouldAutoSiz
             'allOrders' => $this->allOrder,
             'successOrders' => $this->successOrder,
             'cancelOrders' => $this->cancelOrder,
-            'totalMenuReportOrders' => $this->totalMenuReport 
+            'totalMenuReportOrders' => $this->totalMenuReport,
+            'exportDate' =>$this->exportDate
         ]);
     }
 }

@@ -30,6 +30,8 @@ Route::group(['prefix' => 'v1.0'], function () {
     });
 });
 
+Route::get('/download-report','API\Food\FoodDailyReportController@downloadExportExcel');
+
 Route::post('login', 'API\Auth\LoginController@login');
 
 Route::get('search-rider', 'API\RiderQueue\RiderQueueController@searchRider');
@@ -171,6 +173,8 @@ Route::group(['middleware' => 'localization'], function () {
             });
             
             Route::get('/daily-report/export-excel','FoodDailyReportController@getDailyExportExcel');
+            Route::get('/monthly-report/export-excel','FoodMonthlyReportController@getMonthlyExportExcel');
+            Route::get('/date-range-report/export-excel','FoodReportController@getDateRangeExportExcel');
             Route::post('/report/delete-excel','FoodDailyReportController@deleteExportExcel');
             
             Route::get('/daily-report', 'FoodDailyReportController@getDailyReport');

@@ -25,6 +25,7 @@ class DailyExcelRequest extends FormRequest
     {
         return [
             'date' => 'nullable|date_format:"Y-m-d"',
+            'reportType' => 'required|in:'.implode(',', ['1', '2']),
         ];
     }
 }
