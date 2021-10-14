@@ -5,6 +5,7 @@ namespace App\Services\ElectricalService;
 use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Filters\ElectricalService\DateFilter;
+use App\Services\ExperiencePointHistoryService;
 use App\Repositories\CustomerRepository;
 use App\Repositories\ElectricalService\OrderRepository;
 use App\Repositories\PointSettingRepository;
@@ -17,7 +18,7 @@ use Illuminate\Http\Request;
 
 class OrderService
 {
-    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, VendorRepository $vendorRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo, ElectricalVoucherRepository $electricalVoucherRepo)
+    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, VendorRepository $vendorRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo, ElectricalVoucherRepository $electricalVoucherRepo, ExperiencePointHistoryService $expPointHistoryService)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
@@ -30,6 +31,7 @@ class OrderService
         $this->electricalServiceCatId = config('enums.serviceCategory.electrical');
         $this->houseKeepingId = config('enums.houseKeepingId');
         $this->surveyDoneStatus = config('enums.survey.done');
+        $this->expPointHistoryService = $expPointHistoryService;
     }
 
     public function getOrderList($filter, $request)
@@ -192,6 +194,10 @@ class OrderService
         } else {
             $this->voucherRepo->storeVoucher($request, $order);
         }
+
+        $expPointHistory = $this->expPointHistoryService->getRewardExperiencePointHistory($this->electricalServiceCatId, $order);
+
+        $this->customerRepo->updateRewardPointAndLevel($expPointHistory);
     }
 
     private function checkAvailableServiceType($details, $isIndividual)
