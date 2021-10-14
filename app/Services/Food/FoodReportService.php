@@ -64,7 +64,7 @@ class FoodReportService
         $orderDetails = $this->foodReportRepo->getReportByMenuId($menuId, $request, $filter);
         $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
 
-        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData']];
+        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData'], 'dataWithPaginate' => $orderDetails['dataWithPaginate']];
     }
 
     public function getOrderListByMenuId($menuId, $request, $filter)

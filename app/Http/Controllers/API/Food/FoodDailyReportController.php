@@ -49,7 +49,7 @@ class FoodDailyReportController extends Controller
         }
         $data = $this->foodDailyReportService->getDailyReportByMenuId($menuId, $request, $filter);
 
-        return $this->httpResponseUtility->successResponse(new FoodDailyReportListResourceCollection($data['orderDetails'], 0, 0, $date, $data['menu']));
+        return $this->httpResponseUtility->successResponse(new FoodDailyReportListResourceCollection($data['orderDetails'], $date, $data['menu'], $data['dataWithPaginate']));
     }
 
     public function getDailyOrderListByMenuId($menuId, FoodDailyOrderRequest $request, FoodDailyReportOrderFilter $filter)
@@ -90,6 +90,7 @@ class FoodDailyReportController extends Controller
     public function deleteExportExcel(Request $request)
     {
         $data = $this->foodDailyReportService->deleteExportExcel($request);
+
         return $this->httpResponseUtility->successResponse();
     }
 }
