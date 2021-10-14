@@ -81,4 +81,12 @@ class FoodReportService
     {
         return $this->foodReportRepo->getAllMenuByCategoryId($categoryId, $request, $filter);
     }
+
+    public function getDateRangeExportExcel($request)
+    {
+        $startDate = Carbon::createFromFormat('Y-m-d', $request->startDate);
+        $endDate = Carbon::createFromFormat('Y-m-d', $request->endDate);
+        $this->dateValidation($startDate, $endDate);
+        return $this->foodReportRepo->getDateRangeExportExcel($request);
+    }
 }

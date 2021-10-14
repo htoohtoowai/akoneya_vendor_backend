@@ -11,6 +11,10 @@ use App\Repositories\BaseRepository;
 use Carbon\Carbon;
 use DB;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Arr;
+use App\Exports\FoodMonthlyExport;
 
 class FoodMonthlyReportRepository extends BaseRepository
 {
@@ -302,5 +306,142 @@ class FoodMonthlyReportRepository extends BaseRepository
         $getAll = $query->orderBy('order_count', 'desc')->paginate($this->perPage);
 
         return $getAll;
+    }
+
+    public function getMonthlyExportExcel($request)
+    {
+        $userInfo = $this->getUserInfo($request->auth_user_id);
+        $query = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->where('orders.vendor_id', $userInfo->vendor_id)
+                ->where(function ($q) {
+                    $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+                })
+                ->select('food_order_details.*', 'orders.created_at', 'orders.order_status', 'orders.order_code', 'food_menus.name');
+                if (!$request->date) {
+                    $query->whereMonth('created_at', Carbon::now()->month);
+                } else {
+                    $getMonth = Carbon::createFromFormat('Y-m', $request->date);
+                    $query->whereMonth('created_at', $getMonth->month);
+                    $query->whereYear('created_at', $getMonth->year);
+                }
+        $getAll = $query->orderBy('created_at')->get();
+
+        $rawQuery = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                    ->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                    ->where('orders.vendor_id', $userInfo->vendor_id)
+                    ->where(function ($q) {
+                        $q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11)->orWhere('order_status', 4);
+                    })
+                    ->select('food_menu_id', 'orders.order_status', 'orders.created_at', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'));
+                    if (!$request->date) {
+                        $rawQuery->whereMonth('created_at', Carbon::now()->month);
+                    } else {
+                        $getMonth = Carbon::createFromFormat('Y-m', $request->date);
+                        $rawQuery->whereMonth('created_at', $getMonth->month);
+                        $rawQuery->whereYear('created_at', $getMonth->year);
+                    }
+
+        $rawQuery->groupBy('food_menu_id')->get();
+
+        $allOrderCount = $rawQuery->get()->sum('order_count');
+        $allOrderAmount = $rawQuery->get()->sum('total_amount');
+
+        $allOrder = [
+            'totalQty' => $allOrderCount,
+            'totalAmount' => $allOrderAmount,
+        ];
+
+        $successQuery = $rawQuery->where(function ($q) {$q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11); });
+
+        $successOrderCount = $successQuery->get()->sum('order_count');
+        $successOrderAmount = $successQuery->get()->sum('total_amount');
+        $successOrder = [
+            'totalQty' => $successOrderCount,
+            'totalAmount' => $successOrderAmount,
+        ];
+
+        $cancelQuery = $this->orderModel->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+        ->where('service_category_id', config('enums.serviceCategory.foodshop'))
+        ->select('food_menu_id', 'orders.order_status', 'orders.created_at', DB::raw('SUM(qty) as order_count'), DB::raw('SUM(food_order_details.total_price) as total_amount'))
+        ->groupBy('food_menu_id')
+        ->where('order_status', 4)
+        ->where('orders.vendor_id', $userInfo->vendor_id);
+        if (!$request->date) {
+            $cancelQuery->whereMonth('created_at', Carbon::now()->month);
+        } else {
+            $getMonth = Carbon::createFromFormat('Y-m', $request->date);
+            $cancelQuery->whereMonth('created_at', $getMonth->month);
+            $cancelQuery->whereYear('created_at', $getMonth->year);
+        }
+        $cancelOrderCount = $cancelQuery->get()->sum('order_count');
+        $cancelOrderAmount = $cancelQuery->get()->sum('total_amount');
+        $cancelOrder = [
+            'totalQty' => $cancelOrderCount,
+            'totalAmount' => $cancelOrderAmount,
+        ];
+        //====================================
+
+        $totalMenus = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->select('food_menus.*', DB::raw('SUM(qty) as order_count '), DB::raw('SUM(food_order_details.total_price) as total_amount '));
+                if (!$request->date) {
+                    $totalMenus->whereMonth('created_at', Carbon::now()->month);
+                } else {
+                    $getMonth = Carbon::createFromFormat('Y-m', $request->date);
+                    $totalMenus->whereMonth('created_at', $getMonth->month);
+                    $totalMenus->whereYear('created_at', $getMonth->year);
+                }
+        $totalMenus->where(function ($q) {
+            $q->where('order_status', 2)->orWhere('order_status', 10)->orWhere('order_status', 11)->orWhere('order_status', 4);
+        });
+
+        $totalMenus->groupBy('food_menu_id');
+        $totalOrderMenus = $totalMenus->orderBy('order_count', 'desc')->get()->toArray();
+
+        $cancelMenus = $this->orderModel->where('service_category_id', config('enums.serviceCategory.foodshop'))
+                ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
+                ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
+                ->select('food_menus.*', DB::raw('SUM(qty) as cancel_order_count '))
+                ->where('order_status', 4)
+                ->groupBy('food_menu_id');
+                if (!$request->date) {
+                    $cancelMenus->whereMonth('created_at', Carbon::now()->month);
+                } else {
+                    $getMonth = Carbon::createFromFormat('Y-m', $request->date);
+                    $cancelMenus->whereMonth('created_at', $getMonth->month);
+                    $cancelMenus->whereYear('created_at', $getMonth->year);
+                }
+
+        $cancelOrderMenus = $cancelMenus->orderBy('cancel_order_count', 'desc')->get()->toArray();
+
+        $totalOrderMenusCollection = collect($totalOrderMenus);
+        $cancelOrderMenusCollection = collect($cancelOrderMenus);
+        $totalMenuReport = $totalOrderMenusCollection->merge($cancelOrderMenusCollection)
+                            ->groupBy('id')
+                            ->map(function ($items) {
+                                return Arr::collapse($items);
+                            });
+
+        if (!$request->date) {
+            $exportDate = Carbon::now()->month;
+        } else {
+            $exportDate = $request->date;
+        }
+                                    
+        if($request->reportType==1){
+            $reportFileName ='foods/excel/'.time().Str::random(6).'foodShop.xlsx';
+            Excel::store(new FoodMonthlyExport($getAll, $allOrder, $successOrder, $cancelOrder, $totalMenuReport,$exportDate), $reportFileName,'akoneya-excel');
+        }else{
+            $reportFileName ='foods/excel/'.time().Str::random(6).'foodShop.pdf';
+            Excel::store(new FoodMonthlyExport($getAll, $allOrder, $successOrder, $cancelOrder, $totalMenuReport,$exportDate), $reportFileName, 'akoneya-excel', \Maatwebsite\Excel\Excel::MPDF);
+        }
+
+        $fileUrl = [ 'fileUrl' => url('/').'/api/download-report/?excelName='.$reportFileName,'fileName' => $reportFileName];  
+
+        return $fileUrl;
+    
     }
 }

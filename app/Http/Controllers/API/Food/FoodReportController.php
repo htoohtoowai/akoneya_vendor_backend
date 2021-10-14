@@ -15,6 +15,8 @@ use App\Http\Resources\Food\FoodReportAllMenuResourceCollection;
 use App\Http\Resources\Food\FoodReportResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodReportService;
+use App\Http\Requests\Food\DateRangeExcelRequest;
+use App\Http\Resources\Food\FoodReportExcelResource;
 
 class FoodReportController extends Controller
 {
@@ -55,5 +57,11 @@ class FoodReportController extends Controller
         $data = $this->foodReportService->getAllMenuByCategoryId($categoryId, $request, $filter);
 
         return $this->httpResponseUtility->successResponse(new FoodReportAllMenuResourceCollection($data));
+    }
+
+    public function getDateRangeExportExcel(DateRangeExcelRequest $request)
+    {
+        $data = $this->foodReportService->getDateRangeExportExcel($request);
+        return $this->httpResponseUtility->successResponse(new FoodReportExcelResource($data));
     }
 }

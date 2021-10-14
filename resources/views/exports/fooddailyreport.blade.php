@@ -1,6 +1,7 @@
 
 <html>
     <h3>Daily Report</h3>
+    <h5>Date: {{$exportDate}}</h5>
 <table style="border: 1px solid green;   border-collapse: collapse;">
     <thead>
     <tr>
@@ -12,16 +13,16 @@
     </thead>
     <tbody>
         <tr>
-            <td>Quantity</td>
-            <td>{{ $allOrders['totalQty']}}</td>
-            <td>{{ $successOrders['totalQty'] }}</td>
-            <td>{{ $cancelOrders['totalQty']}}</td>
+            <td style="text-align:right">Quantity</td>
+            <td style="text-align:right">{{ $allOrders['totalQty']}}</td>
+            <td style="text-align:right">{{ $successOrders['totalQty'] }}</td>
+            <td style="text-align:right">{{ $cancelOrders['totalQty']}}</td>
         </tr>
         <tr>
-            <td>Income(MMK)</td>
-            <td>{{ $allOrders['totalAmount']}}</td>
-            <td>{{ $successOrders['totalAmount'] }}</td>
-            <td>{{ $cancelOrders['totalAmount']}}</td>
+            <td style="text-align:right">Income(MMK)</td>
+            <td style="text-align:right">{{ $allOrders['totalAmount']}}</td>
+            <td style="text-align:right">{{ $successOrders['totalAmount'] }}</td>
+            <td style="text-align:right">{{ $cancelOrders['totalAmount']}}</td>
         </tr>
     </tbody>
 </table>
@@ -42,35 +43,35 @@
         <?php $id=1; ?>
         @foreach($totalMenuReportOrders as $key =>$totalMenuReportOrder)
             <tr>
-                <td>{{$id++}}</td>
-                <td>{{ $totalMenuReportOrder['name']}}</td>
-                <td>{{ $totalMenuReportOrder['price']}}</td>
-                <td>{{ $totalMenuReportOrder['order_count']}}</td>
-                <td>
+                <td style="text-align:right">{{$id++}}</td>
+                <td style="text-align:right">{{ $totalMenuReportOrder['name']}}</td>
+                <td style="text-align:right">{{ $totalMenuReportOrder['price']}}</td>
+                <td style="text-align:right">{{ $totalMenuReportOrder['order_count']}}</td>
+                <td style="text-align:right">
                     @if(array_key_exists('cancel_order_count',$totalMenuReportOrder))
                         {{$totalMenuReportOrder['cancel_order_count']}}
                     @else
                         0
                     @endif
                 </td>
-                <td>
+                <td style="text-align:right">
                     @if(array_key_exists('cancel_order_count',$totalMenuReportOrder))
                         {{$totalMenuReportOrder['order_count']-$totalMenuReportOrder['cancel_order_count']}}
                     @else
                         {{$totalMenuReportOrder['order_count']}}
                     @endif
                 </td>
-                <td>{{ $totalMenuReportOrder['total_amount'] }}</td>
+                <td style="text-align:right">{{ $totalMenuReportOrder['total_amount'] }}</td>
             </tr>
         @endforeach
             <tr>
                 <td></td>
                 <td></td>
                 <td style="text-align:right">Total</td>
-                <td>{{ $allOrders['totalQty']}}</td>
-                <td>{{ $cancelOrders['totalQty']}}</td>
-                <td>{{ $successOrders['totalQty']}}</td>
-                <td>{{ $allOrders['totalAmount']}}</td>
+                <td style="text-align:right">{{ $allOrders['totalQty']}}</td>
+                <td style="text-align:right">{{ $cancelOrders['totalQty']}}</td>
+                <td style="text-align:right">{{ $successOrders['totalQty']}}</td>
+                <td style="text-align:right">{{ $allOrders['totalAmount']}}</td>
             </tr>
         </tbody>
 </table>

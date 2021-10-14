@@ -16,7 +16,8 @@ class FoodReportExcelResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'excelUrl' => $this["excelUrl"]
+            'excelUrl' => $this['fileUrl'],
+            'excelName' => $this['fileName']
         ];
     }
 }

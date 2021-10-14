@@ -13,6 +13,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
+use Dompdf\Adapter\CPDF;
+use Dompdf\Dompdf;
+use Dompdf\Exception;
 
 class FoodDailyReportRepository extends BaseRepository
 {
@@ -174,6 +177,9 @@ class FoodDailyReportRepository extends BaseRepository
                 ->join('food_order_details', 'food_order_details.order_id', '=', 'orders.id')
                 ->join('food_menus', 'food_menus.id', '=', 'food_order_details.food_menu_id')
                 ->where('orders.vendor_id', $userInfo->vendor_id)
+                ->where(function ($q) {
+                    $q->where('order_status', config('enums.orderStatus.done'))->orwhere('order_status', config('enums.orderStatus.completeDelivered'))->orwhere('order_status', config('enums.orderStatus.close'))->orwhere('order_status', config('enums.orderStatus.cancelled'));
+                })
                 ->select('food_order_details.*', 'orders.created_at', 'orders.order_status', 'orders.order_code', 'food_menus.name');
         if (!$request->date) {
             $query->whereDate('created_at', Carbon::today());
@@ -270,19 +276,32 @@ class FoodDailyReportRepository extends BaseRepository
                             ->map(function ($items) {
                                 return Arr::collapse($items);
                             });
+                                    
+        if (!$request->date) {
+            $exportDate = Carbon::today();
+        } else {
+            $exportDate = $request->date;
+        }
 
-        $reportFileName ='foods/excel/'.time().Str::random(6).'foodShop.xlsx';
-        Excel::store(new FoodDailyExport($getAll, $allOrder, $successOrder, $cancelOrder, $totalMenuReport), $reportFileName, 'akoneya');
-        $fileUrl = getFileUrlFromAkoneyaMedia($reportFileName);
-        Storage::download($reportFileName);
+        if($request->reportType==1){
+            $reportFileName ='foods/excel/'.time().Str::random(6).'foodShop.xlsx';
+            Excel::store(new FoodDailyExport($getAll, $allOrder, $successOrder, $cancelOrder, $totalMenuReport, $exportDate), $reportFileName,'akoneya-excel');
+        }else{
+            $reportFileName ='foods/excel/'.time().Str::random(6).'foodShop.pdf';
+            Excel::store(new FoodDailyExport($getAll, $allOrder, $successOrder, $cancelOrder, $totalMenuReport, $exportDate), $reportFileName, 'akoneya-excel', \Maatwebsite\Excel\Excel::MPDF);
+        }
+
+        $fileUrl = [ 'fileUrl' => url('/').'/api/download-report/?excelName='.$reportFileName,'fileName' => $reportFileName];  
+
         return $fileUrl;
-
+    
     }
 
     public function deleteExportExcel($request)
     {
         if ($request->name) {
-            return deleteFileFromAkoneyaMedia('/'.$request->name);
+            return Storage::delete($request->name);
+            
         }
     }
 
@@ -313,5 +332,13 @@ class FoodDailyReportRepository extends BaseRepository
         $getAll = $query->orderBy('order_count', 'desc')->paginate($this->perPage);
 
         return $getAll;
+    }
+    
+    public function downloadExportExcel($request)
+    {
+        if($request->excelName){
+            ob_end_clean();
+            return Storage::download($request->excelName);
+        }
     }
 }

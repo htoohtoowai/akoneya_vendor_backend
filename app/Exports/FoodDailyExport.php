@@ -12,19 +12,20 @@ class FoodDailyExport implements WithMultipleSheets
 
     // protected $year;
     
-    public function __construct($getAll,$allOrder,$successOrder,$cancelOrder,$totalMenuReport)
+    public function __construct($getAll,$allOrder,$successOrder,$cancelOrder,$totalMenuReport,$exportDate)
     {
         $this->getAll = $getAll;
         $this->allOrder = $allOrder;
         $this->successOrder = $successOrder;
         $this->cancelOrder = $cancelOrder;
         $this->totalMenuReport = $totalMenuReport;
+        $this->exportDate = $exportDate;
     }
 
     public function sheets(): array
     {
         return [
-            'Daily Report' => new DailyReportSheet($this->allOrder,$this->successOrder,$this->cancelOrder,$this->totalMenuReport),
+            'Daily Report' => new DailyReportSheet($this->allOrder,$this->successOrder,$this->cancelOrder,$this->totalMenuReport,$this->exportDate),
             'DailyRDetail' => new DailyReportDetailSheet($this->getAll),
         ];
     }

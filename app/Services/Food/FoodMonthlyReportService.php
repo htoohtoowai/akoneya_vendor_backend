@@ -65,4 +65,10 @@ class FoodMonthlyReportService
     {
         return $this->foodMonthlyReportRepo->getAllMenuByCategoryId($categoryId, $request, $filter);
     }
+
+    public function getMonthlyExportExcel($request)
+    {
+        return $this->foodMonthlyReportRepo->getMonthlyExportExcel($request);
+    }
+
 }

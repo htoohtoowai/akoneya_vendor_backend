@@ -17,6 +17,8 @@ use App\Http\Resources\Food\MonthlyReportResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodMonthlyReportService;
 use Carbon\Carbon;
+use App\Http\Requests\Food\MonthlyExcelRequest;
+use App\Http\Resources\Food\FoodReportExcelResource;
 
 class FoodMonthlyReportController extends Controller
 {
@@ -77,5 +79,11 @@ class FoodMonthlyReportController extends Controller
         $data = $this->foodReportService->getAllMenuByCategoryId($categoryId, $request, $filter);
 
         return $this->httpResponseUtility->successResponse(new FoodReportAllMenuResourceCollection($data));
+    }
+
+    public function getMonthlyExportExcel(MonthlyExcelRequest $request)
+    {
+        $data = $this->foodReportService->getMonthlyExportExcel($request);
+        return $this->httpResponseUtility->successResponse(new FoodReportExcelResource($data));
     }
 }

@@ -76,8 +76,7 @@ class FoodDailyReportController extends Controller
     public function getDailyExportExcel(DailyExcelRequest $request)
     {       
         $data = $this->foodDailyReportService->getDailyExportExcel($request);
-
-        return $this->httpResponseUtility->successResponse(new FoodReportExcelResource(['excelUrl' => $data]));
+        return $this->httpResponseUtility->successResponse(new FoodReportExcelResource($data));
     }
 
     public function getAllMenuByCategoryId($categoryId, FoodDailyReportRequest $request, FoodDailyReportFilter $filter)
@@ -92,5 +91,10 @@ class FoodDailyReportController extends Controller
         $data = $this->foodDailyReportService->deleteExportExcel($request);
 
         return $this->httpResponseUtility->successResponse();
+    }
+
+    public function downloadExportExcel(Request $request)
+    {
+        return $this->foodDailyReportService->downloadExportExcel($request);
     }
 }
