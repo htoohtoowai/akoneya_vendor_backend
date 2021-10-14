@@ -17,4 +17,29 @@ class CustomerRepository extends BaseRepository
         $updatePoint = $customer->point + $point;
         $customer->update(['point' => $updatePoint]);
     }
+
+    public function updateRewardPointAndLevel($expPointHistory)
+    {
+        $expLevelId = null;
+        $memberLevelId = null;
+        $totalPoint = $expPointHistory->increment_exp_point + $expPointHistory->current_exp_point;
+
+        $expLevel =  ExperienceLevel::where('target_exp_point' , '<=' , $totalPoint)->latest()->orderBy('id', 'desc')->first();
+        if($expLevel){
+            $expLevelId = $expLevel->id;
+        } 
+
+        foreach( config('member_levels.memberLevels') as $memberLevel){
+            if($expLevelId >= $memberLevel['from'] && $expLevelId <= $memberLevel['to'] ){
+                $memberLevelId = $memberLevel['id'];
+            }
+        }
+
+        $customer = $this->getById($expPointHistory->client_user_id);
+        $customer->update([
+            'exp_point' => $totalPoint,
+            'member_level_id' => $memberLevelId,
+            'exp_level_id' => $expLevelId,
+        ]);
+    }
 }
