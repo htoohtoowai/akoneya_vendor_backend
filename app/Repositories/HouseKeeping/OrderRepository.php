@@ -103,6 +103,19 @@ class OrderRepository extends BaseRepository
         }
     }
 
+    public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
+    {
+        $pointHistory = $this->pointHistoryModel->where('order_status', $toCheckStatus)->where('order_id', $orderId)->first();
+
+        if ($pointHistory) {
+            $pointHistory->update([
+                'order_status' => $orderStatus,
+                'vendor_id' => $vendorId,
+                'date' => now(),
+            ]);
+        }
+    }
+
     public function getHouseKeepingOrderListByServiceIdAndAuthId($filter, $request)
     {
         $userInfo = $this->getUserInfo($request->auth_user_id);

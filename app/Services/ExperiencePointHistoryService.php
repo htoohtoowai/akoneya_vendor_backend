@@ -12,7 +12,7 @@ class ExperiencePointHistoryService
         $this->serviceCategoryRepo = $serviceCategoryRepo;
     }
 
-    public function getRewardExperiencePointHistory($serviceCategoryId, $order)
+    public function storeRewardExperiencePointHistory($serviceCategoryId, $order)
     {
         $serviceCategory = $this->serviceCategoryRepo->getById($serviceCategoryId);
         $firstOrder = $this->expPointHistoryRepo->checkFirstOrderSuccess($order->customer_id, $serviceCategory->client_noti_category_id);

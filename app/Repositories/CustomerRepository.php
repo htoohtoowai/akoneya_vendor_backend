@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Customer;
+use App\Models\ExperienceLevel;
 
 class CustomerRepository extends BaseRepository
 {
@@ -18,13 +19,15 @@ class CustomerRepository extends BaseRepository
         $customer->update(['point' => $updatePoint]);
     }
 
-    public function updateRewardPointAndLevel($expPointHistory)
+    public function updateRewardPointAndLevel($expPointHistory, $rewardPointHistory)
     {
         $expLevelId = null;
         $memberLevelId = null;
-        $totalPoint = $expPointHistory->increment_exp_point + $expPointHistory->current_exp_point;
 
-        $expLevel =  ExperienceLevel::where('target_exp_point' , '<=' , $totalPoint)->latest()->orderBy('id', 'desc')->first();
+        $totalPoint = $rewardPointHistory->increment_point + $rewardPointHistory->current_point;
+        $totalExpPoint = $expPointHistory->increment_exp_point + $expPointHistory->current_exp_point;
+
+        $expLevel =  ExperienceLevel::where('from_exp_point' , '<=', $totalExpPoint)->where('to_exp_point', '>=', $totalExpPoint)->first();
         if($expLevel){
             $expLevelId = $expLevel->id;
         } 
@@ -37,7 +40,8 @@ class CustomerRepository extends BaseRepository
 
         $customer = $this->getById($expPointHistory->client_user_id);
         $customer->update([
-            'exp_point' => $totalPoint,
+            'point' => $totalPoint,
+            'exp_point' => $totalExpPoint,
             'member_level_id' => $memberLevelId,
             'exp_level_id' => $expLevelId,
         ]);

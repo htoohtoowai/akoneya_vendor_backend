@@ -16,7 +16,8 @@ class CreateExpLevelsTable extends Migration
         Schema::create('exp_levels', function (Blueprint $table) {
             $table->id();
             $table->string('level_no');
-            $table->double('target_exp_point')->default(0);
+            $table->double('from_exp_point')->default(0);
+            $table->double('to_exp_point')->default(0);
             $table->timestamps();
         });
     }
