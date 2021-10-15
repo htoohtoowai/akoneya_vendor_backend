@@ -12,10 +12,13 @@ use App\Http\Requests\Food\MonthlyReportRequest;
 use App\Http\Resources\Food\FoodMonthlyMenuReportListResourceCollection;
 use App\Http\Resources\Food\FoodMonthlyReportListResourceCollection;
 use App\Http\Resources\Food\FoodMonthlyReportOrderListResourceCollection;
+use App\Http\Resources\Food\FoodReportAllMenuResourceCollection;
 use App\Http\Resources\Food\MonthlyReportResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodMonthlyReportService;
 use Carbon\Carbon;
+use App\Http\Requests\Food\MonthlyExcelRequest;
+use App\Http\Resources\Food\FoodReportExcelResource;
 
 class FoodMonthlyReportController extends Controller
 {
@@ -52,7 +55,7 @@ class FoodMonthlyReportController extends Controller
         }
         $data = $this->foodReportService->getMonthlyReportByMenuId($menuId, $request, $filter);
 
-        return $this->httpResponseUtility->successResponse(new FoodMonthlyReportListResourceCollection($data['orderDetails'], 0, 0, $date, $data['menu']));
+        return $this->httpResponseUtility->successResponse(new FoodMonthlyReportListResourceCollection($data['orderDetails'], $date, $data['menu'], $data['dataWithPaginate']));
     }
 
     public function getMonthlyOrderListByMenuId($menuId, FoodMonthlyOrderRequest $request, FoodMonthlyReportOrderFilter $filter)
@@ -69,5 +72,18 @@ class FoodMonthlyReportController extends Controller
     public function getMonthlyReport(MonthlyReportRequest $request, FoodMonthlyReportOrderFilter $filter)
     {
         return $this->httpResponseUtility->successResponse(new MonthlyReportResourceCollection($this->foodReportService->getMonthlyReport($request, $filter)['order'], $this->foodReportService->getMonthlyReport($request, $filter)['allOrder'], $this->foodReportService->getMonthlyReport($request, $filter)['successOrder'], $this->foodReportService->getMonthlyReport($request, $filter)['cancelOrder']));
+    }
+
+    public function getAllMenuByCategoryId($categoryId, FoodMonthlyReportRequest $request, FoodMonthlyReportFilter $filter)
+    {
+        $data = $this->foodReportService->getAllMenuByCategoryId($categoryId, $request, $filter);
+
+        return $this->httpResponseUtility->successResponse(new FoodReportAllMenuResourceCollection($data));
+    }
+
+    public function getMonthlyExportExcel(MonthlyExcelRequest $request)
+    {
+        $data = $this->foodReportService->getMonthlyExportExcel($request);
+        return $this->httpResponseUtility->successResponse(new FoodReportExcelResource($data));
     }
 }

@@ -2,23 +2,25 @@
 
 namespace App\Http\Controllers\API\Food;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Services\Food\FoodDailyReportService;
-use App\Http\Requests\Food\FoodDailyReportRequest;
-use App\Http\Requests\Food\FoodDailyOrderRequest;
-use App\Http\Requests\Food\DailyReportRequest;
-use App\Http\Requests\Food\DailyExcelRequest;
 use App\Filters\Food\FoodDailyReportFilter;
 use App\Filters\Food\FoodDailyReportMenuFilter;
 use App\Filters\Food\FoodDailyReportOrderFilter;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Food\DailyExcelRequest;
+use App\Http\Requests\Food\DailyReportRequest;
+use App\Http\Requests\Food\FoodDailyOrderRequest;
+use App\Http\Requests\Food\FoodDailyReportRequest;
 use App\Http\Resources\Food\DailyReportResourceCollection;
 use App\Http\Resources\Food\FoodDailyMenuReportListResourceCollection;
 use App\Http\Resources\Food\FoodDailyReportListResourceCollection;
 use App\Http\Resources\Food\FoodDailyReportOrderListResourceCollection;
+use App\Http\Resources\Food\FoodReportAllMenuResourceCollection;
+use App\Http\Resources\Food\FoodReportExcelResource;
 use App\Http\Utilities\HttpResponseUtility;
+use App\Services\Food\FoodDailyReportService;
 use Carbon\Carbon;
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class FoodDailyReportController extends Controller
 {
@@ -47,7 +49,7 @@ class FoodDailyReportController extends Controller
         }
         $data = $this->foodDailyReportService->getDailyReportByMenuId($menuId, $request, $filter);
 
-        return $this->httpResponseUtility->successResponse(new FoodDailyReportListResourceCollection($data['orderDetails'], 0, 0, $date, $data['menu']));
+        return $this->httpResponseUtility->successResponse(new FoodDailyReportListResourceCollection($data['orderDetails'], $date, $data['menu'], $data['dataWithPaginate']));
     }
 
     public function getDailyOrderListByMenuId($menuId, FoodDailyOrderRequest $request, FoodDailyReportOrderFilter $filter)
@@ -72,8 +74,27 @@ class FoodDailyReportController extends Controller
     }
 
     public function getDailyExportExcel(DailyExcelRequest $request)
+    {       
+        $data = $this->foodDailyReportService->getDailyExportExcel($request);
+        return $this->httpResponseUtility->successResponse(new FoodReportExcelResource($data));
+    }
+
+    public function getAllMenuByCategoryId($categoryId, FoodDailyReportRequest $request, FoodDailyReportFilter $filter)
     {
-        $this->foodDailyReportService->getDailyExportExcel($request);
+        $data = $this->foodDailyReportService->getAllMenuByCategoryId($categoryId, $request, $filter);
+
+        return $this->httpResponseUtility->successResponse(new FoodReportAllMenuResourceCollection($data));
+    }
+
+    public function deleteExportExcel(Request $request)
+    {
+        $data = $this->foodDailyReportService->deleteExportExcel($request);
+
         return $this->httpResponseUtility->successResponse();
+    }
+
+    public function downloadExportExcel(Request $request)
+    {
+        return $this->foodDailyReportService->downloadExportExcel($request);
     }
 }

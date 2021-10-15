@@ -30,6 +30,8 @@ Route::group(['prefix' => 'v1.0'], function () {
     });
 });
 
+Route::get('/download-report','API\Food\FoodDailyReportController@downloadExportExcel');
+
 Route::post('login', 'API\Auth\LoginController@login');
 
 Route::get('search-rider', 'API\RiderQueue\RiderQueueController@searchRider');
@@ -167,6 +169,8 @@ Route::group(['middleware' => 'localization'], function () {
                 Route::get('/{id}', 'FoodMonthlyReportController@getMonthlyReportByMenuId');
                 Route::get('/{menuId}/orders', 'FoodMonthlyReportController@getMonthlyOrderListByMenuId');
             });
+            Route::get('/monthly-report', 'FoodMonthlyReportController@getMonthlyReport');
+            Route::get('/monthly-report/category/{catId}', 'FoodMonthlyReportController@getAllMenuByCategoryId');
 
             Route::group(['prefix' => 'daily-report/menus'], function () {
                 Route::get('/', 'FoodDailyReportController@getDailyReportMenu');
@@ -175,16 +179,19 @@ Route::group(['middleware' => 'localization'], function () {
             });
             
             Route::get('/daily-report/export-excel','FoodDailyReportController@getDailyExportExcel');
+            Route::get('/monthly-report/export-excel','FoodMonthlyReportController@getMonthlyExportExcel');
+            Route::get('/date-range-report/export-excel','FoodReportController@getDateRangeExportExcel');
+            Route::post('/report/delete-excel','FoodDailyReportController@deleteExportExcel');
             
+            Route::get('/daily-report', 'FoodDailyReportController@getDailyReport');
+            Route::get('/daily-report/category/{catId}', 'FoodDailyReportController@getAllMenuByCategoryId');
 
             Route::group(['prefix' => 'date-range-report/menus'], function () {
                 Route::get('/', 'FoodReportController@getReportMenu');
                 Route::get('/{id}', 'FoodReportController@getReportByMenuId');
                 Route::get('/{menuId}/orders', 'FoodReportController@getOrderListByMenuId');
             });
-
-            Route::get('/daily-report', 'FoodDailyReportController@getDailyReport');
-            Route::get('/monthly-report', 'FoodMonthlyReportController@getMonthlyReport');
+            Route::get('/date-range-report/category/{catId}', 'FoodReportController@getAllMenuByCategoryId');
             Route::get('/date-range-report', 'FoodReportController@getReportByDateRange');
         });
 

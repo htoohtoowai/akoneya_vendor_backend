@@ -11,9 +11,12 @@ use App\Http\Requests\Food\FoodReportByDateRangeRequest;
 use App\Http\Resources\Food\DateRangeMenuReportCollection;
 use App\Http\Resources\Food\DateRangeOrderListResourceCollection;
 use App\Http\Resources\Food\DateRangeWithMenuResourceCollection;
+use App\Http\Resources\Food\FoodReportAllMenuResourceCollection;
 use App\Http\Resources\Food\FoodReportResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\Food\FoodReportService;
+use App\Http\Requests\Food\DateRangeExcelRequest;
+use App\Http\Resources\Food\FoodReportExcelResource;
 
 class FoodReportController extends Controller
 {
@@ -39,7 +42,7 @@ class FoodReportController extends Controller
     {
         $data = $this->foodReportService->getReportByMenuId($menuId, $request, $filter);
 
-        return $this->httpResponseUtility->successResponse(new DateRangeMenuReportCollection($data['orderDetails'], 0, 0, null, $data['menu']));
+        return $this->httpResponseUtility->successResponse(new DateRangeMenuReportCollection($data['orderDetails'], $data['menu'], $data['dataWithPaginate']));
     }
 
     public function getOrderListByMenuId($menuId, DateRangeOrderRequest $request, FoodReportFilter $filter)
@@ -47,5 +50,18 @@ class FoodReportController extends Controller
         $data = $this->foodReportService->getOrderListByMenuId($menuId, $request, $filter);
 
         return $this->httpResponseUtility->successResponse(new DateRangeOrderListResourceCollection($data));
+    }
+
+    public function getAllMenuByCategoryId($categoryId, DateRangeWithMenuRequest $request, DateRangeReportWithMenuFilter $filter)
+    {
+        $data = $this->foodReportService->getAllMenuByCategoryId($categoryId, $request, $filter);
+
+        return $this->httpResponseUtility->successResponse(new FoodReportAllMenuResourceCollection($data));
+    }
+
+    public function getDateRangeExportExcel(DateRangeExcelRequest $request)
+    {
+        $data = $this->foodReportService->getDateRangeExportExcel($request);
+        return $this->httpResponseUtility->successResponse(new FoodReportExcelResource($data));
     }
 }

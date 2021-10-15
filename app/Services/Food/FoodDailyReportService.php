@@ -24,6 +24,7 @@ class FoodDailyReportService
         $menus = $foodMenu->groupBy('food_shop_category_id');
         foreach ($menus as $indexOne => $menu) {
             foreach ($menu as $indexTwo => $res) {
+                $resultData[$indexOne]['category']['id'] = $res->food_shop_category_id;
                 $resultData[$indexOne]['category']['name'] = optional($this->foodDailyReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
                 $resultData[$indexOne]['menu'] = $menu;
             }
@@ -40,9 +41,10 @@ class FoodDailyReportService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $orderDetails = $this->foodDailyReportRepo->getDailyReportByMenuId($menuId, $request, $filter);
+
         $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
 
-        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData']];
+        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData'], 'dataWithPaginate' => $orderDetails['dataWithPaginate']];
     }
 
     public function getDailyOrderListByMenuId($menuId, $request, $date, $filter)
@@ -62,6 +64,21 @@ class FoodDailyReportService
 
     public function getDailyExportExcel($request)
     {
-        return $this->foodDailyReportRepo->getDailyExportExcel($request);      
+        return $this->foodDailyReportRepo->getDailyExportExcel($request);
+    }
+
+    public function getAllMenuByCategoryId($categoryId, $request, $filter)
+    {
+        return $this->foodDailyReportRepo->getAllMenuByCategoryId($categoryId, $request, $filter);
+    }
+
+    public function deleteExportExcel($request)
+    {
+        return $this->foodDailyReportRepo->deleteExportExcel($request);
+    }
+
+    public function downloadExportExcel($request)
+    {
+        return $this->foodDailyReportRepo->downloadExportExcel($request);
     }
 }

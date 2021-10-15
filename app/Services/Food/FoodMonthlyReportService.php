@@ -23,6 +23,7 @@ class FoodMonthlyReportService
         $menus = $foodMenu->groupBy('food_shop_category_id');
         foreach ($menus as $indexOne => $menu) {
             foreach ($menu as $indexTwo => $res) {
+                $resultData[$indexOne]['category']['id'] = $res->food_shop_category_id;
                 $resultData[$indexOne]['category']['name'] = optional($this->foodMonthlyReportRepo->getFoodCategoryById($res->food_shop_category_id))->name;
                 $resultData[$indexOne]['menu'] = $menu;
             }
@@ -39,9 +40,10 @@ class FoodMonthlyReportService
             throw new NotFoundException(trans('message.notFoundMsg'));
         }
         $orderDetails = $this->foodMonthlyReportRepo->getMonthlyReportByMenuId($menuId, $request, $filter);
+
         $menu->orderedQtyCount = $orderDetails['getAll']->sum('qty');
 
-        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData']];
+        return ['menu' => $menu, 'orderDetails' => $orderDetails['resultData'], 'dataWithPaginate' => $orderDetails['dataWithPaginate']];
     }
 
     public function getMonthlyOrderListByMenuId($menuId, $request, $date, $filter)
@@ -58,4 +60,15 @@ class FoodMonthlyReportService
     {
         return $this->foodMonthlyReportRepo->getMonthlyReport($request, $filter);
     }
+
+    public function getAllMenuByCategoryId($categoryId, $request, $filter)
+    {
+        return $this->foodMonthlyReportRepo->getAllMenuByCategoryId($categoryId, $request, $filter);
+    }
+
+    public function getMonthlyExportExcel($request)
+    {
+        return $this->foodMonthlyReportRepo->getMonthlyExportExcel($request);
+    }
+
 }
