@@ -5,6 +5,7 @@ namespace App\Services\ElectricalService;
 use App\Exceptions\BadRequestException;
 use App\Exceptions\NotFoundException;
 use App\Filters\ElectricalService\DateFilter;
+use App\Services\RewardPointHistoryService;
 use App\Services\ExperiencePointHistoryService;
 use App\Repositories\CustomerRepository;
 use App\Repositories\ElectricalService\OrderRepository;
@@ -18,7 +19,7 @@ use Illuminate\Http\Request;
 
 class OrderService
 {
-    public function __construct(OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, VendorRepository $vendorRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo, ElectricalVoucherRepository $electricalVoucherRepo, ExperiencePointHistoryService $expPointHistoryService)
+    public function __construct(RewardPointHistoryService $pointHistoryService, OrderRepository $orderRepo, VendorUserRepository $vendorUserRepo, VendorRepository $vendorRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo, ElectricalVoucherRepository $electricalVoucherRepo, ExperiencePointHistoryService $expPointHistoryService)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
@@ -31,6 +32,7 @@ class OrderService
         $this->electricalServiceCatId = config('enums.serviceCategory.electrical');
         $this->houseKeepingId = config('enums.houseKeepingId');
         $this->surveyDoneStatus = config('enums.survey.done');
+        $this->pointHistoryService = $pointHistoryService;
         $this->expPointHistoryService = $expPointHistoryService;
     }
 
@@ -194,10 +196,11 @@ class OrderService
         } else {
             $this->voucherRepo->storeVoucher($request, $order);
         }
+        $rewardPointHistory =$this->pointHistoryService->storeRewardPointHistory($this->electricalServiceCatId, $order->customer_id);
 
-        $expPointHistory = $this->expPointHistoryService->getRewardExperiencePointHistory($this->electricalServiceCatId, $order);
+        $expPointHistory = $this->expPointHistoryService->storeRewardExperiencePointHistory($this->electricalServiceCatId, $order);
 
-        $this->customerRepo->updateRewardPointAndLevel($expPointHistory);
+        $this->customerRepo->updateRewardPointAndLevel($expPointHistory, $rewardPointHistory);
     }
 
     private function checkAvailableServiceType($details, $isIndividual)
