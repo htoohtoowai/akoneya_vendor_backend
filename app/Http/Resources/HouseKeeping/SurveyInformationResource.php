@@ -23,7 +23,7 @@ class SurveyInformationResource extends JsonResource
 
             ],
             'location' => $this->personalInfo->address,
-            'isFreelancer' => (bool)$this->quotation->order->is_individual,
+            'isFreelancer' => (bool)$this->is_individual,
             'details' => SurveyInformationDetailsResource::collection($this->hkSurveys)
         ];
     }

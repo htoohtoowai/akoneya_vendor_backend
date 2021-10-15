@@ -10,7 +10,7 @@ use App\User;
 
 class VoucherRepository extends BaseRepository
 {
-    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, VoucherAirconDetail $voucherAirconDetail, User $vendorUsrModel,HKVoucherDetail $hKVoucherDetail)
+    public function __construct(VoucherMaster $model, VoucherDetail $vourcharDetailModel, VoucherAirconDetail $voucherAirconDetail, User $vendorUsrModel, HKVoucherDetail $hKVoucherDetail)
     {
         $this->model = $model;
         $this->vendorUsrModel = $vendorUsrModel;
@@ -41,6 +41,7 @@ class VoucherRepository extends BaseRepository
             'status' => 2,
             'date' => date('Y-m-d H:i:s'),
             'remark' => $request->remark,
+            'voucher_type'=>config('enums.voucherType.orderInvoice'),
             'sign' => $request->sign != null ? base64ImageUploadToAkoneyaMedia($request->sign, $this->voucherSignDirectory) : null,
         ]);
 
@@ -71,16 +72,12 @@ class VoucherRepository extends BaseRepository
             $data['free_text'] = $item['isFreeText'];
 
             $this->hKVoucherDetail->create($data);
-
         }
 
         if (isset($order->survey_status) && $order->survey_status == config('enums.survey.done')) {
-            if($order->service_category_id == $this->airconServiceCategoryId)
-            {
+            if ($order->service_category_id == $this->airconServiceCategoryId) {
                 $totalPiceMaster = $this->voucherAirconDetail->where('voucher_master_id', $resultMaster->id)->sum('line_total');
-            }
-            elseif($order->service_category_id == $this->housekeepingServiceCategoryId)
-            {
+            } elseif ($order->service_category_id == $this->housekeepingServiceCategoryId) {
                 $totalPiceMaster = $this->voucherAirconDetail->where('voucher_master_id', $resultMaster->id)->sum('line_total');
             }
         } else {

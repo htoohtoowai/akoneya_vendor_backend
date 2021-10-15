@@ -19,7 +19,8 @@ class CreateHousekeepingServiceQuotationDetailsTable extends Migration
             $table->unsignedBigInteger('service_type_id');
             $table->integer('square_feet')->nullable();
             $table->integer('duration')->nullable();
-            $table->text('note')->nullable();
+            $table->text('description')->nullable();
+            $table->boolean('is_free_text')->default(0);
             $table->double('price')->nullable();
             $table->double('total_price')->default(0);
         });
