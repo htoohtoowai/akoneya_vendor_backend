@@ -4,13 +4,13 @@ namespace App\Repositories\ElectricalService;
 
 use App\Models\ElectricalService\ElectricalServiceOrderDetails;
 use App\Models\ElectricalService\ElectricalServiceQuotationDetail;
-use App\Models\Order;
-use App\Models\Quotation;
-use App\Models\Service\ServiceType;
 use App\Models\ElectricalService\ElectricalServiceSurveyInformation;
+use App\Models\Order;
 use App\Models\OrderVendor;
 use App\Models\PointHistory;
+use App\Models\Quotation;
 use App\Models\Service\ServicePrice;
+use App\Models\Service\ServiceType;
 use App\Models\Transaction;
 use App\Models\Vouchers\VoucherDetail;
 use App\Models\Vouchers\VoucherMaster;
@@ -33,8 +33,7 @@ class QuotationRepository extends BaseRepository
         Transaction $transactionModel,
         PointHistory $pointHistoryModel,
         CustomerNotificationService $customerNotificationService
-    )
-    {
+    ) {
         $this->model = $model;
         $this->detailModel = $detailModel;
         $this->voucherModel = $voucherModel;
@@ -63,32 +62,63 @@ class QuotationRepository extends BaseRepository
         $this->orderPending = config('enums.order.pending');
         $this->orderConfirmed = config('enums.order.confirmed');
         $this->orderDone = config('enums.order.done');
+        $this->perPage = config('enums.perPage');
     }
 
-    
     public function getSurveyList($request)
     {
         $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
         $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
-        return $this->orderModel->whereIn('id',$orderIds)->orderBy('desire_date', 'desc')->orderBy('created_at', 'desc')->get();
+
+        $getAll = $this->orderModel->whereIn('id', $orderIds)
+                    ->where(function ($query) use ($request) {
+                        if ($request->nextId != 0) {
+                            $query->where('id', '<=', $request->nextId);
+                        }
+                    })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
-    
+
     public function getSurveyInformations($request)
     {
         return $this->orderModel->where('id', $request->id)->first();
     }
-    
-    public function getQuotationList($authId)
+
+    public function getQuotationList($authId, $nextId)
     {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
-        return $this->model->where('vendor_id', $vendorId)->get();
+
+        $getAll = $this->model->where('vendor_id', $vendorId)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
     public function createQuotation($request)
     {
         $details = $request->details;
         $data = [
-            'vendor_id' =>  $this->getUserInfo($request->auth_user_id)->vendor_id,
+            'vendor_id' => $this->getUserInfo($request->auth_user_id)->vendor_id,
             'order_id' => $request->id,
             'total' => 0,
             'discount' => $request->discount ?? 0,
@@ -96,7 +126,7 @@ class QuotationRepository extends BaseRepository
             'status' => $this->quoteCreated,
             'remark' => $request->remark,
             'quotation_code' => $this->generateQuotationCode(),
-            'cover_letter' => $request->coverLetter
+            'cover_letter' => $request->coverLetter,
         ];
 
         if ($request->isRecreate == true) {
@@ -113,17 +143,16 @@ class QuotationRepository extends BaseRepository
                 'note' => $detail['note'] ?? '',
                 'is_free_text' => $detail['isFreeText'] ?? 0,
                 'price' => $detail['price'],
-                'service_type_id' =>  $detail['serviceTypeId'],
+                'service_type_id' => $detail['serviceTypeId'],
                 'electrical_service_category_id' => $detail['electricalServiceCategoryId'],
                 'sub_service_category_id' => $detail['subServiceCategoryId'],
                 'building_type_id' => $detail['buildingTypeId'],
             ];
 
-            if($detail['discountAmount'] !== 0)
-            {
+            if ($detail['discountAmount'] !== 0) {
                 $detailData['discount_percent'] = 0;
                 $detailData['discount_amount'] = $detail['discountAmount'];
-                $detailData['total_price'] = ($detail['price'] * $detail['quantity']) - $detail['discountAmount'] ;
+                $detailData['total_price'] = ($detail['price'] * $detail['quantity']) - $detail['discountAmount'];
                 $total_price += $detailData['total_price'];
             } else {
                 $detailData['discount_amount'] = 0;
@@ -141,6 +170,7 @@ class QuotationRepository extends BaseRepository
     public function acceptQuotation($request)
     {
         $this->orderModel->where('id', $request->id)->update(['survey_status' => $this->surveyDone]);
+
         return $this->model->find($request->quotationId)->update(['status' => $this->quoteAcceptVendor]);
     }
 
@@ -166,14 +196,28 @@ class QuotationRepository extends BaseRepository
             'price' => $confirmPrice,
         ]);
 
-        $order->update(['vendor_id' => $this->getUserInfo($request->auth_user_id)->vendor_id,'order_status' => config('enums.orderStatus.inProgress') , 'survey_status' => $order->survey_status == 0 ? 0 : config('enums.survey.done')]);
+        $order->update(['vendor_id' => $this->getUserInfo($request->auth_user_id)->vendor_id, 'order_status' => config('enums.orderStatus.inProgress'), 'survey_status' => $order->survey_status == 0 ? 0 : config('enums.survey.done')]);
         $notiOrder = $this->orderModel->where('id', $request->orderId)->first();
         $this->customerNotificationService->sendConfirmOrderNoti($notiOrder, config('enums.notiCategoryId.electrical'));
     }
 
-    public function getQuotationListByOrderId($id)
+    public function getQuotationListByOrderId($id, $nextId)
     {
-        return $this->model->where('order_id', $id)->get();
+        $getAll = $this->model->where('order_id', $id)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
     // Validations
@@ -201,7 +245,6 @@ class QuotationRepository extends BaseRepository
     {
         return $this->transactionModel->where('reference_id', $request->orderId)->first() !== null;
     }
-
 
     public function isQuotationAlreadyConfirmed($request)
     {
@@ -241,6 +284,7 @@ class QuotationRepository extends BaseRepository
     public function checkQuotationIsDuplicate($request)
     {
         $order = $this->orderModel->find($request->id);
+
         return $this->model->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('order_id', $order->id)->first() == null;
     }
 
@@ -259,7 +303,7 @@ class QuotationRepository extends BaseRepository
         }
 
         return '1000';
-    } 
+    }
 
     public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
     {
@@ -283,16 +327,16 @@ class QuotationRepository extends BaseRepository
 
             foreach ($electricalDetails as $electricalDetail) {
                 $servicePrice = $this->srvPriceModel->where('service_type_id', $electricalDetail->service_type_id)->where('vendor_id', $vendorId)->first();
-    
+
                 if (!$servicePrice) {
                     $servicePrice = 0;
                 }
-    
+
                 $electricalDetail->update([
                     'price' => $servicePrice->price,
                     'total_price' => $electricalDetail->quantity * $servicePrice->price,
                 ]);
-    
+
                 $realPrice += $electricalDetail->quantity * $servicePrice->price;
             }
         } else {

@@ -26,8 +26,7 @@ class CustomerRepository extends BaseRepository
         $totalPoint = $rewardPointHistory->increment_point + $rewardPointHistory->current_point;
         $totalExpPoint = $expPointHistory->increment_exp_point + $expPointHistory->current_exp_point;
 
-        $expLevel =  ExperienceLevel::where('from_exp_point', '<=', $totalExpPoint)->where('to_exp_point', '>=', $totalExpPoint)->first();
-
+        $expLevel = ExperienceLevel::where('from_exp_point', '<=', $totalExpPoint)->where('to_exp_point', '>=', $totalExpPoint)->first();
         if ($expLevel) {
             $expLevelId = $expLevel->id;
         }
