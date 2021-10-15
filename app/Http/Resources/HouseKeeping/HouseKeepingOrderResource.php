@@ -6,7 +6,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\TownshipListResource;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\HouseKeeping\HouseKeepingDetailsResource;
-use App\Http\Resources\QuotationResource;
+use  App\Http\Resources\HouseKeeping\QuotationListResource;
 
 class HouseKeepingOrderResource extends JsonResource
 {
@@ -36,7 +36,7 @@ class HouseKeepingOrderResource extends JsonResource
             'totalPrice' => $this->total_price,//$this->getTotalPrice(),
             'zone' => config('zones.zoneSelections.'.$this->zone_id),
             'township' => new TownshipListResource($this->township),
-            'quotations'=> QuotationResource::collection($this->quotation)
+            'quotations'=> QuotationListResource::collection($this->quotation)
 
         ];
     }
