@@ -15,7 +15,9 @@ class ExperiencePointHistoryRepository extends BaseRepository
 
     public function checkFirstOrderSuccess($customerId, $clientNotiCategoryId)
     {
-        return $this->model->where('client_user_id', $customerId)->where('client_noti_service_category_id', $clientNotiCategoryId)->first();
+        return $this->model->where('client_user_id', $customerId)
+                            ->where('client_noti_service_category_id', $clientNotiCategoryId)
+                            ->where('reward_exp_point_category_id', config('enums.rewardExpCategory.firstSuccessOrder'))->first();
     }
 
     public function storeRewardExperiencePoint($order, $clientNotiCategoryId, $expPointCategoryId)

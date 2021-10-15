@@ -25,13 +25,13 @@ class CustomerRepository extends BaseRepository
         $memberLevelId = null;
         $totalPoint = $expPointHistory->increment_exp_point + $expPointHistory->current_exp_point;
 
-        $expLevel =  ExperienceLevel::where('target_exp_point' , '<=' , $totalPoint)->latest()->orderBy('id', 'desc')->first();
-        if($expLevel){
+        $expLevel =  ExperienceLevel::where('from_exp_point', '<=', $totalPoint)->where('to_exp_point', '>=', $totalPoint)->first();
+        if ($expLevel) {
             $expLevelId = $expLevel->id;
-        } 
+        }
 
-        foreach( config('member_levels.memberLevels') as $memberLevel){
-            if($expLevelId >= $memberLevel['from'] && $expLevelId <= $memberLevel['to'] ){
+        foreach (config('member_levels.memberLevels') as $memberLevel) {
+            if ($expLevelId >= $memberLevel['from'] && $expLevelId <= $memberLevel['to']) {
                 $memberLevelId = $memberLevel['id'];
             }
         }
