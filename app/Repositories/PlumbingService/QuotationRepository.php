@@ -299,7 +299,7 @@ class QuotationRepository extends BaseRepository
 
     public function checkAcceptedQuotationExist($request)
     {
-        return $this->model->where('order_id', $request->orderId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteAcceptVendor)->first() !== null;
+        return $this->model->where('order_id', $request->orderId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteAcceptOperator)->first() !== null;
     }
 
     public function checkOrderCanConfirm($request, $isSurvey)
@@ -362,7 +362,7 @@ class QuotationRepository extends BaseRepository
                 $realPrice += $plumbingDetail->quantity * $servicePrice->price;
             }
         } else {
-            $quotation = $this->model->where('order_id', $orderId)->where('vendor_id', $vendorId)->where('status', $this->quoteAcceptVendor)->first();
+            $quotation = $this->model->where('order_id', $orderId)->where('vendor_id', $vendorId)->where('status', $this->quoteAcceptOperator)->first();
             $details = $this->quotationDetailModel->where('quotation_id', $quotation->id)->get();
             foreach ($details as $plumbingDetail) {
                 $realPrice += $plumbingDetail->line_total;
