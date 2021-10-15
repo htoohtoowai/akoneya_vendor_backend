@@ -52,6 +52,7 @@ class QuotationRepository extends BaseRepository
         $this->orderPending = config('enums.order.pending');
         $this->orderConfirmed = config('enums.order.confirmed');
         $this->orderDone = config('enums.order.done');
+        $this->perPage = config('enums.perPage');
     }
 
     public function createQuotation($request)
