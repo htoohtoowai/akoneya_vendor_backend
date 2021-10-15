@@ -98,7 +98,7 @@ class QuotationService
         if (!$this->quotationRepository->checkAvailableServiceWithAuthId($this->serviceCategoryId, $authId)) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        return $this->quotationRepository->getQuotationList($authId);
+        return $this->quotationRepository->getQuotationList($authId, $nextId);
     }
 
     public function getQuotationHistory($request)
