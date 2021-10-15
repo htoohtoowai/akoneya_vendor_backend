@@ -216,18 +216,4 @@ class OrderRepository extends BaseRepository
             $order->total_price = $qtyPrice - ($order->point * $this->pricePerPoint);
         }
     }
-
-    public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
-    {
-        $pointHistory = $this->pointHistoryModel->where('order_status', $toCheckStatus)->where('order_id', $orderId)->first();
-
-        //return $orderStatus;
-        if ($pointHistory) {
-            $pointHistory->update([
-                'order_status' => $orderStatus,
-                'vendor_id' => $vendorId,
-                'date' => now(),
-            ]);
-        }
-    }
 }
