@@ -8,7 +8,7 @@ use App\Http\Requests\AirCon\QuotationCreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\AirCon\QuotationService;
 use Illuminate\Http\Request;
-use App\Http\Resources\QuotationListResource;
+use App\Http\Resources\QuotationListResourceCollection;
 use App\Http\Resources\AirCon\QuotationDetailResource;
 use App\Http\Resources\AirCon\SurveyInformationListResourceCollection;
 use App\Http\Resources\AirCon\SurveyInformationResource;
@@ -24,14 +24,14 @@ class QuotationController extends Controller
 
     public function index(Request $request)
     {
-        $data = $this->quotationService->getQuotationList($request->auth_user_id);
-        return $this->httpResponseUtility->successResponse(QuotationListResource::collection($data));
+        $data = $this->quotationService->getQuotationList($request->auth_user_id, $request->nextId);
+        return $this->httpResponseUtility->successResponse(new QuotationListResourceCollection($data['result'], $data['nextId']));
     }
 
     public function surveyList(Request $request)
     {
         $data = $this->quotationService->getsurveyList($request);
-        return $this->httpResponseUtility->successResponse(new SurveyInformationListResourceCollection($data, null));
+        return $this->httpResponseUtility->successResponse(new SurveyInformationListResourceCollection($data['result'], $data['nextId']));
     }
 
     public function surveyInformations(Request $request)
@@ -65,7 +65,7 @@ class QuotationController extends Controller
 
     public function getQuotationListByOrderId(Request $request, $id)
     {
-        $data = $this->quotationService->getQuotationListByOrderId($request->auth_user_id, $id);
-        return $this->httpResponseUtility->successResponse(QuotationListByOrderResource::collection($data));
+        $data = $this->quotationService->getQuotationListByOrderId($request->auth_user_id, $id, $request->nextId);
+        return $this->httpResponseUtility->successResponse(new QuotationListByOrderResourceCollection($data['result'], $data['nextId']));
     }
 }

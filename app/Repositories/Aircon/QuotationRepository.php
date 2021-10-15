@@ -94,8 +94,7 @@ class QuotationRepository extends BaseRepository
                 $detailData['description'] = "";
             }
 
-            if($detail['discountAmount'] !== 0)
-            {
+            if ($detail['discountAmount'] !== 0) {
                 $detailData['discount_percent'] = 0;
                 $detailData['discount_amount'] = $detail['discountAmount'];
                 $total_price += ($detail['price'] * $detail['quantity']) - $detail['discountAmount'] ;
@@ -154,15 +153,44 @@ class QuotationRepository extends BaseRepository
 
     public function getSurveyList($request)
     {
+        $nextId = $request->nextId;
         $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
         $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
-        return $this->orderModel->whereIn('id',$orderIds)->orderBy('desire_date', 'desc')->orderBy('created_at', 'desc')->get();
+        $getAll = $this->orderModel->whereIn('id', $orderIds)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
-    public function getQuotationList($authId)
+    public function getQuotationList($authId, $nextId)
     {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
-        return $this->model->where('vendor_id', $vendorId)->get();
+        $getAll = $this->model->where('vendor_id', $vendorId)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
     // Validations
@@ -249,7 +277,7 @@ class QuotationRepository extends BaseRepository
         }
 
         return '1000';
-    } 
+    }
 
     public function updatePointHistory($orderId, $vendorId, $toCheckStatus, $orderStatus)
     {
@@ -323,8 +351,22 @@ class QuotationRepository extends BaseRepository
         }
     }
 
-    public function getQuotationListByOrderId($id)
+    public function getQuotationListByOrderId($id, $nextId)
     {
-        return $this->model->where('order_id', $id)->get();
+        $getAll = $this->model->where('order_id', $id)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 }
