@@ -8,7 +8,7 @@ use App\Http\Requests\PlumbingService\QuotationCreateRequest;
 use App\Http\Resources\PlumbingService\QuotationDetailResource;
 use App\Http\Resources\PlumbingService\SurveyInformationResource;
 use App\Http\Resources\PlumbingService\SurveyInformationListResourceCollection;
-use App\Http\Resources\QuotationListResource;
+use App\Http\Resources\QuotationListResourceCollection;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\PlumbingService\QuotationService;
 use Illuminate\Http\Request;
@@ -27,11 +27,6 @@ class QuotationController extends Controller
         return $this->httpResponseUtility->createResponse();
     }
 
-    public function accept(Request $request)
-    {
-        $this->quotationService->acceptQuotation($request);
-        return $this->httpResponseUtility->successResponse();
-    }
 
     public function confirm(OrderConfirmRequest $request)
     {
@@ -42,7 +37,7 @@ class QuotationController extends Controller
     public function surveyList(Request $request)
     {
         $data = $this->quotationService->getsurveyList($request);
-        return $this->httpResponseUtility->successResponse(new SurveyInformationListResourceCollection($data, null));
+        return $this->httpResponseUtility->successResponse(new SurveyInformationListResourceCollection($data['result'], $data['nextId']));
     }
 
     public function surveyInformations(Request $request)
@@ -53,14 +48,14 @@ class QuotationController extends Controller
 
     public function quotationList(Request $request)
     {
-        $data = $this->quotationService->getQuotationList($request->auth_user_id);
-        return $this->httpResponseUtility->successResponse(QuotationListResource::collection($data));
+        $data = $this->quotationService->getQuotationList($request->auth_user_id, $request->nextId);
+        return $this->httpResponseUtility->successResponse(new QuotationListResourceCollection($data['result'], $data['nextId']));
     }
 
     public function quotationHistory(Request $request)
     {
         $data = $this->quotationService->getQuotationHistory($request);
-        return $this->httpResponseUtility->successResponse(QuotationListResource::collection($data));
+        return $this->httpResponseUtility->successResponse(new QuotationListResourceCollection($data['result'], $data['nextId']));
     }
 
     public function getQuotation(Request $request, $id)
@@ -68,5 +63,4 @@ class QuotationController extends Controller
         $data = $this->quotationService->detail($request->auth_user_id, $id);
         return $this->httpResponseUtility->successResponse(new QuotationDetailResource($data));
     }
-
 }
