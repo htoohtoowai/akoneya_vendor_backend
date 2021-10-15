@@ -23,7 +23,7 @@ use App\Services\CustomerNotificationService;
 
 class QuotationRepository extends BaseRepository
 {
-    public function __construct(Quotation $model, HousekeepingServiceQuotationDetail $quotationDetailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, HousekeepingServiceOrderDetail $orderDetailModel, ServiceType $serviceType, VendorAvaliableService $vendorAvaliableServiceModel,OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel, CustomerNotificationService $customerNotificationService,ServicePrice $srvPriceModel, HousekeepingServiceOrderDetail $hkOrdDetailModel)
+    public function __construct(Quotation $model, HousekeepingServiceQuotationDetail $quotationDetailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, HousekeepingServiceOrderDetail $orderDetailModel, ServiceType $serviceType, VendorAvaliableService $vendorAvaliableServiceModel, OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel, CustomerNotificationService $customerNotificationService, ServicePrice $srvPriceModel, HousekeepingServiceOrderDetail $hkOrdDetailModel)
     {
         $this->model = $model;
         $this->quotationDetailModel = $quotationDetailModel;
@@ -50,7 +50,7 @@ class QuotationRepository extends BaseRepository
         $this->quoteAccept = config('enums.quotation.acceptCustomer');
         $this->quoteRejectOperator = config('enums.quotation.rejectOperator');
         $this->quoteAcceptOperator = config('enums.quotation.acceptOperator');
-        $this->quoteAcceptVendor = config('enums.quotation.acceptVendor');
+        $this->acceptOperator = config('enums.quotation.acceptOperator');
         $this->orderPending = config('enums.order.pending');
         $this->orderConfirmed = config('enums.order.confirmed');
         $this->orderDone = config('enums.order.done');
@@ -123,12 +123,7 @@ class QuotationRepository extends BaseRepository
         $quotation->update(['total' => $total_price, 'net_amount' => $total_price - $request->discount]);
     }
 
-    public function acceptQuotation($request)
-    {
-        $quotation = $this->model->find($request->quotationId);
-        $quotation->update(['status' => $this->quoteAcceptVendor]);
-    }
-
+   
     public function orderConfirm($request)
     {
         $order = $this->orderModel->find($request->orderId);
@@ -160,7 +155,7 @@ class QuotationRepository extends BaseRepository
     {
         $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
         $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
-        return $this->orderModel->whereIn('id',$orderIds)->orderBy('desire_date', 'desc')->orderBy('created_at', 'desc')->get();
+        return $this->orderModel->where('service_category_id', $this->serviceCatId)->whereIn('id', $orderIds)->get();
     }
 
     public function getSurveyInformations($request)
@@ -172,7 +167,7 @@ class QuotationRepository extends BaseRepository
     // Validations
     public function checkVendorAvaiableService($request)
     {
-        return $this->vendorAvaliableServiceModel->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('service_category_id',  $this->serviceCatId)->first() !== null;
+        return $this->vendorAvaliableServiceModel->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('service_category_id', $this->serviceCatId)->first() !== null;
     }
 
     public function checkOrderIsAvailable($request)
@@ -213,13 +208,11 @@ class QuotationRepository extends BaseRepository
 
     public function checkServiceTypeAvailable($serviceTypeId)
     {
-        if($serviceTypeId !== 0)
-        {
+        if ($serviceTypeId !== 0) {
             return $this->serviceType->where('service_category_id', $this->serviceCatId)->where('id', $serviceTypeId)->first() !== null;
         } else {
             return true;
         }
-
     }
 
     public function isQuotationExist($request)
@@ -234,7 +227,7 @@ class QuotationRepository extends BaseRepository
 
     public function checkAcceptedQuotationExist($request)
     {
-        return $this->model->where('order_id', $request->orderId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->quoteAcceptVendor)->first() !== null;
+        return $this->model->where('order_id', $request->orderId)->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('status', $this->acceptOperator)->first() !== null;
     }
 
     public function checkOrderCanConfirm($request, $isSurvey)
@@ -297,7 +290,7 @@ class QuotationRepository extends BaseRepository
                 $realPrice += $airconDetail->quantity * $servicePrice->price;
             }
         } else {
-            $quotation = $this->model->where('order_id', $orderId)->where('vendor_id', $vendorId)->where('status', $this->quoteAcceptVendor)->first();
+            $quotation = $this->model->where('order_id', $orderId)->where('vendor_id', $vendorId)->where('status', $this->acceptOperator)->first();
             $details = $this->quotationDetailModel->where('quotation_id', $quotation->id)->get();
             foreach ($details as $airconDetail) {
                 $realPrice += $airconDetail->line_total;

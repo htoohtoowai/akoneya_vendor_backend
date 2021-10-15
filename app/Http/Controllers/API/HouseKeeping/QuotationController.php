@@ -8,10 +8,11 @@ use App\Http\Requests\Housekeeping\QuotationCreateRequest;
 use App\Http\Utilities\HttpResponseUtility;
 use App\Services\HouseKeeping\QuotationService;
 use Illuminate\Http\Request;
-use App\Http\Resources\QuotationListResource;
+use App\Http\Resources\HouseKeeping\QuotationListResource;
 use App\Http\Resources\HouseKeeping\QuotationDetailResource;
 use App\Http\Resources\HouseKeeping\SurveyInformationListResourceCollection;
 use App\Http\Resources\HouseKeeping\SurveyInformationResource;
+use App\Http\Resources\QuotationListResourceCollection;
 use App\Http\Resources\QuotationListByOrderResource;
 
 class QuotationController extends Controller
@@ -25,7 +26,7 @@ class QuotationController extends Controller
     public function index(Request $request)
     {
         $data = $this->quotationService->getList($request->auth_user_id);
-        return $this->httpResponseUtility->successResponse(QuotationListResource::collection($data));
+        return $this->httpResponseUtility->successResponse(new QuotationListResourceCollection($data, null));
     }
 
     public function show(Request $request, $id)
@@ -45,11 +46,7 @@ class QuotationController extends Controller
         return $this->httpResponseUtility->successResponse(QuotationListByOrderResource::collection($data));
     }
 
-    public function accept(Request $request)
-    {
-        $this->quotationService->acceptQuotation($request);
-        return $this->httpResponseUtility->successResponse();
-    }
+   
 
     public function confirm(OrderConfirmRequest $request)
     {

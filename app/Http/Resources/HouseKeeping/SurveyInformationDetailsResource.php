@@ -16,12 +16,16 @@ class SurveyInformationDetailsResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'serviceType' => [
-                'id' => $this->service_type_id,
-                'name' => $this->service_type_id == 0 ? $this->note : optional($this->serviceType)->service_name,
+            'subServiceCategory' => [
+                'id' => optional($this->serviceType)->subServiceCategory->id,
+                'name' => optional($this->serviceType)->subServiceCategory->name,
             ],
-            'duration' => (bool) $this->order->is_individual?$this->duration : null,
-            'squareFeet' => (bool)$this->order->is_individual? null : $this->square_feet,
+            'serviceType'=> [
+                'id' => $this->service_type_id ,
+                'name' => $this->service_type_id == 0 ? $this->description : optional($this->serviceType)->service_name,
+            ],
+            'duration' => $this->duration,
+            'squareFeet' => $this->square_feet,
             'note' => $this->note,
             'totalPrice' => $this->total_price,
         ];

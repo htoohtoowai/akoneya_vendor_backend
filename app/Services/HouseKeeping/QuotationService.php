@@ -123,24 +123,14 @@ class QuotationService
         return $this->quotationRepository->getQuotationListByOrderId($id);
     }
 
-    public function acceptQuotation($request)
-    {
-        if (!$this->isQuotationExist($request)) {
-            throw new NotFoundException(trans('message.quotationNotFound'));
-        }
-
-        if ($this->isQuotationAlreadyConfirmed($request)) {
-            throw new NotFoundException(trans('message.quotationAlreadyConfirmed'));
-        }
-
-        $this->quotationRepository->acceptQuotation($request);
-    }
+ 
 
     public function orderConfirm($request)
     {
-        
         $order = $this->orderRepo->getById($request->orderId);
-
+        if (!$order) {
+            throw new NotFoundException(trans('message.orderNotFound'));
+        }
         if ($order->survey_status == 0) {
             if (!$this->checkOrderCanConfirm($request, false)) {
                 throw new NotFoundException(trans('message.orderNotFound'));

@@ -12,6 +12,7 @@ use App\Repositories\PointSettingRepository;
 use App\Repositories\TransactionRepository;
 use App\Repositories\VendorServices\VendorUserRepository;
 use App\Repositories\Voucher\VoucherRepository;
+use App\Services\ExperiencePointHistoryService;
 
 class OrderService
 {
@@ -23,7 +24,9 @@ class OrderService
         AirconOrderRepository $airConOrderRepo,
         CustomerRepository $customerRepo,
         VoucherRepository $voucherRepo,
-        QuotationRepository $quotationRepository
+        QuotationRepository $quotationRepository,
+        HouseKeepingVoucherRepository $hkVoucherRepo,
+        ExperiencePointHistoryService $expPointHistoryService
     ) {
         $this->orderRepo = $orderRepo;
         $this->vendorUserRepo = $vendorUserRepo;
@@ -32,6 +35,8 @@ class OrderService
         $this->transactionRepo = $transactionRepo;
         $this->pointSettingRepo = $pointSettingRepo;
         $this->voucherRepo = $voucherRepo;
+        $this->hkVoucherRepo = $hkVoucherRepo;
+        $this->expPointHistoryService = $expPointHistoryService;
     }
 
     public function houseKeepingorderDetail($orderId, $authUserId)
@@ -78,8 +83,12 @@ class OrderService
         }
         $this->orderRepo->doneOrder($order, $getTransaction, $request->auth_user_id);
 
-        $this->airConOrderRepo->updatePointHistory($order->id, $order->vendor_id, config('enums.orderStatus.inProgress'), config('enums.orderStatus.done'));
-        $this->voucherRepo->storeVoucher($request, $order);
+        $this->orderRepo->updatePointHistory($order->id, $order->vendor_id, config('enums.orderStatus.inProgress'), config('enums.orderStatus.done'));
+        $this->hkVoucherRepo->storeVoucher($request, $order);
+        
+        $expPointHistory = $this->expPointHistoryService->getRewardExperiencePointHistory($serviceCategoryId, $order);
+
+        $this->customerRepo->updateRewardPointAndLevel($expPointHistory);
     }
 
     public function doneOrder($serviceCategoryId, $orderId, $request)
