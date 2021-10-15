@@ -9,6 +9,7 @@ use App\Repositories\Aircon\OrderRepository;
 use App\Repositories\CustomerRepository;
 use App\Repositories\PointSettingRepository;
 use App\Repositories\TransactionRepository;
+use App\Services\RewardPointHistoryService;
 use App\Services\ExperiencePointHistoryService;
 use App\Repositories\VendorServices\VendorRepository;
 use App\Repositories\VendorServices\VendorUserRepository;
@@ -16,7 +17,7 @@ use App\Repositories\Voucher\VoucherRepository;
 
 class OrderService
 {
-    public function __construct(OrderRepository $orderRepo, VendorRepository $vendorRepo, Customer $customerModel, VendorUserRepository $vendorUserRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo, ExperiencePointHistoryService $expPointHistoryService)
+    public function __construct(RewardPointHistoryService $pointHistoryService, OrderRepository $orderRepo, VendorRepository $vendorRepo, Customer $customerModel, VendorUserRepository $vendorUserRepo, TransactionRepository $transactionRepo, PointSettingRepository $pointSettingRepo, CustomerRepository $customerRepo, VoucherRepository $voucherRepo, ExperiencePointHistoryService $expPointHistoryService)
     {
         $this->orderRepo = $orderRepo;
         $this->vendorRepo = $vendorRepo;
@@ -26,6 +27,7 @@ class OrderService
         $this->transactionRepo = $transactionRepo;
         $this->houseKeepingId = config('enums.houseKeepingId');
         $this->voucherRepo = $voucherRepo;
+        $this->pointHistoryService = $pointHistoryService;
         $this->expPointHistoryService = $expPointHistoryService;
     }
 
@@ -131,9 +133,11 @@ class OrderService
         
         $this->voucherRepo->storeVoucher($request, $order);
     
-        $expPointHistory = $this->expPointHistoryService->getRewardExperiencePointHistory($serviceCategoryId, $order);
+        $rewardPointHistory =$this->pointHistoryService->storeRewardPointHistory($serviceCategoryId, $order->customer_id);
 
-        $this->customerRepo->updateRewardPointAndLevel($expPointHistory);
+        $expPointHistory = $this->expPointHistoryService->storeRewardExperiencePointHistory($serviceCategoryId, $order);
+
+        $this->customerRepo->updateRewardPointAndLevel($expPointHistory, $rewardPointHistory);
     }
 
     public function doneOrder($serviceCategoryId, $orderId, $request)

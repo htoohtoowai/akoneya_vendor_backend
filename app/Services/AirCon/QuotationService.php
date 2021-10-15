@@ -101,7 +101,7 @@ class QuotationService
         return $this->quotationRepository->getSurveyInformations($request);
     }
 
-    public function getQuotationList($authId)
+    public function getQuotationList($authId, $nextId)
     {
         if (!$this->vendorUserRepo->getById($authId)) {
             throw new BadRequestException(trans('message.notFoundMsg'));
@@ -109,7 +109,7 @@ class QuotationService
         if (!$this->quotationRepository->checkAvailableServiceWithAuthId($this->serviceCategoryId, $authId)) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        return $this->quotationRepository->getQuotationList($authId);
+        return $this->quotationRepository->getQuotationList($authId, $nextId);
     }
 
 
@@ -131,7 +131,7 @@ class QuotationService
         return $quotation;
     }
 
-    public function getQuotationListByOrderId($authId, $id)
+    public function getQuotationListByOrderId($authId, $id, $nextId)
     {
         if (!$this->vendorUserRepo->getById($authId)) {
             throw new BadRequestException(trans('message.notFoundMsg'));
@@ -145,7 +145,7 @@ class QuotationService
         if (!$this->orderRepo->checkAvailableOrderVendorWithAuthId($authId, $id)) {
             throw new BadRequestException(trans('message.vendorOrderPermission'));
         }
-        return $this->quotationRepository->getQuotationListByOrderId($id);
+        return $this->quotationRepository->getQuotationListByOrderId($id, $nextId);
     }
 
     // Validators
@@ -160,9 +160,9 @@ class QuotationService
         return $this->quotationRepository->checkAcceptedQuotationExist($request);
     }
 
-    private function checkOrderCanConfirm($request , $isSurvey)
+    private function checkOrderCanConfirm($request, $isSurvey)
     {
-        return $this->quotationRepository->checkOrderCanConfirm($request , $isSurvey);
+        return $this->quotationRepository->checkOrderCanConfirm($request, $isSurvey);
     }
 
     private function transactionExists($request)
