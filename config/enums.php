@@ -170,4 +170,7 @@ return [
         'firstSuccessOrder' => 2,
         'newSuccessOrder' => 3
     ],
+    'rewardPointCategory' => [
+        'successOrder' => 1
+    ],
 ];

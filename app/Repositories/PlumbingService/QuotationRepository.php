@@ -24,7 +24,7 @@ use App\Services\CustomerNotificationService;
 
 class QuotationRepository extends BaseRepository
 {
-    public function __construct(Quotation $model, PlumbingServiceQuotationDetail $quotationDetailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, PlumbingServiceOrderDetails $orderDetailModel, ServiceType $serviceType, VendorAvaliableService $vendorAvaliableServiceModel,OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel, CustomerNotificationService $customerNotificationService,ServicePrice $srvPriceModel, SubServiceCategory $subServiceCategory , PlumbingServiceVoucherDetail $plumbingServiceVoucherDetail)
+    public function __construct(Quotation $model, PlumbingServiceQuotationDetail $quotationDetailModel, VoucherMaster $voucherModel, VoucherDetail $voucherDetailModel, Order $orderModel, PlumbingServiceOrderDetails $orderDetailModel, ServiceType $serviceType, VendorAvaliableService $vendorAvaliableServiceModel, OrderVendor $surveyOrderVendorModel, Transaction $transactionModel, PointHistory $pointHistoryModel, CustomerNotificationService $customerNotificationService, ServicePrice $srvPriceModel, SubServiceCategory $subServiceCategory, PlumbingServiceVoucherDetail $plumbingServiceVoucherDetail)
     {
         $this->model = $model;
         $this->quotationDetailModel = $quotationDetailModel;
@@ -56,6 +56,7 @@ class QuotationRepository extends BaseRepository
         $this->orderPending = config('enums.order.pending');
         $this->orderConfirmed = config('enums.order.confirmed');
         $this->orderDone = config('enums.order.done');
+        $this->perPage = config('enums.perPage');
     }
 
     public function getQuotationListByOrderId($id)
@@ -109,8 +110,7 @@ class QuotationRepository extends BaseRepository
                 $detailData['description'] = "";
             }
 
-            if($detail['discountAmount'] !== 0)
-            {
+            if ($detail['discountAmount'] !== 0) {
                 $detailData['discount_percent'] = 0;
                 $detailData['discount_amount'] = $detail['discountAmount'];
                 $total_price += ($detail['price']) - $detail['discountAmount'] ;
@@ -128,11 +128,7 @@ class QuotationRepository extends BaseRepository
         $quotation->update(['total' => $total_price, 'net_amount' => $total_price - $request->discount]);
     }
 
-    public function acceptQuotation($request)
-    {
-        $quotation = $this->model->find($request->quotationId);
-        $quotation->update(['status' => $this->quoteAcceptVendor]);
-    }
+  
 
     public function orderConfirm($request)
     {
@@ -168,9 +164,26 @@ class QuotationRepository extends BaseRepository
 
     public function getSurveyList($request)
     {
+        $nextId = $request->nextId;
         $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
         $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
-        return $this->orderModel->whereIn('id',$orderIds)->orderBy('desire_date', 'desc')->orderBy('created_at', 'desc')->get();
+        $getAll = $this->orderModel->whereIn('id', $orderIds)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })
+        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
     public function getSurveyInformations($request)
@@ -178,23 +191,56 @@ class QuotationRepository extends BaseRepository
         return $this->orderModel->where('id', $request->id)->first();
     }
 
-    public function getQuotationList($authId)
+    public function getQuotationList($authId, $nextId)
     {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
-        return $this->model->where('vendor_id', $vendorId)->get();
+        $getAll = $this->model->where('vendor_id', $vendorId)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })
+        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
     public function getQuotationHistory($request)
     {
+        $nextId = $request->nextId;
         $vendorId = $this->getUserInfo($request->auth_user_id)->vendor_id;
-        return $this->model->where('vendor_id', $vendorId)->where('order_id', $request->id)->get();
+        $getAll =  $this->model->where('vendor_id', $vendorId)->where('order_id', $request->id)->where(function ($query) use ($nextId) {
+            if ($nextId != 0) {
+                $query->where('id', '<=', $nextId);
+            }
+        })
+        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
 
     // Validations
     public function checkVendorAvaiableService($request)
     {
-        return $this->vendorAvaliableServiceModel->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('service_category_id',  $this->serviceCatId)->first() !== null;
+        return $this->vendorAvaliableServiceModel->where('vendor_id', $this->getUserInfo($request->auth_user_id)->vendor_id)->where('service_category_id', $this->serviceCatId)->first() !== null;
     }
 
     public function checkOrderIsAvailable($request)
@@ -234,8 +280,7 @@ class QuotationRepository extends BaseRepository
 
     public function checkServiceTypeAvailable($serviceTypeId)
     {
-        if($serviceTypeId !== 0)
-        {
+        if ($serviceTypeId !== 0) {
             return $this->serviceType->where('service_category_id', $this->serviceCatId)->where('id', $serviceTypeId)->first() !== null;
         } else {
             return true;

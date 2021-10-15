@@ -55,19 +55,7 @@ class QuotationService
         $this->quotationRepository->createQuotation($request);
     }
 
-    public function acceptQuotation($request)
-    {
-        if (!$this->isQuotationExist($request)) {
-            throw new NotFoundException(trans('message.quotationNotFound'));
-        }
-
-        if ($this->isQuotationAlreadyConfirmed($request)) {
-            throw new NotFoundException(trans('message.quotationAlreadyConfirmed'));
-        }
-
-        $this->quotationRepository->acceptQuotation($request);
-    }
-
+   
     public function orderConfirm($request)
     {
         if (!$this->checkAcceptedQuotationExist($request)) {
@@ -102,7 +90,7 @@ class QuotationService
         return $this->quotationRepository->getSurveyInformations($request);
     }
 
-    public function getQuotationList($authId)
+    public function getQuotationList($authId, $nextId)
     {
         if (!$this->vendorUserRepo->getById($authId)) {
             throw new BadRequestException(trans('message.notFoundMsg'));
