@@ -2,11 +2,11 @@
 
 namespace App\Services\ElectricalService;
 
-use App\Repositories\ElectricalService\QuotationRepository;
-use App\Exceptions\NotFoundException;
-use App\Repositories\VendorServices\VendorUserRepository;
-use App\Repositories\ElectricalService\OrderRepository;
 use App\Exceptions\BadRequestException;
+use App\Exceptions\NotFoundException;
+use App\Repositories\ElectricalService\OrderRepository;
+use App\Repositories\ElectricalService\QuotationRepository;
+use App\Repositories\VendorServices\VendorUserRepository;
 
 class QuotationService
 {
@@ -69,7 +69,7 @@ class QuotationService
         $this->quotationRepository->createQuotation($request);
     }
 
-    public function getQuotationListByOrderId($authId, $id)
+    public function getQuotationListByOrderId($authId, $id, $nextId)
     {
         if (!$this->vendorUserRepo->getById($authId)) {
             throw new BadRequestException(trans('message.notFoundMsg'));
@@ -83,7 +83,8 @@ class QuotationService
         if (!$this->orderRepo->checkAvailableOrderVendorWithAuthId($authId, $id)) {
             throw new BadRequestException(trans('message.vendorOrderPermission'));
         }
-        return $this->quotationRepository->getQuotationListByOrderId($id);
+
+        return $this->quotationRepository->getQuotationListByOrderId($id, $nextId);
     }
 
     public function acceptQuotation($request)
@@ -123,7 +124,7 @@ class QuotationService
         return $this->quotationRepository->orderConfirm($request);
     }
 
-    public function getQuotationList($authId)
+    public function getQuotationList($authId, $nextId)
     {
         if (!$this->vendorUserRepo->getById($authId)) {
             throw new BadRequestException(trans('message.notFoundMsg'));
@@ -131,9 +132,9 @@ class QuotationService
         if (!$this->quotationRepository->checkAvailableServiceWithAuthId($this->serviceCategoryId, $authId)) {
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
-        return $this->quotationRepository->getQuotationList($authId);
-    }
 
+        return $this->quotationRepository->getQuotationList($authId, $nextId);
+    }
 
     public function detail($authId, $id)
     {
@@ -150,6 +151,7 @@ class QuotationService
         if (!$this->quotationRepository->checkAvailableQuotationWithAuthId($authId, $id)) {
             throw new BadRequestException(trans('message.vendorQuotationPermission'));
         }
+
         return $quotation;
     }
 

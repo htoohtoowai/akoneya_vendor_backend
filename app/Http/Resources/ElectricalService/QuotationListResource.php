@@ -9,7 +9,8 @@ class QuotationListResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
+     *
      * @return array
      */
     public function toArray($request)
@@ -17,16 +18,17 @@ class QuotationListResource extends JsonResource
         return [
             'id' => $this->id,
             'code' => $this->quotation_code,
-            'status'=>$this->status,
-            'discountNetAmount'=>$this->net_amount-$this->discount,
-            'netAmount'=>$this->net_amount,
-            'totalService'=>$this->quotationDetailElectrical->count(),
+            'status' => $this->status,
+            'totalAmount' => $this->total,
+            'discount' => $this->discount,
+            'netAmount' => $this->net_amount,
+            'totalService' => $this->quotationDetailElectrical->count(),
             'createdAt' => strTo24hrFormat($this->created_at),
-            'order'=>[
-                'id'=>$this->order->id,
-                'code'=>$this->order->order_code
+            'order' => [
+                'id' => $this->order->id,
+                'code' => $this->order->order_code,
             ],
-            'hasHistory'=>(!$this->hasHistory($this->id))?true:false
+            'hasHistory' => (!$this->hasHistory($this->id)) ? true : false,
         ];
     }
 }
