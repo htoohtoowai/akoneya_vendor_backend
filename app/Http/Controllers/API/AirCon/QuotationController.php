@@ -13,6 +13,7 @@ use App\Http\Resources\AirCon\QuotationDetailResource;
 use App\Http\Resources\AirCon\SurveyInformationListResourceCollection;
 use App\Http\Resources\AirCon\SurveyInformationResource;
 use App\Http\Resources\QuotationListByOrderResource;
+use  App\Http\Resources\QuotationListByOrderResourceCollection;
 
 class QuotationController extends Controller
 {
