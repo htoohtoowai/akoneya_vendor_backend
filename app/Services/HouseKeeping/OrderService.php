@@ -12,6 +12,7 @@ use App\Repositories\PointSettingRepository;
 use App\Repositories\TransactionRepository;
 use App\Repositories\VendorServices\VendorUserRepository;
 use App\Repositories\Voucher\VoucherRepository;
+use App\Services\RewardPointHistoryService;
 use App\Services\ExperiencePointHistoryService;
 
 class OrderService
@@ -26,6 +27,7 @@ class OrderService
         VoucherRepository $voucherRepo,
         QuotationRepository $quotationRepository,
         HouseKeepingVoucherRepository $hkVoucherRepo,
+        RewardPointHistoryService $pointHistoryService,
         ExperiencePointHistoryService $expPointHistoryService
     ) {
         $this->orderRepo = $orderRepo;
@@ -36,6 +38,7 @@ class OrderService
         $this->pointSettingRepo = $pointSettingRepo;
         $this->voucherRepo = $voucherRepo;
         $this->hkVoucherRepo = $hkVoucherRepo;
+        $this->pointHistoryService = $pointHistoryService;
         $this->expPointHistoryService = $expPointHistoryService;
     }
 
@@ -85,10 +88,10 @@ class OrderService
 
         $this->orderRepo->updatePointHistory($order->id, $order->vendor_id, config('enums.orderStatus.inProgress'), config('enums.orderStatus.done'));
         $this->hkVoucherRepo->storeVoucher($request, $order);
-        
-        $expPointHistory = $this->expPointHistoryService->getRewardExperiencePointHistory($serviceCategoryId, $order);
 
-        $this->customerRepo->updateRewardPointAndLevel($expPointHistory);
+        $rewardPointHistory =$this->pointHistoryService->storeRewardPointHistory($serviceCategoryId, $order->customer_id);
+        $expPointHistory = $this->expPointHistoryService->storeRewardExperiencePointHistory($serviceCategoryId, $order);
+        $this->customerRepo->updateRewardPointAndLevel($expPointHistory, $rewardPointHistory);
     }
 
     public function doneOrder($serviceCategoryId, $orderId, $request)
