@@ -136,4 +136,8 @@ return [
         'orderInvoice' => 1,
         'surveyInvoice' => 2
     ],
+    'rewardExpCategory' => [
+        'firstSuccessOrder' => 2,
+        'newSuccessOrder' => 3
+    ],
 ];
