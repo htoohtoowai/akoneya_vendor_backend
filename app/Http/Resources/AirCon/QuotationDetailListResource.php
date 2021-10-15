@@ -27,8 +27,10 @@ class QuotationDetailListResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'serviceTypeId' => $this->service_type_id,
-            'serviceName' => $this->service_type_id == 0 ? $this->description : optional($this->serviceType)->service_name,
+            'servuceType' => [
+                'id' => $this->service_type_id,
+                'name' => $this->service_type_id == 0 ? $this->description : optional($this->serviceType)->service_name,
+            ],
             'price' => $this->price,
             'quantity' => $this->quantity,
             'discountPercent' => $this->discount_percent,
