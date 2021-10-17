@@ -25,8 +25,8 @@ class QuotationController extends Controller
 
     public function index(Request $request)
     {
-        $data = $this->quotationService->getList($request->auth_user_id);
-        return $this->httpResponseUtility->successResponse(new QuotationListResourceCollection($data, null));
+        $data = $this->quotationService->getList($request->auth_user_id,$request->nextId);
+        return $this->httpResponseUtility->successResponse(new QuotationListResourceCollection($data['result'], $data['nextId']));
     }
 
     public function show(Request $request, $id)
