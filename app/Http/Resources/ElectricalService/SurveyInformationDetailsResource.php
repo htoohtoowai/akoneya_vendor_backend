@@ -29,7 +29,7 @@ class SurveyInformationDetailsResource extends JsonResource
             ],
             'categoryType' => [
                 'id' =>$this->electrical_service_category_id,
-                'name'=>changeLanguage($request, $this->electricServiceCategory->name ?? null, $this->electricServiceCategory->mm_name ?? null, $this->electricServiceCategory->zh_name ?? null)
+                'name'=>changeLanguage($request, $this->electricalServiceCategory->name ?? null, $this->electricalServiceCategory->mm_name ?? null, $this->electricalServiceCategory->zh_name ?? null)
             ],
             'buildingType' =>[
                 'id' =>$this->building_type_id,
