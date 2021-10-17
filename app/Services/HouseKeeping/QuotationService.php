@@ -19,7 +19,7 @@ class QuotationService
     }
 
   
-    public function getList($authId)
+    public function getList($authId,$nextId)
     {
         if (!$this->vendorUserRepo->getById($authId)) {
             throw new BadRequestException(trans('message.notFoundMsg'));
@@ -28,7 +28,7 @@ class QuotationService
             throw new BadRequestException(trans('message.vendorServicePermission'));
         }
        
-        return $this->quotationRepository->getList($authId);
+        return $this->quotationRepository->getList($authId,$nextId);
     }
 
     public function getsurveyList($request)
