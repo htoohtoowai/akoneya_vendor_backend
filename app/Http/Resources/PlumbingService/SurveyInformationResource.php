@@ -14,10 +14,11 @@ class SurveyInformationResource extends JsonResource
      */
     public function toArray($request)
     {
+        
         return [
             'id' => $this->id,
             'orderCode' =>  $this->order_code,
-            'location' => $this->personalInfo->address,
+            'location' => optional($this->personalInfo)->address,
             'desireTimeFrom' => $this->desire_time,
             'desireTimeTo' => $this->desire_time_to,
             'details' => SurveyInformationDetailsResource::collection($this->plumbingSurveys)

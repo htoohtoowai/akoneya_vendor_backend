@@ -167,12 +167,14 @@ class QuotationRepository extends BaseRepository
         $nextId = $request->nextId;
         $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
         $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
-        $getAll = $this->orderModel->whereIn('id', $orderIds)->where(function ($query) use ($nextId) {
-            if ($nextId != 0) {
-                $query->where('id', '<=', $nextId);
-            }
-        })
-        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $getAll = $this->orderModel->whereIn('id', $orderIds)
+                    ->where('service_category_id',$this->serviceCatId)
+                    ->where(function ($query) use ($nextId) {
+                        if ($nextId != 0) {
+                            $query->where('id', '<=', $nextId);
+                        }
+                    })
+                    ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
 
         $totalCount = $getAll->count();
 
@@ -194,13 +196,15 @@ class QuotationRepository extends BaseRepository
     public function getQuotationList($authId, $nextId)
     {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
-        $getAll = $this->model->where('vendor_id', $vendorId)->where(function ($query) use ($nextId) {
-            if ($nextId != 0) {
-                $query->where('id', '<=', $nextId);
-            }
-        })
-        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
-
+        $getAll = $this->model->where('quotations.vendor_id', $vendorId)
+                        ->join('orders','orders.id','=','quotations.order_id')
+                        ->select('quotations.*')
+                        ->where('service_category_id',$this->serviceCatId)
+                        ->where(function ($query) use ($nextId) {
+                            if ($nextId != 0) {
+                                $query->where('quotations.id', '<=', $nextId);
+                            }
+                        })->orderBy('quotations.id', 'DESC')->limit($this->perPage + 1)->get();
         $totalCount = $getAll->count();
 
         if ($totalCount > $this->perPage) {
