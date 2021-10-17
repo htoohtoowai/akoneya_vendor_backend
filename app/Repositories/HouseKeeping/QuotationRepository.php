@@ -39,7 +39,7 @@ class QuotationRepository extends BaseRepository
         $this->hkOrdDetailModel = $hkOrdDetailModel;
         $this->srvPriceModel = $srvPriceModel;
         $this->customerNotificationService = $customerNotificationService;
-        $this->serviceCatId = config('enums.houseKeepingId');
+        $this->serviceCatId = config('enums.serviceCategory.housekeeping');
         $this->pricePerPoint = config('point.airconservice.price_per_point');
         $this->notSurvey = config('enums.survey.notSurvey');
         $this->surveyPending = config('enums.survey.pending');
@@ -81,13 +81,16 @@ class QuotationRepository extends BaseRepository
     public function getList($authId,$nextId)
     {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
-        $getAll = $this->model->where('vendor_id', $vendorId)
-        ->where(function ($query) use ($nextId) {
-            if ($nextId != 0) {
-                $query->where('id', '<=', $nextId);
-            }
-        })
-        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $getAll = $this->model->where('quotations.vendor_id', $vendorId)
+                        ->join('orders','orders.id','=','quotations.order_id')
+                        ->select('quotations.*')
+                        ->where('service_category_id',$this->serviceCatId)
+                        ->where(function ($query) use ($nextId) {
+                            if ($nextId != 0) {
+                                $query->where('quotations.id', '<=', $nextId);
+                            }
+                        })->orderBy('quotations.id', 'DESC')->limit($this->perPage + 1)->get();
+
         $totalCount = $getAll->count();
 
         if ($totalCount > $this->perPage) {
