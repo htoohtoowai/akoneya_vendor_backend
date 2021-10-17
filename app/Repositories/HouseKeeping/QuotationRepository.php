@@ -54,11 +54,28 @@ class QuotationRepository extends BaseRepository
         $this->orderPending = config('enums.order.pending');
         $this->orderConfirmed = config('enums.order.confirmed');
         $this->orderDone = config('enums.order.done');
+        $this->perPage = config('enums.perPage');
     }
 
-    public function getQuotationListByOrderId($id)
+    public function getQuotationListByOrderId($id,$nextId)
     {
-        return $this->model->where('order_id', $id)->get();
+        $getAll = $this->model->where('order_id', $id)
+                            ->where(function ($query) use ($nextId) {
+                                if ($nextId != 0) {
+                                    $query->where('id', '<=', $nextId);
+                                }
+                            })
+        ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
     public function getList($authId)
@@ -155,7 +172,26 @@ class QuotationRepository extends BaseRepository
     {
         $user_id = $this->getUserInfo($request->auth_user_id)->vendor_id;
         $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
-        return $this->orderModel->where('service_category_id', $this->serviceCatId)->whereIn('id', $orderIds)->get();
+
+
+        $getAll = $this->orderModel->where('service_category_id', $this->serviceCatId)
+                                    ->whereIn('id', $orderIds)
+                                    ->where(function ($query) use ($request) {
+                                        if ($request->nextId != 0) {
+                                            $query->where('id', '<=', $request->nextId);
+                                        }
+                                    })
+                                    ->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
+        $totalCount = $getAll->count();
+
+        if ($totalCount > $this->perPage) {
+            $this->nextId = $getAll[$this->perPage]->id;
+            unset($getAll[$totalCount - 1]);
+        } else {
+            $this->nextId = null;
+        }
+
+        return ['result' => $getAll, 'nextId' => $this->nextId];
     }
 
     public function getSurveyInformations($request)

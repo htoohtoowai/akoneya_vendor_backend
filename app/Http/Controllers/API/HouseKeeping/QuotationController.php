@@ -12,8 +12,8 @@ use App\Http\Resources\HouseKeeping\QuotationListResource;
 use App\Http\Resources\HouseKeeping\QuotationDetailResource;
 use App\Http\Resources\HouseKeeping\SurveyInformationListResourceCollection;
 use App\Http\Resources\HouseKeeping\SurveyInformationResource;
-use App\Http\Resources\QuotationListResourceCollection;
-use App\Http\Resources\QuotationListByOrderResource;
+use App\Http\Resources\HouseKeeping\QuotationListResourceCollection;
+use App\Http\Resources\HouseKeeping\QuotationListByOrderResourceCollection;
 
 class QuotationController extends Controller
 {
@@ -42,8 +42,8 @@ class QuotationController extends Controller
     
     public function getQuotationListByOrderId(Request $request, $id)
     {
-        $data = $this->quotationService->getQuotationListByOrderId($request->auth_user_id, $id);
-        return $this->httpResponseUtility->successResponse(QuotationListByOrderResource::collection($data));
+        $data = $this->quotationService->getQuotationListByOrderId($request->auth_user_id, $id,$request->nextId);
+        return $this->httpResponseUtility->successResponse(new QuotationListByOrderResourceCollection($data['result'],$data['nextId']));
     }
 
    
@@ -57,7 +57,7 @@ class QuotationController extends Controller
     public function surveyList(Request $request)
     {
         $data = $this->quotationService->getsurveyList($request);
-        return $this->httpResponseUtility->successResponse(new SurveyInformationListResourceCollection($data, null));
+        return $this->httpResponseUtility->successResponse(new SurveyInformationListResourceCollection($data['result'], $data['nextId']));
     }
 
     public function surveyInformations(Request $request)
