@@ -71,6 +71,7 @@ class QuotationRepository extends BaseRepository
         $orderIds = $this->surveyOrderVendorModel->where('vendor_id', $user_id)->pluck('order_id')->toArray();
 
         $getAll = $this->orderModel->whereIn('id', $orderIds)
+                    ->where('service_category_id',$this->serviceCategoryId)
                     ->where(function ($query) use ($request) {
                         if ($request->nextId != 0) {
                             $query->where('id', '<=', $request->nextId);
@@ -96,12 +97,17 @@ class QuotationRepository extends BaseRepository
     public function getQuotationList($authId, $nextId)
     {
         $vendorId = $this->getUserInfo($authId)->vendor_id;
+        
+        $getAll = $this->model->where('quotations.vendor_id', $vendorId)
+                        ->join('orders','orders.id','=','quotations.order_id')
+                        ->select('quotations.*')
+                        ->where('service_category_id',$this->serviceCategoryId)
+                        ->where(function ($query) use ($nextId) {
+                            if ($nextId != 0) {
+                                $query->where('quotations.id', '<=', $nextId);
+                            }
+                        })->orderBy('quotations.id', 'DESC')->limit($this->perPage + 1)->get();
 
-        $getAll = $this->model->where('vendor_id', $vendorId)->where(function ($query) use ($nextId) {
-            if ($nextId != 0) {
-                $query->where('id', '<=', $nextId);
-            }
-        })->orderBy('id', 'DESC')->limit($this->perPage + 1)->get();
         $totalCount = $getAll->count();
 
         if ($totalCount > $this->perPage) {
