@@ -12,8 +12,8 @@ use App\Http\Resources\HouseKeeping\QuotationListResource;
 use App\Http\Resources\HouseKeeping\QuotationDetailResource;
 use App\Http\Resources\HouseKeeping\SurveyInformationListResourceCollection;
 use App\Http\Resources\HouseKeeping\SurveyInformationResource;
-use App\Http\Resources\QuotationListResourceCollection;
-use App\Http\Resources\QuotationListByOrderResourceCollection;
+use App\Http\Resources\HouseKeeping\QuotationListResourceCollection;
+use App\Http\Resources\HouseKeeping\QuotationListByOrderResourceCollection;
 
 class QuotationController extends Controller
 {
