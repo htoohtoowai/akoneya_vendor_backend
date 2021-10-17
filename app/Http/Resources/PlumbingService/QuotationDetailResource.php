@@ -22,7 +22,7 @@ class QuotationDetailResource extends JsonResource
             'discount' =>$this->discount,
             'netAmount'=>$this->net_amount,
             'createdAt' => strTo24hrFormat($this->created_at),
-            'location'=>$this->order->customer->personalInfo->address,
+            'location'=>optional(optional($this->order)->personalInfo)->address,
             'desireTime'=>$this->order->desire_time,
             'order'=>[
                 'id'=>$this->order->id,
