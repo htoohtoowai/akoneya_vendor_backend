@@ -106,7 +106,7 @@ class QuotationService
         $this->quotationRepository->createQuotation($request);
     }
 
-    public function getQuotationListByOrderId($authId, $id)
+    public function getQuotationListByOrderId($authId, $id,$nextId)
     {
         if (!$this->vendorUserRepo->getById($authId)) {
             throw new BadRequestException(trans('message.notFoundMsg'));
@@ -120,7 +120,7 @@ class QuotationService
         if (!$this->orderRepo->checkAvailableOrderWithAuthId($authId, $id)) {
             throw new BadRequestException(trans('message.vendorOrderPermission'));
         }
-        return $this->quotationRepository->getQuotationListByOrderId($id);
+        return $this->quotationRepository->getQuotationListByOrderId($id,$nextId);
     }
 
  
